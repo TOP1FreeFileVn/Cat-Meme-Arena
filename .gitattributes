@@ -1,0 +1,4 @@
+# keep third-party files byte-identical to their recorded SHA-256
+vendor/** -text
+models/** -text
+assets/fonts/** -text
