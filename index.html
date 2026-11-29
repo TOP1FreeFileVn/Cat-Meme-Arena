@@ -13,7 +13,8 @@ chiến cho phép) -> sân đấu -> mã chia sẻ / thẻ.
 thương có viền. Mèo được bọc viền trắng kiểu sticker. Font: assets/fonts/BeVietnamPro-Black.ttf (OFL, giấy phép cạnh file).
 Mã mở dùng, đã chép vào dự án (nguồn, phiên bản, giấy phép, SHA-256 ở vendor/SOURCES.md và models/SOURCES.md):
 - Transformers.js 3.8.1 (Hugging Face, Apache-2.0) kèm ONNX Runtime Web (Microsoft, MIT): vendor/transformers/
-- SlimSAM "Xenova/slimsam-77-uniform" (Apache-2.0, bản lượng tử hoá, khoảng 14 MB): models/Xenova/slimsam-77-uniform/
+- U²-Netp "BritishWerewolf/U-2-Netp" (Apache-2.0, 4,6 MB): tự cắt mèo khỏi nền. models/BritishWerewolf/U-2-Netp/
+- SlimSAM "Xenova/slimsam-77-uniform" (Apache-2.0, bản lượng tử hoá, khoảng 14 MB): chạm để sửa. models/Xenova/slimsam-77-uniform/
 Ảnh mèo có sẵn: assets/cats/<id>/000.png, chép từ dự án quay Shorts (catmeme); nguồn từng con ở SOURCES.md cạnh ảnh.
 
 CHƯA THẬT trong bản này: "ý tưởng -> chỉ số" là quy tắc từ khoá, chưa gọi AI; trận đấu là mô phỏng rút gọn, chưa phải game
@@ -204,11 +205,11 @@ const RULES=[{re:/béo|mập|(^|\s)ú(\s|$)|fat|chonk|mũm/i,w:{hp:3},sk:'shield
  {re:/ngủ|lười|sleep|lazy|nằm/i,w:{hp:2},sk:'nap',nm:'Ngủ Ngày'},{re:/dữ|hung|điên|angry|cào|quạu|cắn/i,w:{dmg:3},sk:'claw',nm:'Quạu'},
  {re:/(^|\s)ma(\s|$)|đen|tàng hình|ghost|bóng đêm/i,w:{spd:1},sk:'ghost',nm:'Ma'},{re:/độc|bẩn|hôi|poison|thối/i,w:{dmg:1},sk:'poison',nm:'Độc'},
  {re:/gầm|hét|mồm|kêu|ồn|gào/i,w:{dmg:1},sk:'roar',nm:'To Mồm'},{re:/húc|lao|trâu|bò|dash|đâm/i,w:{dmg:2},sk:'dash',nm:'Trâu'}];
-function fromIdea(text){            // BẢN THỬ: quy tắc từ khoá. Bản thật: AI đọc ý tưởng (và ảnh) rồi trả về đúng khuôn này.
+async function fromIdea(text){            // BẢN THỬ: quy tắc từ khoá. Bản thật: AI đọc ý tưởng (và ảnh) rồi trả về đúng khuôn này.
   const hit=RULES.filter(r=>r.re.test(text)),w={hp:4,dmg:4,spd:4};let skills=[],names=[];
   for(const r of hit){for(const k in r.w)w[k]+=r.w[k];if(skills.length<MAXSK&&!skills.includes(r.sk)){skills.push(r.sk);names.push(r.nm)}}
   if(!skills.length){const h=hash(text||'meo');skills=[SK[h%SK.length]];const b=SK[(h>>>8)%SK.length];if(b!==skills[0])skills.push(b);names=['Bí Ẩn']}
-  const c=settle({hp:w.hp*8,dmg:w.dmg*8,spd:w.spd*8,skills});return{cfg:c,name:'Mèo '+names.join(' '),matched:hit.length>0}}
+  const c=await settle({hp:w.hp*8,dmg:w.dmg*8,spd:w.spd*8,skills});return{cfg:c,name:'Mèo '+names.join(' '),matched:hit.length>0}}
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 function encode(c){let m=0;c.skills.forEach(s=>m|=1<<SK.indexOf(s));let v=((c.hp*128+c.dmg)*128+c.spd)*256+m,ck=v%31,s='';
   for(let i=0;i<6;i++){s=B32[v%32]+s;v=Math.floor(v/32)}s+=B32[ck];return'CAT-'+s.slice(0,3)+'-'+s.slice(3)}
@@ -252,12 +253,34 @@ function winRate(cfg,n=20){let w=0,t=0;for(const p of PRE)for(let i=0;i<n;i++){c
 // Công thức chỉ là xấp xỉ, nên sau khi tính xong còn ĐO lại bằng trận thật với nhóm mèo chuẩn (đúng nhóm dùng để khớp công thức)
 // rồi chỉnh tiếp cho tới khi lực chiến đo được nằm trong khoảng cho phép.
 const POOL=SK.map(k=>({hp:27,dmg:27,spd:26,skills:[k]})).concat([{hp:34,dmg:33,spd:33,skills:[]}]);
-function poolWin(c,seeds=12){let w=0,t=0;POOL.forEach((o,j)=>{for(let q=0;q<seeds;q++){const flip=q%2,S=newSim(flip?o:c,flip?c:o,7000+j*17+q);
-    while(S.over<0){step(S);S.ev.length=0}if(S.over===(flip?1:0))w++;t++}});return w/t}
-const measured=c=>{const p=clamp(poolWin(c),.02,.98);return 1000*Math.exp(Math.log(p/(1-p))/PW.k)};
-function settle(c,keep){let lo=600,hi=1600,t=LC.target,best=null,bd=1e9;normalize(c,keep,t);   // chia đôi trên mức công thức cho tới khi lực chiến ĐO ĐƯỢC vào khoảng
-  for(let i=0;i<9;i++){const m=measured(c),d=Math.abs(m-LC.target);if(d<bd){bd=d;best={hp:c.hp,dmg:c.dmg,spd:c.spd}}
-    if(m>=LC.min+10&&m<=LC.max-10)break;if(m>LC.target)hi=t;else lo=t;t=(lo+hi)/2;normalize(c,keep,t)}
+function poolPart(c,seeds,a,b){let w=0,t=0;for(let j=a;j<b;j++){const o=POOL[j];for(let q=0;q<seeds;q++){const flip=q%2,S=newSim(flip?o:c,flip?c:o,7000+j*17+q);
+    while(S.over<0){step(S);S.ev.length=0}if(S.over===(flip?1:0))w++;t++}}return[w,t]}
+const poolWin=(c,seeds=12)=>{const[w,t]=poolPart(c,seeds,0,POOL.length);return w/t};
+const mcache=new Map(),ckey=c=>c.hp+','+c.dmg+','+c.spd+','+c.skills.join('+');
+const toLC=p=>{p=clamp(p,.02,.98);return 1000*Math.exp(Math.log(p/(1-p))/PW.k)};
+const measured=c=>{const k=ckey(c);if(!mcache.has(k))mcache.set(k,toLC(poolWin(c)));return mcache.get(k)};
+// Đo trên nhiều luồng chạy nền (Web Worker) để máy yếu không đứng hình: 108 trận chia cho tối đa 4 luồng. Mã mô phỏng trong luồng
+// lấy từ chính các hàm ở trên (toString), nên luật chỉ có một bản. Kết quả giống hệt measured() vì cùng hạt giống.
+let farm=null;
+function getFarm(){if(farm)return farm;const n=clamp((navigator.hardwareConcurrency||4)-1,1,4);
+  const src=`const TAU=Math.PI*2,clamp=${clamp},rng=${rng},K=${JSON.stringify(K)},real=${real},POOL=${JSON.stringify(POOL)};${newSim};${hurt};${step};${poolPart};onmessage=e=>{const{id,c,seeds,a,b}=e.data;postMessage({id,r:poolPart(c,seeds,a,b)})}`;
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));farm={ws:[...Array(n)].map(()=>new Worker(url)),id:0,wait:new Map(),dead:false};
+  for(const w of farm.ws){w.onmessage=e=>{const f=farm.wait.get(e.data.id);farm.wait.delete(e.data.id);f&&f(e.data.r)};w.onerror=()=>{farm.dead=true;for(const f of farm.wait.values())f(null);farm.wait.clear()}}
+  return farm}
+async function measuredA(c){const k=ckey(c);if(mcache.has(k))return mcache.get(k);let w=0,t=0,ok=false;
+  try{const f=getFarm();if(!f.dead){const n=f.ws.length,per=Math.ceil(POOL.length/n),jobs=[];
+      for(let i=0;i<n;i++){const a=i*per,b=Math.min(POOL.length,a+per);if(a<b)jobs.push(new Promise(res=>{const id=++f.id;f.wait.set(id,res);f.ws[i].postMessage({id,c:{hp:c.hp,dmg:c.dmg,spd:c.spd,skills:[...c.skills]},seeds:12,a,b})}))}
+      const rs=await Promise.all(jobs);if(rs.every(Boolean)){for(const[x,y]of rs){w+=x;t+=y}ok=true}}}catch(e){}
+  if(!ok)[w,t]=poolPart(c,12,0,POOL.length);            // không tạo được luồng nền: đo ngay tại chỗ
+  mcache.set(k,toLC(w/t));return mcache.get(k)}
+// Công thức lệch có hệ thống theo từng bộ chiêu (ví dụ Húc + Gầm mạnh hơn công thức nghĩ 15%). PSET là mức bù cho 37 bộ chiêu,
+// tính bằng chính settle() trên 6 dáng chỉ số mỗi bộ (2026-11-30), để lần đo đầu tiên thường đã trúng khoảng và máy yếu không phải đo nhiều lần.
+const PSET={"":1.008,"claw":1.02,"claw+dart":1.009,"claw+dash":1.025,"claw+roar":1.093,"claw+nap":1.055,"claw+ghost":1.017,"claw+poison":1.106,"claw+shield":1.039,"dart":0.952,"dart+dash":1.055,"dart+roar":1.016,"dart+nap":0.979,"dart+ghost":0.939,"dart+poison":1.026,"dart+shield":0.968,"dash":1.019,"dash+roar":1.151,"dash+nap":1.135,"dash+ghost":1.021,"dash+poison":1.133,"dash+shield":1.046,"roar":1.011,"nap+roar":1.027,"ghost+roar":0.976,"poison+roar":1.118,"roar+shield":1.031,"nap":1.029,"ghost+nap":0.895,"nap+poison":1.059,"nap+shield":0.955,"ghost":0.999,"ghost+poison":1.01,"ghost+shield":1.015,"poison":1.039,"poison+shield":1.055,"shield":1.033};
+async function settle(c,keep){const ok=m=>m>=LC.min+10&&m<=LC.max-10;let t=LC.target*(PSET[[...c.skills].sort().join('+')]||1),lo=null,hi=null,best=null,bd=1e9;   // lo/hi: [mức công thức, lực chiến đo được] ở hai phía của đích
+  for(let i=0;i<7;i++){normalize(c,keep,t);const m=await measuredA(c),d=Math.abs(m-LC.target);if(d<bd){bd=d;best={hp:c.hp,dmg:c.dmg,spd:c.spd}}if(ok(m))break;
+    if(m>LC.target)hi=[t,m];else lo=[t,m];
+    if(lo&&hi){const u=(Math.log(LC.target/lo[1]))/Math.log(hi[1]/lo[1]);t=lo[0]*Math.pow(hi[0]/lo[0],clamp(u,.15,.85))}   // đã kẹp được đích: nội suy giữa hai lần đo
+    else t*=Math.pow(LC.target/m,.3)}                                                                                  // chưa kẹp được: lực chiến đo được phản ứng mạnh gấp khoảng 3 lần công thức
   Object.assign(c,best);if(keep&&bd>LC.max-LC.target)return settle(c,null);return c}      // giữ một chỉ số quá cao thì không vào khoảng được: nới cả chỉ số đó
 
 // ===================== Mèo có sẵn =====================
@@ -268,42 +291,63 @@ const PRE=[{id:'pop',name:'Pop Cat',src:'assets/cats/pop_cat/000.png',cfg:{hp:29
 for(const p of PRE){p.img=new Image();p.img.src=p.src}
 
 // ===================== Trạng thái =====================
-const ST={src:null,pts:[],mask:null,cat:null,cfg:null,name:'',idea:'',opp:PRE[0],oppName:PRE[0].name,oppCode:null,sim:null,speed:1,preset:false,screen:'home',catVer:0};
+const ST={src:null,pts:[],hist:[],auto:null,mask:null,cat:null,cfg:null,name:'',idea:'',opp:PRE[0],oppName:PRE[0].name,oppCode:null,sim:null,speed:1,preset:false,screen:'home',catVer:0};
 const save=()=>{try{localStorage.setItem('catcustom',JSON.stringify({cfg:ST.cfg,name:ST.name,idea:ST.idea,cat:ST.cat?ST.cat.toDataURL('image/png'):null}))}catch(e){}};
 
-// ===================== CẮT NỀN (SlimSAM chạy trong trình duyệt) =====================
-let T=null,sam=null,emb=null,samIn=null;
-async function loadSam(){if(sam)return sam;status('Đang tải bộ cắt nền (khoảng 36 MB, chỉ lần đầu)…');
-  T=await import('./vendor/transformers/transformers.min.js');const id='Xenova/slimsam-77-uniform';
-  T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath=new URL('models/',location.href).href;T.env.backends.onnx.wasm.wasmPaths=new URL('vendor/transformers/',location.href).href;   // mọi thứ nằm trong dự án, không gọi ra mạng ngoài
-  sam={model:await T.SamModel.from_pretrained(id),proc:await T.AutoProcessor.from_pretrained(id)};return sam}
+// ===================== CẮT NỀN =====================
+// Tự cắt: U²-Netp (4,6 MB, khoảng 1 giây trên máy tính) tìm cả con vật trong ảnh. Chạm để sửa: SlimSAM tách đúng mảng được chạm;
+// nó nặng và chậm hơn nhiều nên chỉ tải khi người chơi chạm lần đầu. Đo 2026-11-30 trên ảnh mèo thật: SlimSAM một mình với một
+// điểm giữa ảnh hay chỉ lấy cái mũi hoặc bàn tay, và mất 6 đến 14 giây; U²-Netp lấy được cả con mèo trong 1 giây.
+let T=null,u2=null,sam=null,emb=null,samIn=null,embFor=null;
+async function loadLib(){if(!T){T=await import('./vendor/transformers/transformers.min.js');
+  T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath=new URL('models/',location.href).href;T.env.backends.onnx.wasm.wasmPaths=new URL('vendor/transformers/',location.href).href}   // mọi thứ nằm trong dự án, không gọi ra mạng ngoài
+  return T}
+const loadU2=()=>u2||(u2=loadLib().then(()=>T.AutoModel.from_pretrained('BritishWerewolf/U-2-Netp',{dtype:'fp32'})).catch(e=>{u2=null;throw e}));
+const preloadCutter=()=>{loadU2().catch(()=>{})};          // gọi lúc người chơi mở hộp chọn ảnh: tải xong trong lúc họ chọn
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function hasAlpha(cv){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]<250)n++;return n>d.length/16*.05}
+async function autoMask(src){const m=await loadU2(),ses=m.sessions.model,N=320,c=canvasOf(N,N),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,N,N);
+  const d=g.getImageData(0,0,N,N).data,x=new Float32Array(3*N*N),mean=[.485,.456,.406],sd=[.229,.224,.225];let top=1;for(let i=0;i<d.length;i++)if(i%4!==3&&d[i]>top)top=d[i];
+  for(let i=0;i<N*N;i++)for(let k=0;k<3;k++)x[k*N*N+i]=(d[i*4+k]/top-mean[k])/sd[k];
+  const out=await m({[ses.inputNames[0]]:new T.Tensor('float32',x,[1,3,N,N])}),t=out[ses.outputNames[0]].data;let mn=1e9,mx=-1e9;for(const v of t){if(v<mn)mn=v;if(v>mx)mx=v}
+  const a=canvasOf(N,N),ag=a.getContext('2d'),id=ag.createImageData(N,N);for(let i=0;i<N*N;i++)id.data[i*4+3]=255*(t[i]-mn)/(mx-mn||1);ag.putImageData(id,0,0);
+  const W=src.width,H=src.height,b=canvasOf(W,H),bg=b.getContext('2d',{willReadFrequently:true});bg.imageSmoothingQuality='high';bg.drawImage(a,0,0,W,H);   // phóng mặt nạ 320 px lên cỡ ảnh; nội suy làm mép mượt
+  const bd=bg.getImageData(0,0,W,H).data,mask=new Uint8Array(W*H);for(let i=0;i<mask.length;i++)mask[i]=bd[i*4+3]>127?1:0;return mask}
+async function loadSam(){if(!sam){await loadLib();const id='Xenova/slimsam-77-uniform';sam={model:await T.SamModel.from_pretrained(id),proc:await T.AutoProcessor.from_pretrained(id)}}return sam}
+async function samAt(x,y,pick){            // SAM đưa ra 3 mảng (nhỏ, vừa, lớn) tại điểm chạm; pick(diện tích, độ tin cậy) chọn một
+  if(!sam||embFor!==ST.src)status('Đang chuẩn bị công cụ sửa (lần đầu với mỗi ảnh mất một lúc)…');
+  const{model,proc}=await loadSam();if(embFor!==ST.src){samIn=await proc(await T.RawImage.fromCanvas(ST.src));emb=await model.get_image_embeddings(samIn);embFor=ST.src}
+  const[h,w]=samIn.reshaped_input_sizes[0],out=await model({...emb,input_points:new T.Tensor('float32',[x*w,y*h],[1,1,1,2]),input_labels:new T.Tensor('int64',[1n],[1,1,1])});
+  const m=(await proc.post_process_masks(out.pred_masks,samIn.original_sizes,samIn.reshaped_input_sizes))[0],[,n,H,W]=m.dims,P=H*W,areas=[];
+  for(let i=0;i<n;i++){let a=0;for(let j=i*P;j<(i+1)*P;j++)a+=m.data[j]?1:0;areas.push(a)}
+  const i=pick(areas,Array.from(out.iou_scores.data));return m.data.subarray(i*P,(i+1)*P)}
+const bestUnder=limit=>(ar,sc)=>{const ok=ar.map((a,k)=>a<limit?k:-1).filter(k=>k>=0);return ok.length?ok.reduce((b,k)=>sc[k]>sc[b]?k:b):ar.indexOf(Math.min(...ar))};
 async function setImage(image,quiet){            // image: HTMLImageElement | ImageBitmap | canvas
   const k=Math.min(1,1024/Math.max(image.width,image.height)),src=canvasOf(Math.round(image.width*k),Math.round(image.height*k));
-  src.getContext('2d').drawImage(image,0,0,src.width,src.height);ST.src=src;ST.pts=[];ST.mask=null;ST.preset=!!quiet;emb=null;$('cutnext').disabled=true;if(!quiet){go('cut');$('frame').classList.add('busy')}
+  src.getContext('2d').drawImage(image,0,0,src.width,src.height);ST.src=src;ST.pts=[];ST.hist=[];ST.mask=null;ST.maskCv=null;ST.preset=!!quiet;$('cutnext').disabled=true;if(!quiet){go('cut');$('frame').classList.add('busy')}
+  $('cuthint').textContent='Chạm vào chỗ đang tối để giữ thêm. Chạm vào chỗ đang sáng để bỏ đi.';
   if(hasAlpha(src)){const d=src.getContext('2d').getImageData(0,0,src.width,src.height).data,m=new Uint8Array(src.width*src.height);
-    for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>40?1:0;ST.mask=m;$('cuthint').textContent='Ảnh đã có nền trong suốt nên dùng luôn.';finishCut();status('');return}
-  drawEdit();try{const{model,proc}=await loadSam();status('Đang nhận diện con mèo…');
-    samIn=await proc(await T.RawImage.fromCanvas(src));emb=await model.get_image_embeddings(samIn);ST.pts=[{x:.5,y:.5,keep:1}];await decodeMask();status('')}
-  catch(e){console.error(e);ST.mask=new Uint8Array(src.width*src.height).fill(1);finishCut();
-    status('Không tải được bộ cắt nền nên đang dùng nguyên ảnh. Bạn có thể dùng ảnh đã cắt nền sẵn (PNG trong suốt).')}}
-async function decodeMask(){const{model,proc}=sam,[h,w]=samIn.reshaped_input_sizes[0],P=ST.pts;
-  const input_points=new T.Tensor('float32',P.flatMap(p=>[p.x*w,p.y*h]),[1,1,P.length,2]),input_labels=new T.Tensor('int64',P.map(p=>BigInt(p.keep)),[1,1,P.length]);
-  const out=await model({...emb,input_points,input_labels}),masks=await proc.post_process_masks(out.pred_masks,samIn.original_sizes,samIn.reshaped_input_sizes);
-  const m=masks[0],[, n,H,W]=m.dims,sc=out.iou_scores.data,area=i=>{let a=0;for(let j=i*H*W,e=j+H*W;j<e;j+=7)a+=m.data[j]?1:0;return a};
-  // Chọn 1 trong 3 mặt nạ SAM đưa ra: điểm tin cậy, trừ điểm nếu mặt nạ dính mép ảnh nhiều (thường là nền) hoặc phủ gần hết ảnh.
-  const edge=i=>{let t=0,c=0;const o=i*H*W;for(let x=0;x<W;x+=3){t+=2;c+=(m.data[o+x]?1:0)+(m.data[o+(H-1)*W+x]?1:0)}
-    for(let y=0;y<H;y+=3){t+=2;c+=(m.data[o+y*W]?1:0)+(m.data[o+y*W+W-1]?1:0)}return c/t};
-  const val=[...Array(n).keys()].map(i=>sc[i]-edge(i)*1.2-(area(i)*7>H*W*.8?.3:0));
-  let best=0;for(let i=1;i<n;i++)if(val[i]>val[best])best=i;
-  if(P.length===1)for(let i=0;i<n;i++)if(i!==best&&val[i]>val[best]-.05&&area(i)>area(best)*1.15)best=i;   // một điểm: ưu tiên cả con mèo hơn là một mảng lông
-  ST.mask=Uint8Array.from(m.data.subarray(best*H*W,(best+1)*H*W),v=>v?1:0);finishCut()}
-function keepBig(m,W,H){            // bỏ các mảnh vụn nhỏ hơn 2% mảnh lớn nhất
-  const lab=new Int32Array(W*H),sizes=[0];let cur=0;const st=[];
+    for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>40?1:0;ST.mask=m;ST.auto=m.slice();$('cuthint').textContent='Ảnh đã có nền trong suốt nên dùng luôn.';finishCut();status('');return}
+  drawEdit();try{status('Đang cắt mèo khỏi nền…');let m=await autoMask(src),n=0;for(const v of m)n+=v;
+    if(n>m.length*.85||n<m.length*.01){            // nền rối (hoạ tiết sọc, quá nhiều đồ vật): bản cắt nhanh lấy gần hết hoặc gần như không lấy gì -> nhờ SAM tìm vật ở giữa ảnh
+      status('Ảnh này khó, đang cắt kỹ hơn…');const lim=m.length*.6;
+      m=Uint8Array.from(await samAt(.5,.5,ar=>{const ok=ar.map((a,k)=>a<lim?k:-1).filter(k=>k>=0);return ok.length?ok.reduce((b,k)=>ar[k]>ar[b]?k:b):ar.indexOf(Math.min(...ar))}),v=>v?1:0)}
+    ST.mask=m;ST.auto=m.slice();finishCut();if(ST.cat)status('')}
+  catch(e){console.error(e);ST.mask=new Uint8Array(src.width*src.height).fill(1);ST.auto=ST.mask.slice();finishCut();
+    status('Không chạy được bộ cắt nền nên đang dùng nguyên ảnh. Bạn có thể dùng ảnh đã cắt nền sẵn (PNG trong suốt).')}}
+async function applyTap(x,y){            // chỗ đang giữ -> bỏ mảng đó; chỗ đang bỏ -> giữ thêm mảng đó
+  const s=ST.src,W=s.width,H=s.height,m=ST.mask,i=Math.floor(y*H)*W+Math.floor(x*W),keep=m[i]?0:1;let cur=0;for(const v of m)cur+=v;
+  ST.hist.push(m.slice());if(ST.hist.length>12)ST.hist.shift();ST.pts.push({x,y,keep});
+  if(!keep){const{lab,sizes}=components(m,W,H),big=sizes.indexOf(Math.max(...sizes));
+    if(lab[i]!==big){for(let j=0;j<m.length;j++)if(lab[j]===lab[i])m[j]=0;return finishCut()}       // mảnh rời khỏi con mèo: bỏ ngay, không cần SAM
+    const seg=await samAt(x,y,bestUnder(cur*.6));for(let j=0;j<m.length;j++)if(seg[j])m[j]=0}        // một phần dính liền: không bỏ quá 60% con mèo trong một lần chạm
+  else{const seg=await samAt(x,y,bestUnder(W*H*.5));for(let j=0;j<m.length;j++)if(seg[j])m[j]=1}
+  status('');finishCut()}
+function components(m,W,H){const lab=new Int32Array(W*H),sizes=[0],st=[];let cur=0;
   for(let i=0;i<m.length;i++){if(!m[i]||lab[i])continue;cur++;let n=0;st.push(i);lab[i]=cur;
     while(st.length){const p=st.pop();n++;const x=p%W;for(const q of[p-W,p+W,x?p-1:-1,x<W-1?p+1:-1])if(q>=0&&q<m.length&&m[q]&&!lab[q]){lab[q]=cur;st.push(q)}}sizes.push(n)}
-  const big=Math.max(...sizes);for(let i=0;i<m.length;i++)if(m[i]&&sizes[lab[i]]<big*.02)m[i]=0}
+  return{lab,sizes}}
+function keepBig(m,W,H){const{lab,sizes}=components(m,W,H),big=Math.max(...sizes);for(let i=0;i<m.length;i++)if(m[i]&&sizes[lab[i]]<big*.02)m[i]=0}   // bỏ mảnh vụn nhỏ hơn 2% mảnh lớn nhất
 function finishCut(){$('frame').classList.remove('busy');const s=ST.src,W=s.width,H=s.height,m=ST.mask;keepBig(m,W,H);
   const mc=canvasOf(W,H),mx=mc.getContext('2d'),id=mx.createImageData(W,H);let x0=W,y0=H,x1=0,y1=0;
   for(let i=0;i<m.length;i++){if(!m[i])continue;id.data[i*4+3]=255;const x=i%W,y=i/W|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -315,7 +359,7 @@ function drawEdit(){const cv=$('edit'),g=cv.getContext('2d'),s=ST.src;if(!s)retu
   g.drawImage(s,0,0,cv.width,cv.height);
   if(ST.maskCv&&ST.mask){const ov=canvasOf(cv.width,cv.height),o=ov.getContext('2d');o.fillStyle='rgba(6,10,20,.78)';o.fillRect(0,0,ov.width,ov.height);
     o.globalCompositeOperation='destination-out';o.drawImage(ST.maskCv,0,0,ov.width,ov.height);g.drawImage(ov,0,0)}
-  for(const p of ST.pts.slice(1)){g.beginPath();g.arc(p.x*cv.width,p.y*cv.height,9,0,TAU);g.fillStyle=p.keep?'#59d38c':'#ff6b6b';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke()}}
+  for(const p of ST.pts){g.beginPath();g.arc(p.x*cv.width,p.y*cv.height,9,0,TAU);g.fillStyle=p.keep?'#59d38c':'#ff6b6b';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke()}}
 
 // ===================== GIAO DIỆN: tiện ích =====================
 const ICON={claw:'<path d="M6 4l4 16M11 3l3 17M16 4l2 14"/>',dart:'<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
@@ -325,7 +369,7 @@ const ICON={claw:'<path d="M6 4l4 16M11 3l3 17M16 4l2 14"/>',dart:'<path d="M12 
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const TRAIT_ICON=['shield','dart','nap','claw','ghost','roar','dash','poison'];           // cùng thứ tự với CHIPS
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
-const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(()=>{try{res(fn())}finally{$('busy').classList.remove('on')}},70)});
+const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(async()=>{try{res(await fn())}catch(e){console.error(e);toast('Có lỗi: '+e.message);res(null)}finally{$('busy').classList.remove('on')}},70)});
 const back=u=>{const c=1.70158;u=clamp(u,0,1)-1;return 1+(c+1)*u*u*u+c*u*u},out=u=>1-(1-clamp(u,0,1))**3;
 function go(name){ST.screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));scrollTo(0,0);
   if(name!=='arena')stopFight();if(name==='card')setTimeout(fillBars,60)}
@@ -366,8 +410,9 @@ function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dm
   $('skillsout').innerHTML=c.skills.length?c.skills.map(k=>`<div class="skill">${icon(k)}<span><b>${SKILLS[k].n}</b>${SKILLS[k].d}</span></div>`).join(''):'<p class="note">Không có chiêu: toàn bộ sức mạnh dồn vào chỉ số.</p>';
   $('sliders').innerHTML=Object.keys(STATS).map(k=>`<div class="stat"><span>${STATS[k]}</span><input type="range" min="0" max="${PMAX}" value="${c[k]}" data-k="${k}"><b>${val[k]}</b></div>`).join('');
   $('skillpick').innerHTML=SK.map(k=>`<span class="chip ${c.skills.includes(k)?'on':''}" data-s="${k}" title="${SKILLS[k].d}">${SKILLS[k].n}</span>`).join('');
-  const p=winRate(c);ST.lc=Math.round(measured(c));ST.win=p;$('lc').textContent=ST.lc;
-  $('lcnote').textContent=`Mọi con mèo đều được chỉnh về lực chiến ${LC.min} đến ${LC.max}. Con này thắng ${Math.round(p*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`;
+  ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;
+  const note=w=>`Mọi con mèo đều được chỉnh về lực chiến ${LC.min} đến ${LC.max}.`+(w==null?'':` Con này thắng ${Math.round(w*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`);
+  $('lcnote').textContent=note();clearTimeout(showCard.t);showCard.t=setTimeout(()=>{if(ST.cfg===c){ST.win=winRate(c);$('lcnote').textContent=note(ST.win)}},500);
   $('code').textContent=encode(c);save();if(ST.screen==='card')setTimeout(fillBars,60)}
 
 // ===================== SÂN ĐẤU (hình + cảm giác va chạm; không đụng vào luật) =====================
@@ -452,23 +497,22 @@ function showResult(S){const me=S.over===0,w=S.f[S.over];$('rtitle').textContent
 // ===================== LỆNH (nút bấm và agent dùng chung) =====================
 const CMDS={
  load_image:{d:'Nạp ảnh mèo từ url rồi tự cắt nền',a:{url:'string'},run:async({url})=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;await im.decode();await setImage(im)}},
- use_preset:{d:'Chọn một mèo có sẵn',a:{id:PRE.map(p=>p.id).join('|')},run:async({id})=>{const p=PRE.find(p=>p.id===id);await p.img.decode();await setImage(p.img,true);ST.cfg=structuredClone(p.cfg);ST.name=p.name;ST.idea='';showCard();go('card')}},
- cut_tap:{d:'Chạm vào ảnh (x,y từ 0 đến 1): chỗ đang bỏ thì giữ lại, chỗ đang giữ thì bỏ đi',a:{x:'0..1',y:'0..1'},run:async({x,y})=>{if(!emb||!ST.mask)return;const s=ST.src,i=Math.floor(y*s.height)*s.width+Math.floor(x*s.width);
-   ST.pts.push({x,y,keep:ST.mask[i]?0:1});$('frame').classList.add('busy');await decodeMask()}},
- cut_undo:{d:'Bỏ lần chạm gần nhất',a:{},run:async()=>{if(emb&&ST.pts.length>1){ST.pts.pop();await decodeMask()}}},
- cut_reset:{d:'Cắt lại từ đầu',a:{},run:async()=>{if(emb){ST.pts=[{x:.5,y:.5,keep:1}];await decodeMask()}}},
- set_idea:{d:'Đặt ý tưởng bằng chữ, sinh chỉ số và chiêu trong khoảng lực chiến cho phép',a:{text:'string'},run:({text})=>{ST.idea=text;const r=fromIdea(text);ST.cfg=r.cfg;ST.name=r.name;showCard();return r}},
- set_stat:{d:'Đổi một chỉ số (hp|dmg|spd); hai chỉ số kia tự co lại để giữ lực chiến',a:{key:'hp|dmg|spd',value:'0..127'},run:({key,value})=>{const c=ST.cfg;c[key]=clamp(Math.round(value),0,PMAX);settle(c,key);showCard()}},
- toggle_skill:{d:'Bật hoặc tắt một chiêu',a:{skill:SK.join('|')},run:({skill})=>{const c=ST.cfg,i=c.skills.indexOf(skill);if(i>=0)c.skills.splice(i,1);else if(c.skills.length<MAXSK)c.skills.push(skill);else return false;settle(c);showCard();return true}},
+ use_preset:{d:'Chọn một mèo có sẵn',a:{id:PRE.map(p=>p.id).join('|')},run:async({id})=>{const p=PRE.find(p=>p.id===id);await p.img.decode();await setImage(p.img,true);ST.cfg=structuredClone(p.cfg);ST.name=p.name;ST.idea='';await measuredA(ST.cfg);showCard();go('card')}},
+ cut_tap:{d:'Chạm vào ảnh (x,y từ 0 đến 1): chỗ đang bỏ thì giữ lại, chỗ đang giữ thì bỏ đi',a:{x:'0..1',y:'0..1'},run:async({x,y})=>{if(!ST.mask||!ST.src||ST.preset)return;$('frame').classList.add('busy');await applyTap(clamp(x,0,.999),clamp(y,0,.999))}},
+ cut_undo:{d:'Bỏ lần chạm gần nhất',a:{},run:async()=>{if(ST.hist&&ST.hist.length){ST.mask=ST.hist.pop();ST.pts.pop();finishCut()}}},
+ cut_reset:{d:'Quay về bản cắt tự động',a:{},run:async()=>{if(ST.auto&&ST.mask){ST.hist.push(ST.mask.slice());ST.mask=ST.auto.slice();ST.pts=[];finishCut()}}},
+ set_idea:{d:'Đặt ý tưởng bằng chữ, sinh chỉ số và chiêu trong khoảng lực chiến cho phép',a:{text:'string'},run:async({text})=>{ST.idea=text;const r=await fromIdea(text);ST.cfg=r.cfg;ST.name=r.name;showCard();return r}},
+ set_stat:{d:'Đổi một chỉ số (hp|dmg|spd); hai chỉ số kia tự co lại để giữ lực chiến',a:{key:'hp|dmg|spd',value:'0..127'},run:async({key,value})=>{const c=ST.cfg;c[key]=clamp(Math.round(value),0,PMAX);await settle(c,key);showCard()}},
+ toggle_skill:{d:'Bật hoặc tắt một chiêu',a:{skill:SK.join('|')},run:async({skill})=>{const c=ST.cfg,i=c.skills.indexOf(skill);if(i>=0)c.skills.splice(i,1);else if(c.skills.length<MAXSK)c.skills.push(skill);else return false;await settle(c);showCard();return true}},
  set_name:{d:'Đặt tên mèo',a:{name:'string'},run:({name})=>{ST.name=name.slice(0,24)||'Mèo';save()}},
  fight:{d:'Đấu với một mèo có sẵn (id) hoặc mã mèo khác (code)',a:{id:'pop|clap|giga',code:'CAT-XXX-XXXX'},run:({id,code,seed}={})=>{if(!ST.cfg||!ST.cat)return false;let oc;
    if(code){oc=decode(code);if(!oc)return false;ST.oppCode=code.toUpperCase().trim();ST.oppName=ST.oppCode}else{if(id){ST.opp=PRE.find(p=>p.id===id)||ST.opp;ST.oppCode=null}if(ST.oppCode)oc=decode(ST.oppCode);else{oc=ST.opp.cfg;ST.oppName=ST.opp.name}}
    go('arena');drawOpps();startFight(oc,ST.opp.img,ST.opp.id,ST.oppName,seed);return true}},
  export_png:{d:'Tải ảnh mèo đã cắt nền (PNG trong suốt)',a:{},run:()=>dl(ST.cat.toDataURL('image/png'),'meo.png')},
  export_card:{d:'Tải thẻ mèo',a:{},run:()=>dl(cardCanvas().toDataURL('image/png'),'the-meo.png')},
- get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),hasCat:!!ST.cat,points:ST.pts,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
+ get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
-window.CatCustom={fromIdea,CHIPS,power,normalize,measured,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
+window.CatCustom={fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s=real(cf),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed},col={hp:'#35b57c',dmg:'#e9503a',spd:'#3a9bd6'};
   x.fillStyle='#14202b';x.beginPath();x.roundRect(0,0,640,900,36);x.fill();x.fillStyle='#f6ecd2';x.beginPath();x.roundRect(8,8,624,884,30);x.fill();
@@ -490,25 +534,26 @@ const pcards=(el,cur)=>{el.innerHTML=PRE.map(p=>`<div class="pcard" data-id="${p
 pcards($('presets'));const drawOpps=()=>pcards($('opps'),ST.oppCode?null:ST.opp);
 $('presets').onclick=e=>{const b=e.target.closest('[data-id]');if(b)busy(()=>busyThen('Đang gọi mèo ra sân…',()=>run('use_preset',{id:b.dataset.id})))};
 $('opps').onclick=e=>{const b=e.target.closest('[data-id]');if(b)run('fight',{id:b.dataset.id})};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;let to=b.dataset.go;if(to==='cut'&&!emb)to='home';go(to)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;let to=b.dataset.go;if(to==='cut'&&(ST.preset||!ST.src))to='home';go(to)});
 const fromFile=f=>f&&busy(async()=>{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});await setImage(bmp)});
-$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
+$('pick').onclick=()=>{preloadCutter();$('file').click()};$('file').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)fromFile(f)});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();fromFile(e.dataTransfer.files[0])});
 $('edit').onclick=e=>{const r=e.target.getBoundingClientRect();busy(()=>run('cut_tap',{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}))};
 $('undo').onclick=()=>busy(()=>run('cut_undo'));$('recut').onclick=()=>busy(()=>run('cut_reset'));$('savepng').onclick=()=>ST.cat&&run('export_png');$('cutnext').onclick=()=>go('idea');
 $('traits').innerHTML=CHIPS.map(([t,k],i)=>`<button class="btn trait" data-k="${k}">${icon(TRAIT_ICON[i])}<span>${t}</span></button>`).join('');
-const make=text=>busyThen('Đang cân lực chiến…',()=>{$('idea').value=text;const r=run('set_idea',{text});go('card');if(!r.matched)toast('Bản thử chưa hiểu ý tưởng này nên chọn chiêu ngẫu nhiên. AI thật sẽ đọc được.')});
+const make=text=>busyThen('Đang cân lực chiến…',async()=>{$('idea').value=text;const r=await run('set_idea',{text});go('card');if(!r.matched)toast('Bản thử chưa hiểu ý tưởng này nên chọn chiêu ngẫu nhiên. AI thật sẽ đọc được.')});
 $('traits').onclick=e=>{const b=e.target.closest('[data-k]');if(b)make(b.dataset.k)};$('make').onclick=()=>make($('idea').value.trim());$('idea').onkeydown=e=>{if(e.key==='Enter')make($('idea').value.trim())};
 $('name').oninput=e=>run('set_name',{name:e.target.value});
 $('sliders').onchange=e=>{const k=e.target.dataset.k;if(k)busyThen('Đang cân lại lực chiến…',()=>run('set_stat',{key:k,value:+e.target.value}))};
-$('skillpick').onclick=e=>{const s=e.target.dataset.s;if(s)busyThen('Đang cân lại lực chiến…',()=>{if(!run('toggle_skill',{skill:s}))toast('Tối đa 2 chiêu. Bỏ bớt một chiêu trước.')})};
+$('skillpick').onclick=e=>{const s=e.target.dataset.s;if(s)busyThen('Đang cân lại lực chiến…',async()=>{if(!await run('toggle_skill',{skill:s}))toast('Tối đa 2 chiêu. Bỏ bớt một chiêu trước.')})};
 $('tofight').onclick=()=>{ST.oppCode=null;run('fight',{})};$('again').onclick=()=>run('fight',{});
 $('speed').onclick=e=>{ST.speed=ST.speed===1?2:ST.speed===2?4:1;e.target.textContent='Tốc độ ×'+ST.speed};
 $('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent);toast('Đã chép mã '+$('code').textContent)};$('card').onclick=()=>ST.cfg&&run('export_card');
 $('usecode').onclick=()=>{if(!ST.cfg||!ST.cat)toast('Hãy tạo hoặc chọn một con mèo trước.');else if(!run('fight',{code:$('incode').value}))toast('Mã không đúng, hoặc mèo đó vượt khoảng lực chiến cho phép.')};
-try{const sv=JSON.parse(localStorage.getItem('catcustom')||'null');if(sv&&sv.cat&&sv.cfg&&decode(encode(sv.cfg))){const im=new Image();im.onload=()=>{const c=canvasOf(im.width,im.height);c.getContext('2d').drawImage(im,0,0);
-    $('mine').style.display='block';$('mine').textContent='Chơi tiếp với '+sv.name;$('mine').onclick=()=>busyThen('Đang gọi mèo ra sân…',()=>{ST.cat=c;ST.catVer=(ST.catVer||0)+1;ST.cfg=sv.cfg;ST.name=sv.name;ST.idea=sv.idea||'';showCard();go('card')})};im.src=sv.cat}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('catcustom')||'null');if(sv&&sv.cat&&sv.cfg&&sv.cfg.skills&&sv.cfg.skills.length<=MAXSK){const im=new Image();im.onload=()=>{const c=canvasOf(im.width,im.height);c.getContext('2d').drawImage(im,0,0);
+    $('mine').style.display='block';$('mine').textContent='Chơi tiếp với '+sv.name;$('mine').onclick=()=>busyThen('Đang gọi mèo ra sân…',async()=>{ST.cat=c;ST.catVer=(ST.catVer||0)+1;ST.cfg=sv.cfg;ST.name=sv.name;ST.idea=sv.idea||'';ST.preset=true;await settle(ST.cfg);showCard();go('card')})};im.src=sv.cat}}catch(e){}
 ST.screen='home';document.fonts?.load('900 20px BVP');requestAnimationFrame(showLoop);
+setTimeout(()=>{measuredA(PRE[0].cfg)},1200);          // khởi động sẵn các luồng nền và đo trước một con, để lần cân đầu tiên không chậm
 if(Q.has('img'))busy(async()=>{await run('load_image',{url:Q.get('img')});if(Q.has('idea')){go('idea');await make(Q.get('idea'))}window.__done=true});
 </script></body></html>

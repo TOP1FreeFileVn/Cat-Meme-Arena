@@ -23,8 +23,8 @@ Ba con số (ngưỡng do Gemini đề xuất, chưa kiểm chứng; xem `game_b
 
 | # | Bước | Xong khi | Cần chủ dự án | Trạng thái |
 |---|---|---|---|---|
-| 1 | **Nền móng**: thư viện và model nằm trong dự án (không phụ thuộc CDN), có bài kiểm tra tự động | `smoke_test.py` PASS, không có yêu cầu nào ra ngoài dự án | Đồng ý tạo git | Xong 2026-11-30 (trừ git) |
-| 2 | **Chạy tốt trên điện thoại**: cắt nền và cân lực chiến đủ nhanh, giao diện vừa màn hình, chụp ảnh trực tiếp | Trên máy giả lập chậm 4 lần: cắt lần đầu dưới 20 giây, tạo thẻ dưới 2 giây. Chủ dự án thử trên điện thoại thật thấy ổn | Thử trên điện thoại thật | Tiếp theo |
+| 1 | **Nền móng**: thư viện và model nằm trong dự án (không phụ thuộc CDN), có bài kiểm tra tự động | `smoke_test.py` PASS, không có yêu cầu nào ra ngoài dự án | Đồng ý tạo git | Xong 2026-11-30 |
+| 2 | **Chạy tốt trên điện thoại**: cắt nền và cân lực chiến đủ nhanh, giao diện vừa màn hình, chụp ảnh trực tiếp | Trên máy giả lập chậm 4 lần: cắt lần đầu dưới 20 giây, tạo thẻ dưới 2 giây. Chủ dự án thử trên điện thoại thật thấy ổn | Thử trên điện thoại thật | Phần mềm xong 2026-11-30; chờ thử trên điện thoại thật |
 | 3 | **AI thật đọc ý tưởng**: server nhỏ giữ key, AI trả về đúng khuôn chỉ số và chiêu, từ chối ý tưởng mượn nhân vật có chủ, giới hạn lượt | Gõ ý tưởng lạ ra mèo hợp ý; ý tưởng "mèo Pikachu" bị từ chối; key không nằm trong trang | Chọn AI nào cho bản thật, cấp key | |
 | 4 | **Vòng lặp với Shorts**: link `?c=CAT-...` mở thẳng trận thách đấu Boss, bảng "mèo của tuần", gửi mèo (ảnh + mã) cho kênh | Mở link từ điện thoại vào trận trong 2 chạm | Cách nhận mèo người chơi gửi | |
 | 5 | **Âm thanh**: tiếng va chạm, chiêu, thắng thua, bằng bản ghi CC0 có ghi nguồn | Mỗi tiếng có `SOURCES.md`; có nút tắt tiếng | Nghe và duyệt | |
@@ -53,4 +53,39 @@ Ba con số (ngưỡng do Gemini đề xuất, chưa kiểm chứng; xem `game_b
 
 - Kết luận: tốc độ trên điện thoại là rủi ro lớn nhất, nên bước 2 là điện thoại.
 - Dung lượng tải lần đầu: khoảng 36 MB cho bộ cắt nền (22 MB thư viện + 14 MB model), chỉ tải khi người chơi chọn ảnh.
-- Còn lại của bước 1: chưa tạo git (chờ chủ dự án đồng ý).
+- Git: tạo ngày 2026-11-30 sau khi chủ dự án đồng ý; `.gitattributes` giữ nguyên từng byte của file bên thứ ba.
+
+### Bước 2, 2026-11-30 (phần mềm)
+
+Đo trước khi sửa: phần chậm là bộ mã hoá ảnh của SlimSAM (14 giây trên máy tính, một luồng), không phải việc tải file.
+Thử các hướng:
+
+| Hướng | Kết quả đo | Dùng không |
+|---|---|---|
+| Chạy nhiều luồng (trang "cross-origin isolated") | 14 → 7 giây với 4 luồng | Có: `tools/serve.py` và file `_headers` gửi sẵn các header cần thiết |
+| Chạy bằng card đồ hoạ (WebGPU) | 7,5 đến 10 giây trên card tích hợp của máy này, không nhanh hơn | Không |
+| Bản model fp32 / fp16 thay bản lượng tử hoá | Không nhanh hơn | Không |
+| Model nhỏ U²-Netp cho việc tự cắt | Khoảng 1 giây, và trên 7 ảnh mèo thật lấy được cả con mèo, trong khi SlimSAM với một điểm giữa ảnh hay chỉ lấy cái mũi | Có |
+
+Đã làm:
+- Tự cắt bằng U²-Netp (4,6 MB). SlimSAM chỉ tải khi người chơi chạm để sửa, hoặc khi ảnh quá khó (bản cắt nhanh lấy trên 85%
+  hoặc dưới 1% ảnh). Bộ cắt bắt đầu tải ngay khi người chơi bấm nút chọn ảnh.
+- Chạm sửa: chạm vào mảnh rời khỏi con mèo thì bỏ ngay (0,1 giây, không cần SlimSAM); chạm vào phần dính liền hoặc phần nền
+  thì SlimSAM tách đúng mảng đó. Có hoàn tác nhiều bước và nút quay về bản cắt tự động.
+- Cân lực chiến: đo trên các luồng chạy nền (không đứng hình), lưu kết quả đã đo, thêm bảng bù theo 37 bộ chiêu (`PSET`) và
+  nội suy giữa hai lần đo, nên thường chỉ cần 1 đến 3 lần đo thay vì tới 9.
+- Bài kiểm tra có thêm ảnh khó (nền sọc) và kiểm tra bản cắt giữ khoảng 25% ảnh.
+
+| | Máy tính trước | Máy tính sau | Giả lập điện thoại trước | Giả lập điện thoại sau |
+|---|---|---|---|---|
+| Tự cắt nền (lần đầu, tính cả tải bộ cắt) | 18 giây | 4 đến 5 giây | 80 giây | 16 đến 20 giây |
+| Ý tưởng → thẻ mèo | 4,1 giây | 1,4 đến 2,3 giây | 8,1 giây | 1,8 đến 2,3 giây |
+| Chạm sửa lần đầu (tải SlimSAM) | (đã tính ở trên) | khoảng 10 giây | (đã tính ở trên) | 36 đến 38 giây |
+| Ảnh khó (phải dùng SlimSAM) | 18 giây | 11 đến 16 giây | 80 giây | 25 đến 62 giây |
+
+Số đo dao động giữa các lần chạy. Mục tiêu "dưới 20 giây và dưới 2 giây" trên giả lập mới đạt sát nút. Chưa đo trên điện
+thoại thật: cần chủ dự án thử (`python tools/serve.py --lan`, mở địa chỉ in ra trên điện thoại cùng Wi-Fi; qua Wi-Fi thường
+trang không chạy nhiều luồng được nên đây là trường hợp chậm nhất).
+
+Còn yếu: ảnh mờ, độ phân giải thấp thì bản cắt tự động hay thiếu một phần (ví dụ mảng lông tối trên đầu), người chơi phải
+chạm thêm; lần chạm sửa đầu tiên trên điện thoại chậm.

@@ -5,8 +5,9 @@ project, 1 web, 1 quay short"). Hai dự án độc lập: không sửa `../catm
 
 ## Chạy
 
-`python -m http.server 8778 --bind 127.0.0.1` trong thư mục này, rồi mở `http://127.0.0.1:8778/`. Mở file bằng cách bấm
-đúp sẽ không chạy được phần cắt nền.
+`python tools/serve.py` trong thư mục này, rồi mở `http://127.0.0.1:8778/` (thêm `--lan` để điện thoại cùng Wi-Fi vào được).
+Dùng server này thay cho `python -m http.server`: nó gửi các header để bộ cắt nền chạy nhiều luồng. Mở file bằng cách bấm đúp
+sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_headers` làm việc tương tự.
 
 ## Đã chốt với chủ dự án (2026-11-29)
 

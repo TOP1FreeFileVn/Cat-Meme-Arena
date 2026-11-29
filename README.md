@@ -8,7 +8,8 @@ khoảng lực chiến cho phép, rồi cho đấu với mèo có sẵn hoặc m
 ## Chạy
 
 ```
-python -m http.server 8778 --bind 127.0.0.1
+python tools/serve.py          # chỉ máy này
+python tools/serve.py --lan    # thêm điện thoại cùng Wi-Fi, in ra địa chỉ
 ```
 
 rồi mở `http://127.0.0.1:8778/`.
@@ -21,6 +22,7 @@ rồi mở `http://127.0.0.1:8778/`.
 | `assets/cats/<id>/000.png` | Ba mèo có sẵn (Pop Cat, Clap Cat, Giga Cat), chép từ `../catmeme`; nguồn ở `SOURCES.md` cạnh ảnh |
 | `assets/fonts/` | Be Vietnam Pro Black (OFL), giấy phép cạnh file |
 | `tools/fit_cat_power.py` | Tính hệ số công thức lực chiến từ chính mô phỏng trong `index.html` |
+| `tools/serve.py` | Máy chủ chạy thử (gửi header cho phép chạy nhiều luồng) |
 | `tools/smoke_test.py` | Bài kiểm tra tự động bằng Chrome không giao diện |
 | `vendor/`, `models/` | Thư viện và model của bên thứ ba, kèm hồ sơ nguồn |
 | `docs/` | Đánh giá nền tảng, đề xuất kinh doanh, nghiên cứu cách kiếm tiền (2026-11-29) |
@@ -30,7 +32,8 @@ rồi mở `http://127.0.0.1:8778/`.
 | Thành phần | Ở đâu | Giấy phép | Dùng để |
 |---|---|---|---|
 | Transformers.js 3.8.1 (Hugging Face) kèm ONNX Runtime Web (Microsoft) | `vendor/transformers/` | Apache-2.0 / MIT | Chạy model trong trình duyệt |
-| SlimSAM `Xenova/slimsam-77-uniform` | `models/` | Apache-2.0 | Cắt mèo khỏi nền theo điểm chạm (khoảng 14 MB) |
+| U²-Netp `BritishWerewolf/U-2-Netp` | `models/` | Apache-2.0 | Tự cắt mèo khỏi nền (4,6 MB, khoảng 1 giây) |
+| SlimSAM `Xenova/slimsam-77-uniform` | `models/` | Apache-2.0 | Sửa bản cắt theo điểm chạm (khoảng 14 MB, chỉ tải khi cần) |
 
 Nguồn, phiên bản và SHA-256 ở `vendor/SOURCES.md` và `models/SOURCES.md`. Game không gọi ra mạng ngoài; ảnh của người chơi
 được xử lý ngay trên máy họ.

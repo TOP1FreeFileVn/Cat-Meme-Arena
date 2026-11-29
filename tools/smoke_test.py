@@ -6,7 +6,7 @@
 Checks: no failed requests, no request leaving the project, no page errors, preset cat -> card -> fight -> result,
 photo -> cut-out -> idea -> card (power inside the allowed range), share-code round trip. Writes screenshots to out_dir
 (default out/smoke). --mobile emulates a mid-range phone (4x CPU slowdown, touch) and prints the cut-out timings.
-The test photo is built here from a project cat picture pasted on a striped background, so no extra asset is needed.
+The test photos are built here from a project cat picture pasted on a drawn background, so no extra asset is needed.
 """
 import base64
 import io
@@ -23,11 +23,18 @@ BASE = "http://127.0.0.1:8778/"
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 
 
-def test_photo() -> str:
+def test_photo(hard: bool = False) -> str:
+    """A project cat pasted on a soft two-tone background (normal photo) or on loud stripes (hard photo: the fast
+    cut-out model keeps the whole picture, so the game must fall back to the slower one)."""
     bg = Image.new("RGB", (900, 1200), (60, 120, 90))
     d = ImageDraw.Draw(bg)
-    for i in range(-1200, 900, 90):
-        d.polygon([(i, 1200), (i + 45, 1200), (i + 1245, 0), (i + 1200, 0)], fill=(200, 170, 120))
+    if hard:
+        for i in range(-1200, 900, 90):
+            d.polygon([(i, 1200), (i + 45, 1200), (i + 1245, 0), (i + 1200, 0)], fill=(200, 170, 120))
+    else:
+        for y in range(1200):
+            d.line([(0, y), (900, y)], fill=(70 + y // 20, 110 + y // 30, 120 - y // 40))
+        d.rectangle([0, 950, 900, 1200], fill=(120, 96, 78))
     cat = Image.open(ROOT / "assets/cats/pop_cat/000.png").convert("RGBA")
     cat = cat.resize((int(cat.width * 1.3), int(cat.height * 1.3)))
     bg.paste(cat, ((900 - cat.width) // 2, (1200 - cat.height) // 2 + 60), cat)
@@ -74,7 +81,7 @@ def main() -> int:
         # photo -> cut -> idea -> card
         pg.evaluate("window.CatCustom.go('home')")
         t1 = time.time()
-        pg.evaluate("url => { window.CatCustom.run('load_image', {url}) }", test_photo())
+        pg.evaluate("url => { document.getElementById('cutnext').disabled = true; window.CatCustom.run('load_image', {url}) }", test_photo())
         pg.wait_for_function("document.getElementById('cutnext').disabled===false", timeout=600000)
         cut_s = time.time() - t1
         pg.wait_for_timeout(300)
@@ -82,20 +89,32 @@ def main() -> int:
         t2 = time.time()
         pg.evaluate("window.CatCustom.run('cut_tap',{x:0.1,y:0.1}).then(()=>window.CatCustom.run('cut_undo'))")
         pg.wait_for_function("!document.getElementById('frame').classList.contains('busy')", timeout=120000)
-        print(f"first cut-out {cut_s:.1f} s, tap + undo {time.time() - t2:.1f} s")
+        print(f"automatic cut-out {cut_s:.1f} s, first tap fix (loads the fix tool) + undo {time.time() - t2:.1f} s")
         pg.click("#cutnext")
         pg.wait_for_timeout(500)
         pg.screenshot(path=str(out / "5_idea.png"))
+        share = pg.evaluate("window.CatCustom.run('get_state').kept")
         t3 = time.time()
         pg.click("#traits [data-k]:nth-child(1)")
         pg.wait_for_function("window.CatCustom.run('get_state').screen==='card'", timeout=180000)
+        card_s = time.time() - t3
         pg.wait_for_timeout(900)
         pg.screenshot(path=str(out / "6_card.png"))
         st = pg.evaluate("window.CatCustom.run('get_state')")
-        print(f"idea -> card {time.time() - t3:.1f} s | {st['name']} | power {st['power']} | code {st['code']}")
+        print(f"idea -> card {card_s:.1f} s | {st['name']} | power {st['power']} | code {st['code']}")
         ok_power = 950 <= st["power"] <= 1050
         ok_code = pg.evaluate("c => JSON.stringify(window.CatCustom.decode(c))", st["code"]) == json.dumps(st["cfg"], separators=(",", ":"))
         bad_code = pg.evaluate("window.CatCustom.decode('CAT-ZZZ-ZZZZ')") is None
+
+        # hard photo: the fast model fails, the fallback must still find the cat
+        pg.evaluate("window.CatCustom.go('home')")
+        t4 = time.time()
+        pg.evaluate("url => { document.getElementById('cutnext').disabled = true; window.CatCustom.run('load_image', {url}) }", test_photo(hard=True))
+        pg.wait_for_function("document.getElementById('cutnext').disabled===false", timeout=600000)
+        hard_share = pg.evaluate("window.CatCustom.run('get_state').kept")
+        pg.wait_for_timeout(300)
+        pg.screenshot(path=str(out / "7_cut_hard.png"))
+        print(f"hard photo cut-out {time.time() - t4:.1f} s, keeps {hard_share:.0%} of the picture (normal photo kept {share:.0%})")
         b.close()
     problems = []
     if fails:
@@ -110,6 +129,9 @@ def main() -> int:
         problems.append("share code does not decode back to the same cat")
     if not bad_code:
         problems.append("a garbage code was accepted")
+    for name, v in (("normal", share), ("hard", hard_share)):
+        if not 0.08 <= v <= 0.6:
+            problems.append(f"{name} photo: the cut keeps {v:.0%} of the picture (the cat is about 25%)")
     print("RESULT:", "PASS" if not problems else "FAIL")
     for x in problems:
         print("  -", x)
