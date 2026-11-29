@@ -1,0 +1,46 @@
+# catarena-web: quy tắc dự án
+
+Web game "tạo mèo của bạn rồi cho đấu". Tách khỏi dự án quay Shorts `../catmeme` ngày 2026-11-29 (chủ dự án: "giữ 2
+project, 1 web, 1 quay short"). Hai dự án độc lập: không sửa `../catmeme` khi làm việc ở đây, và ngược lại.
+
+## Chạy
+
+`python -m http.server 8778 --bind 127.0.0.1` trong thư mục này, rồi mở `http://127.0.0.1:8778/`. Mở file bằng cách bấm
+đúp sẽ không chạy được phần cắt nền.
+
+## Đã chốt với chủ dự án (2026-11-29)
+
+- Game là việc kinh doanh; kênh Shorts chỉ là nơi kéo người chơi. Thứ được bán là ý tưởng của người chơi (lượt AI dựng
+  ý tưởng thành mèo...), không phải hình meme. Chi tiết: `docs/game_business_proposal.md`, `docs/monetization_research.md`,
+  `docs/platform_business_eval.md`.
+- Mèo người chơi = ảnh chụp mèo thật của họ, tách nền ngay trong game, thành hình 2D như mèo trong video. Vẫn có vài
+  mèo meme nổi tiếng để chọn sẵn; chủ dự án chấp nhận rủi ro bị gỡ. Hình mèo phải thay được mà không sửa code.
+- Hệ thống custom phải tiện nhất: ít thao tác nhất từ ảnh đến trận đấu.
+- Mọi mèo tạo ra nằm trong một khoảng lực chiến (950 đến 1050): công thức + đo lại bằng trận thật (`settle()` trong
+  `index.html`, hệ số từ `tools/fit_cat_power.py`). Đổi luật trận đấu thì chạy lại tool và dán hệ số mới.
+- Trận đấu ở đây không đăng Shorts, nên không áp các quy tắc video (độ dài 25 giây, nhịp, hook). Trận chậm cũng được.
+- Giao diện phải trông như game thật, cùng bộ nhận diện với video của kênh (sân xanh biển, bảng kem viền mực, nút vàng).
+
+## Chưa thật trong bản hiện tại
+
+- "Ý tưởng → chỉ số" là quy tắc từ khoá, chưa gọi AI. Khi nối AI thật cần một server nhỏ giữ key; key không được nằm
+  trong trang.
+- Trận đấu là mô phỏng rút gọn trong `index.html`, không phải game Godot của `../catmeme`.
+- Chưa có âm thanh. Âm thanh mới phải là bản ghi CC0 / mã mở có ghi nguồn, không tổng hợp bằng code.
+- Chưa thử trên điện thoại thật; giả lập cho thấy cắt nền và cân lực chiến còn chậm (số đo ở `docs/ROADMAP.md`).
+
+## Kế hoạch
+
+Chiến lược, thứ tự các bước, điều kiện xong và nhật ký ở `docs/ROADMAP.md`. Làm xong bước nào thì cập nhật trạng thái và
+nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm `--mobile` để giả lập điện thoại).
+
+## Quy tắc
+
+- Thêm asset nào (hình, font, tiếng, model, thư viện) là ghi nguồn và giấy phép ngay cạnh file (`SOURCES.md`).
+  Đồ của bên thứ ba phải được chủ dự án đồng ý trước. Chỉ dùng thứ có giấy phép cho phép thương mại.
+- Mọi thao tác của người chơi là một lệnh trong `CMDS` (`window.CatCustom.run(tên, tham số)`); nút bấm và agent AI dùng
+  chung bộ lệnh đó. Thêm tính năng thì thêm lệnh trước, rồi mới nối nút.
+- Phần hình và hiệu ứng không được đổi kết quả trận đấu (luật nằm trong khối SIM).
+- Kiểm tra bằng Chrome không giao diện (Playwright) và xem ảnh chụp trước khi báo là xong.
+- Không thêm dòng Co-Authored-By của Claude vào commit. Chỉ commit khi được yêu cầu.
+- Không in hay lưu khoá API vào file.

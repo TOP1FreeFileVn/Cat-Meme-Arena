@@ -1,0 +1,55 @@
+# Cat Meme Arena (web)
+
+Web game: người chơi chụp ảnh mèo nhà mình, game tự cắt nền, chọn một ý tưởng, nhận thẻ mèo có chỉ số và chiêu trong
+khoảng lực chiến cho phép, rồi cho đấu với mèo có sẵn hoặc mèo của người khác qua mã thách đấu.
+
+Đây là bản thử (prototype) trong một file `index.html`. Dự án quay video Shorts nằm riêng ở `../catmeme`.
+
+## Chạy
+
+```
+python -m http.server 8778 --bind 127.0.0.1
+```
+
+rồi mở `http://127.0.0.1:8778/`.
+
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `index.html` | Toàn bộ game: giao diện, cắt nền, luật trận đấu, công thức lực chiến, bộ lệnh `CMDS` |
+| `assets/cats/<id>/000.png` | Ba mèo có sẵn (Pop Cat, Clap Cat, Giga Cat), chép từ `../catmeme`; nguồn ở `SOURCES.md` cạnh ảnh |
+| `assets/fonts/` | Be Vietnam Pro Black (OFL), giấy phép cạnh file |
+| `tools/fit_cat_power.py` | Tính hệ số công thức lực chiến từ chính mô phỏng trong `index.html` |
+| `tools/smoke_test.py` | Bài kiểm tra tự động bằng Chrome không giao diện |
+| `vendor/`, `models/` | Thư viện và model của bên thứ ba, kèm hồ sơ nguồn |
+| `docs/` | Đánh giá nền tảng, đề xuất kinh doanh, nghiên cứu cách kiếm tiền (2026-11-29) |
+
+## Mã mở dùng trong game
+
+| Thành phần | Ở đâu | Giấy phép | Dùng để |
+|---|---|---|---|
+| Transformers.js 3.8.1 (Hugging Face) kèm ONNX Runtime Web (Microsoft) | `vendor/transformers/` | Apache-2.0 / MIT | Chạy model trong trình duyệt |
+| SlimSAM `Xenova/slimsam-77-uniform` | `models/` | Apache-2.0 | Cắt mèo khỏi nền theo điểm chạm (khoảng 14 MB) |
+
+Nguồn, phiên bản và SHA-256 ở `vendor/SOURCES.md` và `models/SOURCES.md`. Game không gọi ra mạng ngoài; ảnh của người chơi
+được xử lý ngay trên máy họ.
+
+## Kiểm tra
+
+```
+python tools/smoke_test.py            # máy tính
+python tools/smoke_test.py out/smoke_mobile --mobile   # giả lập điện thoại chậm 4 lần
+```
+
+Kế hoạch và nhật ký từng bước: `docs/ROADMAP.md`.
+
+## Lực chiến
+
+`LC = 1000 × e^(b/6) × máu^0,76 × sát thương^0,89 × tốc độ^0,41 × hệ số chiêu`. Hệ số khớp từ 500 mèo ngẫu nhiên, mỗi
+con 108 trận. Sau khi tính bằng công thức, game đo lại bằng 108 trận với 9 mèo chuẩn và chỉnh chỉ số cho tới khi lực
+chiến đo được nằm trong 950 đến 1050. Tính lại hệ số: bật máy chủ như trên rồi chạy `python tools/fit_cat_power.py`.
+
+## Chưa có
+
+AI thật để đọc ý tưởng, âm thanh, đấu qua mạng, thanh toán, kiểm tra trên điện thoại. Xem `CLAUDE.md`.
