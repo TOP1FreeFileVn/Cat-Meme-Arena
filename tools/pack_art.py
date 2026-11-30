@@ -51,7 +51,7 @@ def record(names):
             src = hashlib.sha256((GEN / n / "source.png").read_bytes()).hexdigest()[:16]
             rows[f"{n}.png"] = (f"| `{n}.png` | GPT Image via 9router `{log['route']}` (model reported: {log.get('returned_model', '?')}), "
                                 f"{log['date']} | `design/gen/{n}/prompt.txt` | {src}… |")
-        head = ("# Nguồn hình\n\nVẽ bằng AI theo phong cách A \"Sticker sân xanh\" (`docs/ART_STYLE.md`), chủ dự án duyệt phong cách ngày 2026-11-30.\n"
+        head = ("# Nguồn hình\n\nVẽ bằng AI theo phong cách A bản 2 (không viền trắng, không vệt bóng; `docs/ART_STYLE.md`), chủ dự án duyệt phong cách ngày 2026-11-30.\n"
                 "Hình do mô hình OpenAI tạo; theo điều khoản của OpenAI, người dùng sở hữu đầu ra và được dùng thương mại.\n"
                 "Xử lý sau: `tools/pack_art.py` (cắt quầng mờ, cắt sát, đưa về hình vuông).\n\n"
                 "| File | Công cụ | Lời nhắc | SHA-256 ảnh gốc (16 ký tự đầu) |\n|---|---|---|---|\n")

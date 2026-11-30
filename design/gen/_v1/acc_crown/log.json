@@ -1,0 +1,11 @@
+{
+ "tool": "tools/gen_image.py via 9router",
+ "route": "cx/gpt-5.6-sol-image",
+ "size": "1024x1024",
+ "background": "transparent",
+ "date": "2026-11-30",
+ "status": "generated",
+ "returned_model": "not reported",
+ "sha256": "2093b265191e5c676c464794ed17e80a4213c711a16ef42a58f1b39a02597e85",
+ "seconds": 37.8
+}

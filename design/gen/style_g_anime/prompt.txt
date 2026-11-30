@@ -1,0 +1,3 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items, evenly spaced, plain background. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a gold crown, a pair of red devil horns, a gold halo ring, round black sunglasses.
+
+STYLE: vibrant anime game UI icon. Crisp clean dark lineart of varying weight, hard cel shading with two shadow tones, bright saturated colours, sharp anime-style specular highlights and small sparkle stars, dynamic and energetic. No text, no logos.

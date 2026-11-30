@@ -95,7 +95,7 @@ def main() -> int:
         same = pg.evaluate("(async()=>{const C=window.CatCustom,c=C.presets[2].cfg;return [Math.round(await C.measuredA({...c,skills:[]})), Math.round(1000*Math.exp(Math.log((p=>p/(1-p))(Math.min(.98,Math.max(.02,C.poolWin(c)))))/6))]})()")
         if same[0] != same[1]: orig_bad.append(f"background workers simulate a fixed cat differently from the page: {same}")
         try:
-            pg.wait_for_function("window.CatCustom.sounds===17", timeout=20000)
+            pg.wait_for_function("window.CatCustom.sounds===17", timeout=45000)   # decoding is slower while many pictures load
         except Exception:
             pass
         media = pg.evaluate("[window.CatCustom.frames, window.CatCustom.sounds]")

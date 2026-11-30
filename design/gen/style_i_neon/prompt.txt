@@ -1,0 +1,3 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items, evenly spaced, plain background. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a gold crown, a pair of red devil horns, a gold halo ring, round black sunglasses.
+
+STYLE: neon sign icons. Each object drawn as glowing neon tubes (hot pink, cyan, electric yellow, lime) on a very dark navy background, soft bloom glow around the lines, slight flicker highlights, synthwave arcade night vibe. Simple line shapes. No text, no logos.

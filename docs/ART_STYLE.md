@@ -1,4 +1,4 @@
-# Phong cách hình: "Sticker sân xanh"
+# Phong cách hình: "Sticker sân xanh" (bản 2: không viền trắng, không vệt bóng)
 
 Một phong cách duy nhất cho mọi hình vẽ của game (biểu tượng, phụ kiện, huy hiệu, nút, màn chờ). Dựa trên thứ game đã có: sân
 xanh biển, bảng kem viền mực, nút vàng, mèo là sticker cắt nền có viền trắng. Hình do AI vẽ (GPT Image qua 9router, `tools/gen_image.py`)
@@ -6,9 +6,9 @@ phải dùng đúng đoạn mô tả phong cách ở cuối file này; không t�
 
 ## Năm luật
 
-1. **Sticker**: mỗi vật là một miếng dán. Nét viền mực dày bao ngoài, rồi một viền trắng dày bao ngoài nữa, như mèo trên sân.
-2. **Phẳng có khối nhẹ**: tô màu phẳng, một mảng tối (cel shading hai tông) và một vệt sáng bóng ở góc trên trái. Không gradient mịn,
-   không ảnh thật, không 3D bóng bẩy.
+1. **Viền mực**: mỗi vật có một nét viền mực dày bao ngoài. Không có viền trắng bên ngoài (chủ dự án bỏ ngày 2026-11-30).
+2. **Phẳng có khối nhẹ**: tô màu phẳng và một mảng tối (cel shading hai tông). Không vệt bóng trắng (chủ dự án bỏ ngày 2026-11-30),
+   không gradient mịn, không ảnh thật, không 3D bóng bẩy.
 3. **Mập, tròn, dễ đọc ở cỡ nhỏ**: hình khối to, góc bo, ít chi tiết. Nhìn ở 32 px vẫn nhận ra.
 4. **Chỉ dùng bảng màu dưới đây**. Màu chính của vật lấy từ bảng; thêm màu khác phải ghi lý do.
 5. **Không chữ, không logo, không nhân vật có bản quyền** trong hình.
@@ -36,8 +36,9 @@ phải dùng đúng đoạn mô tả phong cách ở cuối file này; không t�
 ## Đoạn mô tả phong cách (dán nguyên vào mọi lệnh vẽ)
 
 ```
-STYLE: chunky cartoon game sticker. Bold dark ink outline (#14202b), then a thick white sticker border around the whole object.
-Flat colours with simple two-tone cel shading and one small glossy white highlight at the top-left. Rounded, chunky, readable at
+STYLE: chunky cartoon game icon. One bold dark ink outline (#14202b) around the object and its parts. NO white border or white
+sticker rim around the outside: the ink outline is the outermost edge. Flat colours with simple two-tone cel shading (base colour +
+one darker shade). NO glossy highlights, NO white shine marks or reflection streaks. Rounded, chunky, readable at
 32 px, few details. Palette only: ink #14202b, cream #f6ecd2, gold #ffc93c, court blue #2f7fa6, coral #ff6f59, mint #5fd6a0,
 slate #5b6b78, white. No text, no letters, no logos, no gradients, no photo realism, no 3D render look. Single object centred,
 plain transparent background, nothing else in the picture.

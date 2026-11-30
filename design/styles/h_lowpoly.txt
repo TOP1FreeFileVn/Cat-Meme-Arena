@@ -1,0 +1,1 @@
+STYLE: low-poly 3D game asset. Faceted flat-shaded polygons, visible triangle facets, soft directional light from top-left, gentle pastel-saturated colours, small soft shadow under each object, clean minimal look. No outline, no text, no logos.

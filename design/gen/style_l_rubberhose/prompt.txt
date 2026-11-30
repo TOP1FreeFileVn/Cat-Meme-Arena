@@ -1,0 +1,3 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items, evenly spaced, plain background. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a gold crown, a pair of red devil horns, a gold halo ring, round black sunglasses.
+
+STYLE: 1930s vintage rubber-hose cartoon. Bold black ink outlines, pie-cut eyes, bouncy rounded shapes, limited muted palette (cream, red, mustard, teal, black) with slight aged print texture and grain, classic old animation feel. No text, no logos, no existing characters.

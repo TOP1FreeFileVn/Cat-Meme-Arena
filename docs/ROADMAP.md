@@ -246,3 +246,6 @@ C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so 
   code như cũ); ô chọn phụ kiện ở xưởng mèo và cửa hàng có hình nhỏ của món.
 - Ghi chú: mô hình không theo cỡ ảnh xin (trả 1536×1024 hoặc 1774×887); không báo tên mô hình thật nên bản ghi nguồn ghi tên tuyến 9router.
 - Chưa vẽ: biểu tượng viền và hào quang, huy hiệu xu, màn chờ, nút. Bộ ba mèo có sẵn giữ nguyên hình gốc.
+- Cùng ngày, chủ dự án: "chọn cái cũ đi mà bỏ cái stroke trắng ở ngoài và bỏ mấy cái bóng trắng" (sau khi xem thêm 6 mẫu G đến L,
+  `design/gen/style_compare_2.png`). Phong cách A bản 2: chỉ viền mực, không viền trắng ngoài cùng, không vệt bóng trắng. Vẽ lại cả 19 hình;
+  bản đầu lưu ở `design/gen/_v1/`.
