@@ -22,6 +22,8 @@ rồi mở `http://127.0.0.1:8778/`.
 | `assets/cats/<id>/000.png` | Ba mèo có sẵn (Pop Cat, Clap Cat, Giga Cat), chép từ `../catmeme`; nguồn ở `SOURCES.md` cạnh ảnh |
 | `assets/fonts/` | Be Vietnam Pro Black (OFL), giấy phép cạnh file |
 | `src/stage3d.js` | Phần hình bằng three.js: sân đấu, mèo, hiệu ứng, khung trưng bày mèo. Chỉ vẽ, không chứa luật |
+| `tools/build_cat_frames.py` | Ghép khung hình động và chép âm thanh của mèo có sẵn từ `../catmeme` vào `assets/` |
+| `assets/sfx/` | Âm thanh chép từ dự án gốc, nguồn ở `SOURCES.md` |
 | `tools/fit_cat_power.py` | Tính hệ số công thức lực chiến từ chính mô phỏng trong `index.html` |
 | `tools/serve.py` | Máy chủ chạy thử: file tĩnh (kèm header cho phép chạy nhiều luồng) và API duyệt mèo đấu online |
 | `tools/admin.html` | Trang duyệt của chủ dự án, mở tại `/admin?token=...` (địa chỉ đầy đủ do `serve.py` in ra lúc khởi động) |

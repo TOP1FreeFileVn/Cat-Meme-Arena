@@ -179,3 +179,24 @@ Chủ dự án: "mấy mèo cố định không được sửa, kĩ năng máu n
   0%. Giữa các mèo có sẵn: Clap thắng Pop 5%, Clap thắng Giga 20%, Giga thắng Pop 45%. Lực chiến đo theo cách của game: Pop 1232, Clap 839,
   Giga 1913. Chưa chỉnh gì vì chủ dự án yêu cầu giữ đúng bản gốc; cần quyết có nâng khoảng lực chiến của mèo người chơi hay không.
 - Sửa lỗi: luồng chạy nền bỏ mất dấu "mèo có sẵn" nên tính lực chiến của chúng sai; bài kiểm tra giờ so hai cách tính.
+
+### Mèo có sẵn: hình động, âm thanh, hệ số sát thương, 2026-11-30
+
+Chủ dự án báo bản web không chạy hình động như bản gốc và yêu cầu đối chiếu lại hình, sát thương và âm thanh. Đối chiếu với `../catmeme`:
+
+| Hạng mục | Bản gốc | Bản web trước đó | Giờ |
+|---|---|---|---|
+| Hình Pop Cat | Khung ngậm miệng; mỗi nhịp bơm chạy 6 khung há miệng trong 0,11 giây | Một hình tĩnh | Như bản gốc |
+| Hình Black Cat Clapping | Đoạn phim meme 44 khung, 15 khung/giây; mỗi trạng thái (gồng, lao, đắc ý, vỗ mỉa) dùng một đoạn khung | Một hình tĩnh | Như bản gốc |
+| Hướng mặt | Không lật theo hướng chạy; Clap quay về phía địch khi ra chiêu | Lật theo hướng chạy | Như bản gốc |
+| Sát thương | Mọi đòn nhân `DAMAGE_MULT` 1,2: vỗ 350 thành 420, quật 60 thành 72, bóng 1,6 thành 1,92 mỗi px | Thiếu hệ số 1,2 | Đã nhân 1,2 |
+| Âm thanh | Tiếng pop, boom, va chạm, tường, quật, meow tiến hoá, vỗ trúng, vỗ hụt, đoạn vỗ mỉa, mèo bị hạ | Không có tiếng | 17 file chép từ bản gốc, phát đúng lúc và đúng mức dB |
+| Màu số sát thương | Vàng dưới 100, đỏ từ 100 | Theo loại chiêu | Như bản gốc |
+
+- `tools/build_cat_frames.py` đọc khung hình và âm thanh từ `../catmeme`, ghép khung thành một tấm WebP mỗi con (Pop 7 khung 69 KB, Clap 45
+  khung 429 KB) có vẽ sẵn viền sticker, và chép 17 file âm thanh (1,1 MB). Nguồn ghi ở `assets/sfx/SOURCES.md` và `frames.json`.
+- Có nút "Tiếng: bật/tắt" ở sân đấu. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên.
+- Bài kiểm tra thêm: cú vỗ lấy đúng 420 máu, cú quật cấp 1 lấy đúng 72 máu, tải đủ 7 và 45 khung, giải mã đủ 17 file tiếng.
+- **Vẫn khác bản gốc**: tiếng mèo mất máu của bản gốc là tiếng "hurt" của Minecraft (tài sản Mojang), chưa chép, đang dùng `hit.wav`; chưa vẽ
+  hai bàn tay của Clap trên làn báo trước; Giga cấp 4 chưa có cảnh đen trắng; chưa có "form 2" bắt tay; mới có 3 con mèo.
+- Số liệu cân bằng ở mục trước được đo khi chưa có hệ số 1,2, nên mèo có sẵn giờ còn mạnh hơn so với mèo người chơi.

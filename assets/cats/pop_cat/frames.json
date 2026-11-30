@@ -1,0 +1,20 @@
+{
+ "cell": [
+  234,
+  288
+ ],
+ "cols": 3,
+ "count": 7,
+ "idle": 0,
+ "cast0": 1,
+ "fps": 15,
+ "source": [
+  "../catmeme/assets/cats/pop_cat/idle/000.png",
+  "../catmeme/assets/cats/pop_cat/cast/000.png",
+  "../catmeme/assets/cats/pop_cat/cast/001.png",
+  "../catmeme/assets/cats/pop_cat/cast/002.png",
+  "../catmeme/assets/cats/pop_cat/cast/003.png",
+  "../catmeme/assets/cats/pop_cat/cast/004.png",
+  "../catmeme/assets/cats/pop_cat/cast/005.png"
+ ]
+}

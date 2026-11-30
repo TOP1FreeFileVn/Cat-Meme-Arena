@@ -20,7 +20,7 @@ Mã mở dùng, đã chép vào dự án (nguồn, phiên bản, giấy phép, S
 Ảnh mèo có sẵn: assets/cats/<id>/000.png, chép từ dự án quay Shorts (catmeme); nguồn từng con ở SOURCES.md cạnh ảnh.
 
 CHƯA THẬT trong bản này: "ý tưởng -> chỉ số" là quy tắc từ khoá, chưa gọi AI; trận đấu là mô phỏng rút gọn, chưa phải game
-Godot; chưa có âm thanh.
+Godot. Âm thanh và hình động của mèo có sẵn lấy từ dự án gốc (assets/sfx/SOURCES.md, assets/cats/<mèo>/frames.json).
 Mọi thao tác là một lệnh trong CMDS (window.CatCustom.run(tên, tham số)) để sau này cắm agent AI vào cùng bộ lệnh.
 Chạy: python -m http.server 8778 --bind 127.0.0.1 (ở thư mục dự án) rồi mở http://127.0.0.1:8778/
 Tham số thử: ?img=<url ảnh>&idea=<chữ>
@@ -191,7 +191,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 </section>
 
 <section class="screen" id="scr-arena">
-  <div class="topbar"><button class="btn" data-go="card">Thẻ mèo</button><button class="btn" id="speed" style="margin-left:auto">Tốc độ ×1</button></div>
+  <div class="topbar"><button class="btn" data-go="card">Thẻ mèo</button><button class="btn" id="mute" style="margin-left:auto">Tiếng: bật</button><button class="btn" id="speed">Tốc độ ×1</button></div>
   <div class="vsbar"><span class="plate" id="pa">—</span><b>VS</b><span class="plate b" id="pb">—</span></div>
   <p class="say" id="sayline"></p>
   <div class="courtwrap" id="courtslot"><canvas id="court" width="796" height="796"></canvas></div>
@@ -225,7 +225,8 @@ const STATS={hp:'Máu',dmg:'Sát thương',spd:'Tốc độ'};   // tốc độ:
 // giống dự án gốc"). Nguồn: fighters/<mèo>.tres và scripts/skills/pop.gd, clap.gd, giga.gd. Sân gốc 900 px, sân web 360, nên mọi độ dài và
 // tốc độ nhân KS = 0,4; máu, sát thương và thời gian giữ nguyên. Bán kính = radius trong .tres x 1,15 (Fighter.SIZE_SCALE) x KS.
 const KS=.4,ORIG={pop:{hp:1000,speed:420*KS,R:72*1.15*KS},clap:{hp:1000,speed:430*KS,R:92*1.15*KS},giga:{hp:1200,speed:420*KS,R:80*1.15*KS},
-  gigaR:[0,80,88,98,110].map(v=>v*1.15*KS),gigaDmg:[0,1,1.5,2,5],gigaKb:[0,1,1.5,2,10]};
+  gigaR:[0,80,88,98,110].map(v=>v*1.15*KS),gigaDmg:[0,1,1.5,2,5],gigaKb:[0,1,1.5,2,10],
+  dm:1.2};            // Arena.DAMAGE_MULT của bản gốc: mọi đòn của mèo gốc nhân 1,2 (vỗ 350 thành 420, quật 60 thành 72...)
 const real=c=>c.orig?{maxhp:ORIG[c.orig].hp,dmg:0,speed:ORIG[c.orig].speed}:{maxhp:380+c.hp*18,dmg:30+c.dmg*2.4,speed:150+c.spd*4};
 // ---- LỰC CHIẾN (chủ dự án 2026-11-29: "sẽ có công thức để mèo tạo ra trong một khoảng lực chiến") ----
 // LC = 1000 * e^(b/6) * máu^0,76 * sát thương^0,89 * tốc độ^0,41 * tích hệ số chiêu (mỗi chiêu nhân 1,22 đến 1,36).
@@ -279,9 +280,9 @@ function origTick(S,f,e,dt){const o=f.o,d=Math.hypot(e.x-f.x,e.y-f.y)||1,ux=(e.x
   if(o.k==='pop'){            // BONG BÓNG: 0,22 s bơm một nhịp, bóng to thêm; chạm địch thì nổ, sát thương = 1,6 x bán kính (px gốc)
     const q=Math.min(1,dt*6),ax=o.dx+(f.vx-o.dx)*q,ay=o.dy+(f.vy-o.dy)*q,n=Math.hypot(ax,ay)||1;o.dx=ax/n;o.dy=ay/n;
     const mx=f.x+.165*f.R,my=f.y-.24*f.R,bx=()=>mx+o.dx*o.r*.6,by=()=>my+o.dy*o.r*.6,end=()=>{o.blow=false;o.r=0;o.rest=.8};
-    const inFace=()=>{const R0=o.r/KS;S.ev.push({k:'popburst',x:bx(),y:by(),r:o.r,t:f});end();hurt(S,f,1.6*R0*.25,'bubble',null)};
+    const inFace=()=>{const R0=o.r/KS;S.ev.push({k:'popburst',x:bx(),y:by(),r:o.r,t:f});end();hurt(S,f,1.6*R0*.25*ORIG.dm,'bubble',null)};
     const popOn=()=>{const R0=o.r/KS,cx=bx(),cy=by();let qx=e.x-cx,qy=e.y-cy;const m=Math.hypot(qx,qy);if(m>0){qx/=m;qy/=m}else{qx=o.dx;qy=o.dy}
-      S.ev.push({k:'popburst',x:cx,y:cy,r:o.r,t:f});end();hurt(S,e,1.6*R0,'bubble',f);launch(e,qx,qy,Math.min(500+R0*5,2400)*KS);launch(f,-qx,-qy,Math.min(260+R0*2,1200)*KS)};
+      S.ev.push({k:'popburst',x:cx,y:cy,r:o.r,t:f});end();hurt(S,e,1.6*R0*ORIG.dm,'bubble',f);launch(e,qx,qy,Math.min(500+R0*5,2400)*KS);launch(f,-qx,-qy,Math.min(260+R0*2,1200)*KS)};
     if(o.face){o.face=false;if(o.blow){if(o.dx*(e.x-mx)+o.dy*(e.y-my)>0)popOn();else inFace()}return}
     if(!o.blow){o.rest-=dt;if(o.rest<=0){o.blow=true;o.t=0;o.pumps=0;o.r=20*KS}return}
     o.t+=dt;const pm=Math.floor(o.t/.22)+1;if(pm>o.pumps){o.pumps=pm;o.r=(20+12.1*(pm-1))*KS;S.ev.push({k:'pump',t:f})}
@@ -295,7 +296,7 @@ function origTick(S,f,e,dt){const o=f.o,d=Math.hypot(e.x-f.x,e.y-f.y)||1,ux=(e.x
     if(o.t>=o.charge){o.st='lunge';o.t=0;o.fx=f.x;o.fy=f.y;const st=150*KS*(o.enc?1.3:1);o.tx=clamp(f.x+o.dx*st,f.R,K.W-f.R);o.ty=clamp(f.y+o.dy*st,f.R,K.H-f.R)}}
   else if(o.st==='lunge'){const u=clamp(o.t/.12,0,1);f.x=o.fx+(o.tx-o.fx)*u;f.y=o.fy+(o.ty-o.fy)*u;
     if(o.t>=.12){const x0=e.x-f.x,y0=e.y-f.y,lx=x0*o.dx+y0*o.dy,ly=-x0*o.dy+y0*o.dx,m=e.R*.8;
-      if(lx>-m&&lx<o.len+m&&Math.abs(ly)<o.wid/2+m){S.ev.push({k:'clap',t:f,x:e.x,y:e.y,enc:o.enc});hurt(S,e,350*(o.enc?2:1),'clap',f);if(e.hp>0){launch(e,o.dx,o.dy,2100*KS*(o.enc?1.3:1),.8,2.1);e.angry=0}
+      if(lx>-m&&lx<o.len+m&&Math.abs(ly)<o.wid/2+m){S.ev.push({k:'clap',t:f,x:e.x,y:e.y,enc:o.enc});hurt(S,e,350*(o.enc?2:1)*ORIG.dm,'clap',f);if(e.hp>0){launch(e,o.dx,o.dy,2100*KS*(o.enc?1.3:1),.8,2.1);e.angry=0}
         if(o.enc){o.encore=false;o.bravo=0}o.st='smug';o.t=0}
       else{S.ev.push({k:'clapmiss',t:f});if(o.enc){o.encore=false;o.bravo=0}reset();f.stun=.8}}}
   else if(o.st==='smug'){if(o.t>=1.15)reset()}
@@ -328,7 +329,7 @@ function step(S){const dt=K.dt,r=S.r;S.t+=dt;
   const[A,Bf]=S.f,dx=Bf.x-A.x,dy=Bf.y-A.y,d=Math.hypot(dx,dy)||1,rs=A.R+Bf.R;
   if(d<rs){const nx=dx/d,ny=dy/d,push=(rs-d)/2;A.x-=nx*push;A.y-=ny*push;Bf.x+=nx*push;Bf.y+=ny*push;
     for(const[f,e,ax,ay]of[[A,Bf,nx,ny],[Bf,A,-nx,-ny]]){const o=f.o;            // Giga: chạm là xoay người quật, 60 x hệ số cấp, hất văng x hệ số cấp (cấp 4: x5 và x10)
-      if(o&&o.k==='giga'&&o.touch<=0&&f.stun<=0){o.touch=.7;S.ev.push({k:'whip',t:f,lv:o.lv,x:e.x,y:e.y});hurt(S,e,60*ORIG.gigaDmg[o.lv],'whip',f);if(e.hp>0)launch(e,ax,ay,650*ORIG.gigaKb[o.lv]*KS,.8,3)}}
+      if(o&&o.k==='giga'&&o.touch<=0&&f.stun<=0){o.touch=.7;S.ev.push({k:'whip',t:f,lv:o.lv,x:e.x,y:e.y});hurt(S,e,60*ORIG.gigaDmg[o.lv]*ORIG.dm,'whip',f);if(e.hp>0)launch(e,ax,ay,650*ORIG.gigaKb[o.lv]*KS,.8,3)}}
     if(A.hit<=0&&Bf.hit<=0){for(const[f,e]of[[A,Bf],[Bf,A]]){if(f.dash>0)f.dashHit=true;hurt(S,e,f.dmg*(.4+1.2*f.speed/(f.speed+e.speed))*(f.has('claw')?1.4:1)*(f.dash>0?1.65:1),f.has('claw')?'claw':'bump',f);if(f.has('poison')){e.poison=3;e.pdps=f.dmg*.18}}A.hit=Bf.hit=K.hitCd;S.ev.push({k:'bump',x:(A.x+Bf.x)/2,y:(A.y+Bf.y)/2})}
     const j=(S.r()-.5)*.8;A.vx=-nx+ny*j;A.vy=-ny-nx*j;Bf.vx=nx+ny*j;Bf.vy=ny-nx*j}
   for(const s of S.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;const e=S.f[0]===s.o?S.f[1]:S.f[0];
@@ -566,17 +567,39 @@ async function enterShop(){            // từ màn cắt ảnh vào xưởng: m
   if(!ST.cfg||ST.cfgFromPreset)await busyThen('Đang cân lực chiến…',async()=>{ST.cfg=await settle({hp:30,dmg:30,spd:30,skills:['claw','shield']});ST.name='Mèo nhà mình';ST.cfgFromPreset=false});
   showCard();go('card')}
 
+// ===================== HÌNH ĐỘNG VÀ ÂM THANH CỦA MÈO CÓ SẴN (chép từ dự án gốc bằng tools/build_cat_frames.py) =====================
+// Bản gốc: Pop Cat đứng yên ở khung ngậm miệng, mỗi nhịp bơm thì chạy 6 khung há miệng trong 0,11 s. Black Cat Clapping lấy khung từ đoạn
+// phim meme 44 khung, 15 khung/giây: gồng = khung 14..24 theo tiến độ, lao = 25 rồi 26, đắc ý = 26..37, vỗ mỉa = cả đoạn 0..43.
+const FR={};
+async function loadFrames(id,dir){try{const meta=await(await fetch(`assets/cats/${dir}/frames.json`)).json(),im=new Image();im.src=`assets/cats/${dir}/frames.webp`;await im.decode();const[cw,ch]=meta.cell,st=[];
+  for(let n=0;n<meta.count;n++){const c=canvasOf(cw,ch);c.getContext('2d').drawImage(im,(n%meta.cols)*cw,Math.floor(n/meta.cols)*ch,cw,ch,0,0,cw,ch);st.push({c,white:c,w:cw,h:ch})}FR[id]={st,meta}}
+  catch(e){console.warn('Không tải được khung hình động của '+id,e)}}
+loadFrames('pop','pop_cat');loadFrames('clap','clap_cat');
+function origSticker(i,f){const o=f.o,F=FR[o.k];if(o.k==='giga')return V.giga[o.lv]||V.st[i];if(!F)return V.st[i];
+  if(o.k==='pop'){const a=V.popA[i];return F.st[a>0?1+Math.min(5,Math.floor((1-a/.11)*6)):0]}
+  const c=n=>F.st[1+clamp(n,0,43)];if(o.st==='charge')return c(14+Math.round(clamp(o.t/o.charge,0,1)*10));if(o.st==='lunge')return c(o.t/.12<.6?25:26);
+  if(o.st==='smug')return c(Math.min(37,26+Math.floor(o.t*15)));if(o.st==='mock')return c(Math.min(43,Math.floor(o.t*15)));return F.st[0]}
+// Âm thanh: đúng file và mức to nhỏ (dB) của bản gốc. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên của người chơi.
+const AU={ctx:null,out:null,buf:{},last:{},muted:false};try{AU.muted=localStorage.getItem('catmute')==='1'}catch(e){}
+const SOUND_FILES={pop:'pop.wav',boom:'boom.wav',bump:'bump.wav',hit:'hit.wav',ko:'ko.wav',wall_tap:'wall_tap.wav',wall_slam:'wall_slam.wav',impact_mid:'impact_mid.wav',impact_heavy:'impact_heavy.wav',
+  giga_meow2:'giga_meow2.wav',giga_meow3:'giga_meow3.wav',giga_meow4:'giga_meow4.wav',clap_cat_smack:'clap_cat_smack.wav',clap_cat_whiff:'clap_cat_whiff.wav',clap_cat_clap4:'clap_cat_clap4.wav',cat_disappear:'cat_disappear.wav',voice_clap:'voice_clap.ogg'};
+function audioStart(){if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AU.ctx=new C();AU.out=AU.ctx.createGain();AU.out.gain.value=.7;AU.out.connect(AU.ctx.destination);
+  for(const[n,f]of Object.entries(SOUND_FILES))fetch('assets/sfx/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AU.ctx.decodeAudioData(b)).then(b=>{AU.buf[n]=b}).catch(()=>{})}
+function sfx(name,db=0,gap=0){const c=AU.ctx,b=AU.buf[name];if(AU.muted||!c||!b||c.state!=='running')return;const now=c.currentTime;if(gap&&now-(AU.last[name]??-9)<gap)return;AU.last[name]=now;
+  const src=c.createBufferSource(),g=c.createGain();src.buffer=b;g.gain.value=Math.pow(10,db/20);src.connect(g);g.connect(AU.out);src.start()}
+addEventListener('pointerdown',()=>{audioStart();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume()},{passive:true});
+
 // ===================== SÂN ĐẤU (hình + cảm giác va chạm; không đụng vào luật) =====================
 const V={g:$('court').getContext('2d'),raf:0},SC=796/360;
 function stopFight(){cancelAnimationFrame(V.raf);V.raf=0}
 function startFight(oc,oppSt,oppName,seed,opp={}){stopFight();ST.sim=newSim(ST.cfg,oc,seed??(Math.random()*1e9|0));
   Object.assign(V,{fx:[],parts:[],trauma:0,freeze:0,phase:'intro',it:0,said:0,acc:0,last:performance.now(),t:0,sq:[0,0],sqv:[0,0],flash:[0,0],trail:[[],[]],
-    lag:ST.sim.f.map(f=>f.hp),ko:null,shown:false,white:0,napT:0,spin:[0,0],giga:GIGA_IMG.map((im,l)=>l?sticker(im,'giga'+l):null),st:[mySticker(),oppSt],aura:ST.look.aura,aura2:opp.aura||null});
+    lag:ST.sim.f.map(f=>f.hp),ko:null,shown:false,white:0,napT:0,spin:[0,0],popA:[0,0],smug:[0,0],giga:GIGA_IMG.map((im,l)=>l?sticker(im,'giga'+l):null),st:[mySticker(),oppSt],aura:ST.look.aura,aura2:opp.aura||null});
   V.gl=!!GL;if(GL){GL.mount($('courtslot'),'arena');GL.setFighters(V.st[0],V.st[1])}
   $('pa').textContent=ST.name;$('pb').textContent=oppName;$('sayline').textContent=[ST.look.say,opp.say].filter(Boolean).map(t=>'“'+t+'”').join('   ·   ');$('result').className='panel';V.raf=requestAnimationFrame(frame)}
 function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
   if(e.k==='hit'){const frac=e.amt/f.maxhp,big=frac>.12,mid=frac>.05;
-    V.fx.push({k:'num',x:f.x+(Math.random()-.5)*22,y:f.y-f.R-30,txt:'-'+Math.round(e.amt),t:0,ttl:.9,c:e.kind==='dart'?'#ffe07a':e.kind==='roar'?'#ffffff':'#ff7a63',s:big?1.5:mid?1.2:1});
+    V.fx.push({k:'num',x:f.x+(Math.random()-.5)*22,y:f.y-f.R-30,txt:'-'+Math.round(e.amt),t:0,ttl:.9,c:e.amt>=100?'#ff6a4a':'#ffe94a',s:big?1.5:mid?1.2:1});sfx('hit',e.amt>=25?0:-6,.1);
     V.fx.push({k:'spark',x:f.x,y:f.y,t:0,ttl:.28,n:big?11:6,r:big?50:32,a0:Math.random()*TAU});
     if(e.kind==='claw')V.fx.push({k:'slash',x:f.x,y:f.y,t:0,ttl:.32,a:Math.random()*.8-.4});
     V.flash[i]=.13;V.sq[i]=Math.max(V.sq[i],big?.26:.15);
@@ -586,32 +609,34 @@ function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
   else if(e.k==='miss')V.fx.push({k:'num',x:f.x,y:f.y-f.R-30,txt:'TRƯỢT',t:0,ttl:.8,c:'#cfe9ff',s:.9});
   else if(e.k==='roar'){V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.45,r:190,w:8,c:'246,236,210'},{k:'ring',x:f.x,y:f.y,t:-.1,ttl:.5,r:190,w:4,c:'255,255,255'},{k:'rays',x:f.x,y:f.y,t:0,ttl:.4});
     V.trauma=Math.min(1,V.trauma+.25);V.sq[i]=-.2;GL&&GL.emit('roar',{x:f.x,y:f.y})}
-  else if(e.k==='wall'){V.sq[i]=Math.max(V.sq[i],.2);V.fx.push({k:'puff',x:f.x-e.nx*f.R,y:f.y-e.ny*f.R,t:0,ttl:.4});GL&&GL.emit('puff',{x:f.x-e.nx*f.R,y:f.y-e.ny*f.R})}
-  else if(e.k==='bump'){V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.22,r:36,w:4,c:'255,255,255'});GL&&GL.emit('bump',{x:e.x,y:e.y})}
+  else if(e.k==='wall'){sfx('wall_tap',-5,.04);V.sq[i]=Math.max(V.sq[i],.2);V.fx.push({k:'puff',x:f.x-e.nx*f.R,y:f.y-e.ny*f.R,t:0,ttl:.4});GL&&GL.emit('puff',{x:f.x-e.nx*f.R,y:f.y-e.ny*f.R})}
+  else if(e.k==='bump'){sfx('bump',0,.06);V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.22,r:36,w:4,c:'255,255,255'});GL&&GL.emit('bump',{x:e.x,y:e.y})}
   else if(e.k==='cast'){if(e.s==='ghost'){V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.4,r:60,w:4,c:'170,220,255'});GL&&GL.emit('ghost',{x:f.x,y:f.y})}
     else if(e.s==='dash'){V.fx.push({k:'puff',x:f.x,y:f.y+f.R*.8,t:0,ttl:.45});V.sq[i]=-.22;GL&&GL.emit('dash',{x:f.x,y:f.y})}}
-  else if(e.k==='popburst'){V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.35,r:e.r+30,w:5,c:'255,255,255'});V.trauma=Math.min(1,V.trauma+Math.min(.6,.15+e.r/160));GL&&GL.emit('hit',{x:e.x,y:e.y,big:e.r>25,kind:'roar'})}
-  else if(e.k==='pump')V.sq[i]=Math.max(V.sq[i],.08);
-  else if(e.k==='whip'){V.spin[i]=.32;if(e.lv===4){V.fx.push({k:'num',x:e.x,y:e.y-60,txt:'GIGA!',t:0,ttl:1,c:'#f2c24f',s:1.6});V.white=.3;V.freeze=Math.max(V.freeze,.12)}}
-  else if(e.k==='evolve'){V.sq[i]=.3;V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.35,r:f.R+40,w:6,c:'242,194,79'});GL&&GL.emit('sparkle',{x:f.x,y:f.y,r:f.R+60});
+  else if(e.k==='popburst'){sfx('pop',0);if(e.r>160*KS)sfx('boom',-6);V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.35,r:e.r+30,w:5,c:'255,255,255'});V.trauma=Math.min(1,V.trauma+Math.min(.6,.15+e.r/160));GL&&GL.emit('hit',{x:e.x,y:e.y,big:e.r>25,kind:'roar'})}
+  else if(e.k==='pump'){sfx('pop',-7);V.popA[i]=.11;V.sq[i]=Math.max(V.sq[i],.08)}
+  else if(e.k==='whip'){sfx(e.lv>=3?'impact_heavy':'impact_mid',e.lv===4?2:0);V.spin[i]=.32;if(e.lv===4){V.fx.push({k:'num',x:e.x,y:e.y-60,txt:'GIGA!',t:0,ttl:1,c:'#f2c24f',s:1.6});V.white=.3;V.freeze=Math.max(V.freeze,.12)}}
+  else if(e.k==='evolve'){sfx('giga_meow'+e.lv,e.lv===4?3:0);V.sq[i]=.3;V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.35,r:f.R+40,w:6,c:'242,194,79'});GL&&GL.emit('sparkle',{x:f.x,y:f.y,r:f.R+60});
     if(e.lv<4){V.fx.push({k:'num',x:f.x,y:f.y-f.R-44,txt:'LV '+e.lv+'!',t:0,ttl:1,c:'#f2c24f',s:1.4});V.freeze=Math.max(V.freeze,.12);V.trauma=Math.min(1,V.trauma+.4)}
     else{V.fx.push({k:'banner',txt:'GIGACHAD',t:0,ttl:1.6,c:'#f6ecd2'});V.white=.7;V.trauma=1;V.freeze=Math.max(V.freeze,.9)}}            // bản gốc dừng hình đen trắng 2,4 s; ở đây dừng 0,9 s
-  else if(e.k==='clap'){V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.4,r:90,w:8,c:'255,61,128'});V.freeze=Math.max(V.freeze,.1);V.trauma=Math.min(1,V.trauma+(e.enc?.8:.55));GL&&GL.emit('roar',{x:e.x,y:e.y})}
-  else if(e.k==='clapmiss')V.fx.push({k:'num',x:f.x,y:f.y-f.R-34,txt:'…',t:0,ttl:.9,c:'#ffffff',s:1.8});
+  else if(e.k==='clap'){sfx('clap_cat_smack',2);V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.4,r:90,w:8,c:'255,61,128'});V.freeze=Math.max(V.freeze,.1);V.trauma=Math.min(1,V.trauma+(e.enc?.8:.55));GL&&GL.emit('roar',{x:e.x,y:e.y})}
+  else if(e.k==='clapmiss'){sfx('clap_cat_whiff',-2);V.fx.push({k:'num',x:f.x,y:f.y-f.R-34,txt:'…',t:0,ttl:.9,c:'#ffffff',s:1.8})}
+  else if(e.k==='mock')sfx('voice_clap',0);
   else if(e.k==='mockclap'){V.sq[i]=.14;V.fx.push({k:'num',x:f.x+(Math.random()-.5)*30,y:f.y-f.R-30,txt:'CLAP',t:0,ttl:.6,c:'#ffd0e0',s:.9})}
   else if(e.k==='encore')V.fx.push({k:'num',x:f.x,y:f.y-f.R-44,txt:'ENCORE!',t:0,ttl:1.2,c:'#ffd15c',s:1.4});
-  else if(e.k==='slam'){V.trauma=Math.min(1,V.trauma+.25*e.p);GL&&GL.emit('puff',{x:f.x,y:f.y})}}
+  else if(e.k==='slam'){sfx('wall_slam',-1+Math.min(e.p,1.5)*3,.08);V.trauma=Math.min(1,V.trauma+.25*e.p);GL&&GL.emit('puff',{x:f.x,y:f.y})}}
   S.ev.length=0}
 function beginKO(S){const L=1-S.over,f=S.f[L],w=S.f[S.over],d=Math.hypot(f.x-w.x,f.y-w.y)||1;V.phase='ko';
-  if(f.hp>0){V.ko={i:-1,x:0,y:0,vx:0,vy:0,rot:0,t:0};V.fx.push({k:'banner',txt:'HẾT GIỜ',t:0,ttl:1.5,c:'#f6ecd2'});V.trauma=.4;return}      // hết 40 giây: ai còn nhiều máu hơn thì thắng, không ai bị hất văng
-  V.ko={i:L,x:f.x,y:f.y,vx:(f.x-w.x)/d*560,vy:(f.y-w.y)/d*560-120,rot:0,t:0};V.white=.55;V.trauma=1;V.sq[S.over]=.3;
+  if(f.hp>0){sfx('ko',0);V.ko={i:-1,x:0,y:0,vx:0,vy:0,rot:0,t:0};V.fx.push({k:'banner',txt:'HẾT GIỜ',t:0,ttl:1.5,c:'#f6ecd2'});V.trauma=.4;return}      // hết 40 giây: ai còn nhiều máu hơn thì thắng, không ai bị hất văng
+  sfx('cat_disappear',6);V.ko={i:L,x:f.x,y:f.y,vx:(f.x-w.x)/d*560,vy:(f.y-w.y)/d*560-120,rot:0,t:0};V.white=.55;V.trauma=1;V.sq[S.over]=.3;
   V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.6,r:260,w:10,c:'255,255,255'},{k:'banner',txt:'K.O.',t:0,ttl:1.5,c:'#ff6f59'});
   if(GL){GL.emit('ko',{x:f.x,y:f.y});if(S.over===0)GL.emit('confetti')}
   if(S.over===0)for(let i=0;i<70;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=180+Math.random()*320;
     V.parts.push({x:180,y:330,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*TAU,vr:(Math.random()-.5)*14,c:['#ffc93c','#ff6f59','#5fd6a0','#f6ecd2','#8fd6ff'][i%5],ttl:1.6+Math.random()})}}
 function juice(dt,S){V.trauma=Math.max(0,V.trauma-1.5*dt);V.white=Math.max(0,V.white-1.5*dt);V.napT-=dt;
   for(let i=0;i<2;i++){for(let n=Math.ceil(dt/.008),h=dt/n,k=0;k<n;k++){V.sqv[i]+=(-300*V.sq[i]-15*V.sqv[i])*h;V.sq[i]+=V.sqv[i]*h}   // chia nhỏ bước: lò xo co giãn sẽ nổ tung nếu máy chạy dưới 20 khung hình/giây
-    V.sq[i]=clamp(V.sq[i],-.35,.35);V.flash[i]-=dt;V.spin[i]=Math.max(0,V.spin[i]-dt);const f=S.f[i];
+    V.sq[i]=clamp(V.sq[i],-.35,.35);V.flash[i]-=dt;V.spin[i]=Math.max(0,V.spin[i]-dt);V.popA[i]=Math.max(0,V.popA[i]-dt);const f=S.f[i];
+    if(f.o&&f.o.k==='clap'){if(f.o.st!=='smug')V.smug[i]=0;else if(f.o.t>=.72&&!V.smug[i]){V.smug[i]=1;sfx('clap_cat_clap4',-6)}}            // thêm một tiếng vỗ chậm vào mặt nạn nhân
     V.lag[i]=V.lag[i]>f.hp?Math.max(f.hp,V.lag[i]-f.maxhp*.45*dt):f.hp;
     if(V.phase==='play'&&(f.dash>0||f.ghost>0)){V.trail[i].push({x:f.x,y:f.y});if(V.trail[i].length>6)V.trail[i].shift()}else V.trail[i].shift();
     if(V.napT<=0&&V.phase==='play'&&f.has('nap')&&f.hp<f.maxhp)V.fx.push({k:'z',x:f.x+18,y:f.y-f.R-6,t:0,ttl:1});
@@ -635,8 +660,9 @@ function render(S){            // gl: three.js vẽ sân, mèo và hiệu ứng;
   for(const s of S.shots){for(let j=3;j>=0;j--){g.save();g.translate(s.x-s.vx*.012*j,s.y-s.vy*.012*j);g.rotate(V.t*24+j);g.globalAlpha=j?.22/j:1;g.fillStyle='#f6ecd2';g.strokeStyle='#14202b';g.lineWidth=2;
       g.beginPath();for(let q=0;q<8;q++){const rr=q%2?4:11,a=q/8*TAU;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();if(!j)g.stroke();g.restore()}}}
   const order=[0,1].sort((a,b)=>S.f[a].y-S.f[b].y),glc=[null,null];
-  for(const i of order){const f=S.f[i],R=f.R,st=f.o&&f.o.k==='giga'&&V.giga[f.o.lv]||V.st[i],h=R*2.75;let x=f.x,y=f.y,a=1,rot=Math.sin(V.t*5+i*2)*.04+(V.spin[i]>0?TAU*(1-V.spin[i]/.32):0),flip=f.vx<0;
-    if(V.phase==='intro'){const u=back(V.it/.6);x=(i?430:-70)+(f.x-(i?430:-70))*u;flip=!!i}
+  for(const i of order){const f=S.f[i],R=f.R,st=f.o?origSticker(i,f):V.st[i],h=R*2.75;let x=f.x,y=f.y,a=1,rot=Math.sin(V.t*5+i*2)*.04+(V.spin[i]>0?TAU*(1-V.spin[i]/.32):0),
+      flip=f.o?f.o.k==='clap'&&f.o.st!=='idle'&&S.f[1-i].x>f.x+8:f.vx<0;            // mèo gốc không lật theo hướng chạy; riêng Clap quay mặt về phía địch khi ra chiêu
+    if(V.phase==='intro'){const u=back(V.it/.6);x=(i?430:-70)+(f.x-(i?430:-70))*u;if(!f.o)flip=!!i}
     if(V.ko&&V.ko.i===i){x=V.ko.x;y=V.ko.y;rot=V.ko.rot;a=clamp(1-(V.ko.t-.55)/.6,0,1)}
     if(gl)glc[i]={x,y,h,st,aura:i?V.aura2:V.aura,q:V.sq[i],rot,flip,alpha:a,flash:V.flash[i],ghost:f.ghost>0,shield:f.has('shield')&&!V.ko,visible:a>0,shadow:a>=1};else{
     if(a>=1)shadow(g,x,y+R*1.12,R*.95,R*.26,.28);
@@ -726,9 +752,9 @@ const CMDS={
    ST.lastOnline=false;go('arena');drawOpps();startFight(oc,sticker(ST.opp.img,ST.opp.id),ST.oppName,seed);return true}},
  export_png:{d:'Tải ảnh mèo đã cắt nền (PNG trong suốt)',a:{},run:()=>dl(ST.cat.toDataURL('image/png'),'meo.png')},
  export_card:{d:'Tải thẻ mèo',a:{},run:()=>dl(cardCanvas().toDataURL('image/png'),'the-meo.png')},
- get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,online:{state:onlineState(),id:ST.online&&ST.online.id},hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
+ get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,online:{state:onlineState(),id:ST.online&&ST.online.id},hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t,states:ST.sim.f.map(f=>f.o?(f.o.st||(f.o.blow?'blow':f.o.lv?'lv'+f.o.lv:'rest')):null)}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
-window.CatCustom={get gl(){return GL},presets:PRE.map(p=>({id:p.id,name:p.name,cfg:p.cfg,...real(p.cfg),R:ORIG[p.cfg.orig].R})),SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
+window.CatCustom={get gl(){return GL},get frames(){return Object.fromEntries(Object.entries(FR).map(([k,v])=>[k,v.st.length]))},get sounds(){return Object.keys(AU.buf).length},presets:PRE.map(p=>({id:p.id,name:p.name,cfg:p.cfg,...real(p.cfg),R:ORIG[p.cfg.orig].R})),SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s=real(cf),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed},col={hp:'#35b57c',dmg:'#e9503a',spd:'#3a9bd6'};
   x.fillStyle='#14202b';x.beginPath();x.roundRect(0,0,640,900,36);x.fill();x.fillStyle='#f6ecd2';x.beginPath();x.roundRect(8,8,624,884,30);x.fill();
@@ -770,6 +796,7 @@ $('moves').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)busyThen('Đ
 $('tofight').onclick=()=>{ST.oppCode=null;run('fight',{})};$('again').onclick=()=>ST.lastOnline?busy(()=>run('online_fight')):run('fight',{});
 $('onlbtn').onclick=()=>busy(async()=>{const st=onlineState();if(st==='approved')return run('online_fight');if(st==='pending')return run('online_status');
   if(!ONL.asking){ONL.asking=true;$('agree').checked=false;return renderOnline()}if(!$('agree').checked)return toast('Hãy đánh dấu vào ô đồng ý trước khi gửi.');await run('online_submit',{agree:true});toast('Đã gửi. Mèo sẽ đấu online được sau khi được duyệt.')});
+const muteLabel=()=>{$('mute').textContent='Tiếng: '+(AU.muted?'tắt':'bật')};muteLabel();$('mute').onclick=()=>{AU.muted=!AU.muted;try{localStorage.setItem('catmute',AU.muted?'1':'0')}catch(e){}muteLabel()};
 $('speed').onclick=e=>{ST.speed=ST.speed===1?2:ST.speed===2?4:1;e.target.textContent='Tốc độ ×'+ST.speed};
 $('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent);toast('Đã chép mã '+$('code').textContent)};$('card').onclick=()=>ST.cfg&&run('export_card');
 $('usecode').onclick=()=>{if(!ST.cfg||!ST.cat)toast('Hãy tạo hoặc chọn một con mèo trước.');else if(!run('fight',{code:$('incode').value}))toast('Mã không đúng, hoặc mèo đó vượt khoảng lực chiến cho phép.')};

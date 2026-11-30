@@ -1,0 +1,104 @@
+[
+ {
+  "file": "pop.wav",
+  "from": "../catmeme/sfx/pop.wav",
+  "sha256": "a676f209a651804d9cc721739a1ef8693bbbea468d72966124c2415965917659",
+  "bytes": 7982
+ },
+ {
+  "file": "boom.wav",
+  "from": "../catmeme/sfx/boom.wav",
+  "sha256": "42cd62535b3272e4ab5a88cf78b551079a95969bed58e0babc1cb2bcb7064737",
+  "bytes": 105884
+ },
+ {
+  "file": "bump.wav",
+  "from": "../catmeme/sfx/bump.wav",
+  "sha256": "c2d1eec5568dda8c580e8ec324b6920fda215f5f67dc0aad1549f51bda11b9ae",
+  "bytes": 10628
+ },
+ {
+  "file": "hit.wav",
+  "from": "../catmeme/sfx/hit.wav",
+  "sha256": "0cfc00e2bc7940c0c825643f9cccc80b5ac07cf940037f7f9cc2a970b392395f",
+  "bytes": 14156
+ },
+ {
+  "file": "ko.wav",
+  "from": "../catmeme/sfx/ko.wav",
+  "sha256": "90b87e552bbd5c44e1bc1fb55e2eb290140925c96ca3c4fba0f01d114ef95bbe",
+  "bytes": 79424
+ },
+ {
+  "file": "wall_tap.wav",
+  "from": "../catmeme/sfx/wall_tap.wav",
+  "sha256": "ebcdf5c44264b3089a369d6a122dedad0b529406376527207dc12b7c2bc134f5",
+  "bytes": 17684
+ },
+ {
+  "file": "wall_slam.wav",
+  "from": "../catmeme/sfx/wall_slam.wav",
+  "sha256": "2855d32f1fc4434014efa2bbd009aa81ce5f806e1f0a32ff546bba607465e71a",
+  "bytes": 52964
+ },
+ {
+  "file": "impact_mid.wav",
+  "from": "../catmeme/sfx/impact_mid.wav",
+  "sha256": "98a64df4da382256a37d98400ebadcb3be2e1c6ff5f2f311deb46bd39763812f",
+  "bytes": 22976
+ },
+ {
+  "file": "impact_heavy.wav",
+  "from": "../catmeme/sfx/impact_heavy.wav",
+  "sha256": "71a24be75f878e4186492484b72030759f0e2edad242751652ef929d1659e73b",
+  "bytes": 48554
+ },
+ {
+  "file": "giga_meow2.wav",
+  "from": "../catmeme/sfx/giga_meow2.wav",
+  "sha256": "085be3a218047cb39af04e8afdb6f56d8bbca9f882e61d3828310f7d5711ecfd",
+  "bytes": 151978
+ },
+ {
+  "file": "giga_meow3.wav",
+  "from": "../catmeme/sfx/giga_meow3.wav",
+  "sha256": "4dc43bf1c522bbe91afc15e6ac15be389f997ca9141dd6331d1319bd889a9052",
+  "bytes": 151978
+ },
+ {
+  "file": "giga_meow4.wav",
+  "from": "../catmeme/sfx/giga_meow4.wav",
+  "sha256": "6af270a019ac3088a0e27a2744f09c23e7c83dc5c5acc77718d5624aca8448ac",
+  "bytes": 185450
+ },
+ {
+  "file": "clap_cat_smack.wav",
+  "from": "../catmeme/sfx/clap_cat_smack.wav",
+  "sha256": "7db7215bd1c268f496d2f5f74bf7bb9249fcf14e35f3491822f76d551e84947c",
+  "bytes": 74444
+ },
+ {
+  "file": "clap_cat_whiff.wav",
+  "from": "../catmeme/sfx/clap_cat_whiff.wav",
+  "sha256": "f6ea3d2a4cb14122de81910b1bb5fba419640397c96c9832ac593b89d7f1b89d",
+  "bytes": 30044
+ },
+ {
+  "file": "clap_cat_clap4.wav",
+  "from": "../catmeme/sfx/clap_cat_clap4.wav",
+  "sha256": "540fcdee189ee07c61facf787d5b61acdb40090bd847b904e14ac22fa3a7c30c",
+  "bytes": 44144
+ },
+ {
+  "file": "cat_disappear.wav",
+  "from": "../catmeme/sfx/cat_disappear.wav",
+  "sha256": "a4ffa15a06c6115e4b34098bba0c69ca874afe2d17623951bb1f9e12582e892b",
+  "bytes": 153548
+ },
+ {
+  "file": "voice_clap.ogg",
+  "from": "../catmeme/assets/cats/clap_cat.ogg",
+  "sha256": "475a910eb99cd9d512b357c870b34be33875eb38cff91312248544a34098aac2",
+  "bytes": 34104
+ }
+]

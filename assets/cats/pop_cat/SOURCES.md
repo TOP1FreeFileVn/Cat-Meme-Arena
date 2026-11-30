@@ -1,4 +1,5 @@
 > Bản sao trong dự án web (2026-11-29): chỉ dùng `000.png`, chép nguyên từ `../catmeme/assets/cats/pop_cat/idle/000.png`. Phần dưới là hồ sơ nguồn gốc của dự án catmeme, giữ nguyên văn; các file khác nhắc trong đó nằm ở `../catmeme`.
+> `frames.webp` + `frames.json` (2026-11-30): 7 khung (idle/000 và cast/000..005) ghép lại và vẽ sẵn viền sticker bằng `tools/build_cat_frames.py`.
 
 # Pop Cat — reconstructed source record, 2026-11-15
 

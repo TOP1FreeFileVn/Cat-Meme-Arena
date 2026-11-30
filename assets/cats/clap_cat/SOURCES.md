@@ -1,4 +1,5 @@
 > Bản sao trong dự án web (2026-11-29): chỉ dùng `000.png`, chép nguyên từ `../catmeme/assets/cats/clap_cat/idle/000.png`. Phần dưới là hồ sơ nguồn gốc của dự án catmeme, giữ nguyên văn; các file khác nhắc trong đó nằm ở `../catmeme`.
+> `frames.webp` + `frames.json` (2026-11-30): 45 khung (idle/000 và cast/000..043, cả đoạn phim meme) ghép lại và vẽ sẵn viền sticker bằng `tools/build_cat_frames.py`.
 
 # Clap Cat (Black Cat Clapping): source record (reconstructed 2026-11-24)
 
