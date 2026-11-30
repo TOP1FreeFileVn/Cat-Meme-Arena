@@ -1,6 +1,17 @@
 > **2026-11-30, sau cùng:** chủ dự án thấy hình AI phối màu "hơi AI" và nét không đều, chọn "vẽ icon bằng vector". Icon giờ là
 > vector tự viết trong `tools/make_icons.py` (luật ở đầu file đó). File này giữ lại cho trường hợp cần vẽ bằng AI.
 
+## Đề xuất C "mập dễ thương" (học từ Capybara Go, chờ chủ dự án duyệt, 2026-11-30)
+
+Chủ dự án hỏi "style giống capybara go được không". Chỉ học đặc điểm, không chép hình, nhân vật, giao diện hay tên game vào lời nhắc.
+Ảnh tham khảo: `design/refs/capybara_go/` (ảnh App Store, không vào git). Đặc điểm rút ra:
+- Viền rất dày và đều, màu nâu đen ấm (không đen tuyền); viền ngoài dày hơn nét trong một chút.
+- Tỉ lệ mập, lùn, tròn; ít chi tiết; mặt ngơ ngác dễ thương.
+- Tô phẳng một màu nền + một dải tối; nhiều nhất một mảng sáng nhỏ đơn giản; không gradient, không vệt bóng dài.
+- Màu ấm và đậm: vàng nắng, đỏ cà chua, tím nho, xanh lá, xanh trời, kem, nâu caramel.
+- Giao diện: ô chiêu là khung vuông có viền màu theo loại; ruy băng vàng làm tiêu đề; nút xanh lá viên thuốc viền đậm; bảng kem.
+Đoạn mô tả để vẽ: `design/styles/capy_like.txt`.
+
 # Phong cách hình: "Sticker sân xanh" (bản 2: không viền trắng, không vệt bóng)
 
 Một phong cách duy nhất cho mọi hình vẽ của game (biểu tượng, phụ kiện, huy hiệu, nút, màn chờ). Dựa trên thứ game đã có: sân
