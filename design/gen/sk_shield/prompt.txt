@@ -1,6 +1,6 @@
 SUBJECT: Game skill icon seen straight on: a round shield, court blue with a gold rim and a cat paw print in the middle.
 
-STYLE: chunky cartoon game icon. One bold dark ink outline (#14202b) around the object and its parts. NO white border or white
+STYLE: chunky cartoon game icon. One bold dark ink outline (#14202b) around the object and its parts, drawn as a UNIFORM MONOLINE vector stroke: exactly the same line thickness everywhere (outer contour and inner details alike), no tapering, no brush pressure, no thick-thin variation, clean geometric curves like an SVG icon with a fixed stroke width. NO white border or white
 sticker rim around the outside: the ink outline is the outermost edge. Flat colours with simple two-tone cel shading (base colour +
 one darker shade). NO glossy highlights, NO white shine marks or reflection streaks. Rounded, chunky, readable at
 32 px, few details. Palette only: ink #14202b, cream #f6ecd2, gold #ffc93c, court blue #2f7fa6, coral #ff6f59, mint #5fd6a0,

@@ -6,16 +6,16 @@ Xử lý sau: `tools/pack_art.py` (cắt quầng mờ, cắt sát, đưa về h�
 
 | File | Công cụ | Lời nhắc | SHA-256 ảnh gốc (16 ký tự đầu) |
 |---|---|---|---|
-| `nav_cat.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_cat/prompt.txt` | ee1e57cae16a56f2… |
-| `nav_fight.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_fight/prompt.txt` | 91844c9a19973215… |
-| `nav_home.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_home/prompt.txt` | d704df8d9bea16f1… |
-| `nav_online.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_online/prompt.txt` | 706606152b6bf363… |
-| `nav_shop.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_shop/prompt.txt` | 0cd9d04194783ad5… |
-| `sk_claw.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_claw/prompt.txt` | cb568cb1368cc664… |
-| `sk_dart.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_dart/prompt.txt` | 55ae7eb122510473… |
-| `sk_dash.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_dash/prompt.txt` | 46d3f18585432b02… |
-| `sk_ghost.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_ghost/prompt.txt` | bac08934803b7789… |
-| `sk_nap.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_nap/prompt.txt` | 7948f26e34c909db… |
-| `sk_poison.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_poison/prompt.txt` | e02563f701c89d6c… |
-| `sk_roar.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_roar/prompt.txt` | dc80528874b3f37f… |
-| `sk_shield.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_shield/prompt.txt` | 6302fa5904cb009e… |
+| `nav_cat.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_cat/prompt.txt` | c5e4225cc013bccc… |
+| `nav_fight.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_fight/prompt.txt` | 34e53617717daa3a… |
+| `nav_home.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_home/prompt.txt` | dbdfa8efbbee3792… |
+| `nav_online.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_online/prompt.txt` | f84962ef3b5b6e8f… |
+| `nav_shop.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/nav_shop/prompt.txt` | ec99afa1ac199575… |
+| `sk_claw.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_claw/prompt.txt` | 637996d54e103890… |
+| `sk_dart.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_dart/prompt.txt` | 7a98e5e2b549b2ce… |
+| `sk_dash.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_dash/prompt.txt` | ed09222ea7bc98d6… |
+| `sk_ghost.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_ghost/prompt.txt` | 7fc5acfc31034a39… |
+| `sk_nap.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_nap/prompt.txt` | ac1154e5c3df4f2b… |
+| `sk_poison.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_poison/prompt.txt` | ca47e0f7463d3ddb… |
+| `sk_roar.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_roar/prompt.txt` | 26028a482111ea97… |
+| `sk_shield.png` | GPT Image via 9router `cx/gpt-5.6-sol-image` (model reported: not reported), 2026-11-30 | `design/gen/sk_shield/prompt.txt` | d2e9f4b2df6c7f06… |

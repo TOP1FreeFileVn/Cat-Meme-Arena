@@ -1,0 +1,8 @@
+SUBJECT: Navigation icon seen straight on: a happy cat head (white with a grey patch, coral inner ears), simple face.
+
+STYLE: chunky cartoon game icon. One bold dark ink outline (#14202b) around the object and its parts. NO white border or white
+sticker rim around the outside: the ink outline is the outermost edge. Flat colours with simple two-tone cel shading (base colour +
+one darker shade). NO glossy highlights, NO white shine marks or reflection streaks. Rounded, chunky, readable at
+32 px, few details. Palette only: ink #14202b, cream #f6ecd2, gold #ffc93c, court blue #2f7fa6, coral #ff6f59, mint #5fd6a0,
+slate #5b6b78, white. No text, no letters, no logos, no gradients, no photo realism, no 3D render look. Single object centred,
+plain transparent background, nothing else in the picture.

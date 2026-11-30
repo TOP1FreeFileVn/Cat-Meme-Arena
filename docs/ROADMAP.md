@@ -255,3 +255,7 @@ C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so 
 - Cùng ngày, chủ dự án: "thôi cho gpt gen đi bạn làm tệ quá". Quay lại bộ GPT bản 2 trong game (`assets/ui/`, `assets/acc/`); icon vector
   giữ ở `assets/icons/` nhưng không dùng. Vẽ thêm 2 mẫu GPT theo ref Pinterest để chủ dự án chọn có nâng cấp không: casual bóng bẩy
   (`design/gen/ref_r1_casual/`) và vật phẩm vẽ tay (`design/gen/ref_r2_item/`); so sánh ở `design/gen/gpt_compare.png`.
+- Cùng ngày, chủ dự án: "cho stroke đều tý đi". Vẽ lại bằng GPT với yêu cầu nét đơn dày đều (đoạn "UNIFORM MONOLINE" trong
+  `docs/ART_STYLE.md`): 14 món đã thay (5 thanh điều hướng, 8 chiêu, kính râm). 5 phụ kiện còn lại (nơ, băng ninja, sừng, vòng thánh,
+  vương miện) vẫn là bản cũ vì 9router báo lỗi tài khoản vẽ ảnh (401 "invalidated oauth token", 403 "No account entitled to image
+  generation"). Bản trước lưu ở `design/gen/_v2/`.
