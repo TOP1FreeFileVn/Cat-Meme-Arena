@@ -68,9 +68,9 @@ nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm
   Đồ của bên thứ ba phải được chủ dự án đồng ý trước. Chỉ dùng thứ có giấy phép cho phép thương mại.
 - Mọi thao tác của người chơi là một lệnh trong `CMDS` (`window.CatCustom.run(tên, tham số)`); nút bấm và agent AI dùng
   chung bộ lệnh đó. Thêm tính năng thì thêm lệnh trước, rồi mới nối nút.
-- Hình vẽ mới (biểu tượng, phụ kiện, huy hiệu...) theo phong cách A "Sticker sân xanh" trong `docs/ART_STYLE.md` (chủ dự án chọn
-  2026-11-30 trong 6 mẫu). Vẽ bằng `tools/gen_image.py` (GPT Image qua 9router, tự dán đoạn mô tả phong cách), xử lý bằng
-  `tools/pack_art.py` (ghi luôn `SOURCES.md`). Không tự đổi đoạn mô tả phong cách.
+- Icon (thanh điều hướng, chiêu, phụ kiện) là vector tự viết trong `tools/make_icons.py` (chủ dự án 2026-11-30: "vẽ icon bằng
+  vector"): một nét viền mực dày đều, màu phẳng, một mảng tối hình lưỡi liềm ở góc dưới phải, không viền trắng, không vệt bóng, màu
+  chỉ lấy từ `PAL`. Thêm icon thì thêm vào file đó. Vẽ bằng AI (`tools/gen_image.py`) chỉ khi chủ dự án yêu cầu.
 - Phần hình và hiệu ứng không được đổi kết quả trận đấu (luật nằm trong khối SIM).
 - Hình vẽ bằng three.js nằm ở `src/stage3d.js`; canvas 2D trong `index.html` là lớp chữ (thanh máu, số, biển chữ) và là bản dự
   phòng khi máy không có WebGL (`?gl=0` để thử). Thêm hiệu ứng thì thêm ở cả hai, hoặc ghi rõ bản 2D không có.

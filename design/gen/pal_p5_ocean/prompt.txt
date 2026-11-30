@@ -1,0 +1,7 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items, evenly spaced, plain light background. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a crown, a pair of devil horns, a halo ring, round sunglasses.
+
+STYLE: chunky cartoon game icon. One bold dark ink outline (#14202b) around the object and its parts. NO white border or white
+sticker rim around the outside: the ink outline is the outermost edge. Flat colours with simple two-tone cel shading (base colour +
+one darker shade). NO glossy highlights, NO white shine marks or reflection streaks. Rounded, chunky, readable at
+32 px, few details. Palette only, built from the game's blue court: deep ocean #0f3b57, court blue #2f7fa6, pale sky #a8d4e6, with warm orange #ff8a2a as the one complementary accent and cream #f6ecd2 for light parts, ink #14202b outlines. Mostly blues with orange pops, no mint, no pink, no coral. No text, no letters, no logos, no gradients, no photo realism, no 3D render look. Single object centred,
+plain transparent background, nothing else in the picture.

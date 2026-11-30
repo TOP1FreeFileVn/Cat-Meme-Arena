@@ -1,0 +1,7 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items, evenly spaced, plain light background. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a crown, a pair of devil horns, a halo ring, round sunglasses.
+
+STYLE: chunky cartoon game icon. One bold dark ink outline (#14202b) around the object and its parts, drawn as a UNIFORM MONOLINE vector stroke: exactly the same line thickness everywhere (outer contour and inner details alike), no tapering, no brush pressure, no thick-thin variation, clean geometric curves like an SVG icon with a fixed stroke width. NO white border or white
+sticker rim around the outside: the ink outline is the outermost edge. Flat colours with simple two-tone cel shading (base colour +
+one darker shade). NO glossy highlights, NO white shine marks or reflection streaks. Rounded, chunky, readable at
+32 px, few details. Palette only, warm earthy muted tones: deep navy #1d2a3a, terracotta #c8553d, mustard #e0a526, olive green #7a8b3a, bone #efe6d2, warm brown #6b4b3a. Cosy and grounded, slightly desaturated, no neon, no mint, no pastel. No text, no letters, no logos, no gradients, no photo realism, no 3D render look. Single object centred,
+plain transparent background, nothing else in the picture.

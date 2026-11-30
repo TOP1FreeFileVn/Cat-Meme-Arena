@@ -7,3 +7,6 @@ data/
 design/gen/**/source.png
 design/gen/*.out
 design/styles/*.log
+
+# Pinterest references: other people's art, for looking only, never shipped
+design/refs/

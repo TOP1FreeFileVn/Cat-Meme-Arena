@@ -249,3 +249,6 @@ C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so 
 - Cùng ngày, chủ dự án: "chọn cái cũ đi mà bỏ cái stroke trắng ở ngoài và bỏ mấy cái bóng trắng" (sau khi xem thêm 6 mẫu G đến L,
   `design/gen/style_compare_2.png`). Phong cách A bản 2: chỉ viền mực, không viền trắng ngoài cùng, không vệt bóng trắng. Vẽ lại cả 19 hình;
   bản đầu lưu ở `design/gen/_v1/`.
+- Cùng ngày, chủ dự án chê bản AI ("cách phối màu hơi AI", "stroke không đều", "tệ quá"), xem ref Pinterest (`design/refs/`, không vào git)
+  rồi chọn "vẽ icon bằng vector". Bỏ 19 hình AI; thay bằng 19 icon SVG tự viết trong `tools/make_icons.py` (`assets/icons/`): nét mực dày đều
+  3,6/64, màu phẳng từ bảng `PAL`, mảng tối hình lưỡi liềm góc dưới phải, không viền trắng, không vệt bóng. Phụ kiện đeo lên mèo cũng là SVG.
