@@ -263,3 +263,5 @@ C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so 
   thành phong cách C "mập dễ thương" (`design/styles/capy_like.txt`): viền nâu đen dày đều, khối mập tròn, tô phẳng hai tông, màu ấm.
   Lần vẽ đầu còn vệt bóng nhỏ, chủ dự án nhắc "đừng để bóng bóng"; đã cấm hẳn trong mô tả và vẽ lại cả 19 món, đã thay vào game.
   9router đã được chủ dự án đăng nhập lại; mô hình `cx/gpt-image-2.6-sunburst`.
+- 2026-12-01: thêm 6 hình phong cách C: 5 hào quang (`aura_*`) hiện trong ô chọn ở xưởng mèo và cửa hàng, đồng xu (`ui_coin`) cạnh số xu.
+  Viền sticker vẫn là chấm màu (bản thân nó là màu nên không cần hình).

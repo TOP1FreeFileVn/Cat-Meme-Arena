@@ -6,6 +6,11 @@ Xử lý sau: `tools/pack_art.py` (cắt quầng mờ, cắt sát, đưa về h�
 
 | File | Công cụ | Lời nhắc | SHA-256 ảnh gốc (16 ký tự đầu) |
 |---|---|---|---|
+| `aura_bolt.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/aura_bolt/prompt.txt` | b66e0ae1b4f90bd7… |
+| `aura_fire.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/aura_fire/prompt.txt` | b326fc372e5c712f… |
+| `aura_ghost.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/aura_ghost/prompt.txt` | c3c4dd28c7c8cd7e… |
+| `aura_spark.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/aura_spark/prompt.txt` | 96dc8c910dc94c76… |
+| `aura_toxic.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/aura_toxic/prompt.txt` | bb8820a3bdad8b0f… |
 | `nav_cat.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/nav_cat/prompt.txt` | f5e81248de721c68… |
 | `nav_fight.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/nav_fight/prompt.txt` | 62d90ff0549c7611… |
 | `nav_home.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/nav_home/prompt.txt` | d2e1db402ebc87f6… |
@@ -19,3 +24,4 @@ Xử lý sau: `tools/pack_art.py` (cắt quầng mờ, cắt sát, đưa về h�
 | `sk_poison.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/sk_poison/prompt.txt` | 8868e66120193689… |
 | `sk_roar.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/sk_roar/prompt.txt` | ba31586c50082697… |
 | `sk_shield.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/sk_shield/prompt.txt` | 4349755e4827f89e… |
+| `ui_coin.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/ui_coin/prompt.txt` | ed221afbc63907a3… |
