@@ -151,3 +151,31 @@ Chủ dự án: "muốn vác mèo đánh online phải duyệt".
 - Game đặt trên hosting tĩnh không có máy chủ này thì mục Đấu online tự ẩn; phần còn lại chạy bình thường.
 - Chưa làm: máy chủ thật và đăng nhập cho người duyệt; AI lọc ảnh trước để bớt việc duyệt tay; nút báo cáo; điều khoản và chính sách
   quyền riêng tư; bảng xếp hạng; chống gian lận kết quả.
+
+### Mèo có sẵn theo dự án gốc, 2026-11-30
+
+Chủ dự án: "mấy mèo cố định không được sửa, kĩ năng máu nó phải giống dự án gốc".
+
+- Ba mèo có sẵn giờ lấy số từ `../catmeme`: Pop Cat 1000 máu, Black Cat Clapping 1000 máu, Giga Cat 1200 máu; tốc độ 420 / 430 / 420 px/s
+  và bán kính 72 / 92 / 80 (×1,15) của bản gốc, nhân 0,4 vì sân web 360 so với sân gốc 900. Chúng không gây sát thương khi va chạm thường,
+  đúng như bản gốc.
+- Chiêu chép từ script gốc:
+  - **Pop Cat**: bong bóng bơm mỗi 0,22 giây, to thêm 12,1 px mỗi nhịp từ 20 px, không giới hạn; chạm địch thì nổ, sát thương 1,6 × bán
+    kính, cả hai văng ra; bị đánh gần lúc đang thổi thì bóng vỡ ngay mặt (25% sát thương vào chính nó); nghỉ 0,8 giây.
+  - **Black Cat Clapping**: địch vào tầm 360 px thì gồng 0,8 giây với làn báo trước 360 × 230, lao 150 px trong 0,12 giây rồi vỗ: trúng 350
+    máu và hất văng 2100 px/s nảy tường; hụt thì tự choáng 0,8 giây; nghỉ 0,56 giây. Địch tung chiêu trượt thì vỗ mỉa 2,93 giây, địch nổi 💢
+    (lao vào, 30% đòn hụt, không né làn); mỉa 3 lần thì cú vỗ kế là ENCORE (làn ×1,4, gồng 0,6 giây, sát thương ×2).
+  - **Giga Cat**: không có chiêu; mỗi lần ăn đòn tiến hoá 1 cấp (nghỉ 0,8 giây), to dần 80 / 88 / 98 / 110, đổi hình theo cấp; chạm địch là
+    quật 60 máu × 1 / 1,5 / 2 / 5, hất văng 650 px/s × 1 / 1,5 / 2 / 10, nghỉ 0,7 giây.
+- Thêm vào mô phỏng: bán kính riêng từng con, cú văng có nảy tường, choáng, 💢, và "chiêu trượt" của mèo người chơi (phi tiêu bay hụt, gầm
+  ngoài tầm, húc không trúng). Mèo người chơi tạo không đổi: cùng hạt giống vẫn ra cùng kết quả (kiểm tra bằng mã `CAT-4MN-5W0G`, lực chiến 1012).
+- Xưởng mèo: chọn mèo có sẵn thì chỉ xem (máu, mô tả chiêu), không có mục chỉnh; mọi lệnh chỉnh đều bị từ chối.
+- **Khác bản gốc** (cần biết):
+  - Black Cat Clapping chỉ có một hình, chưa có đoạn phim vỗ tay 44 khung và hình bàn tay; chưa có "form 2" bắt tay.
+  - Giga Cat lên cấp 4: dừng hình 0,9 giây và chữ GIGACHAD, chưa có cảnh đen trắng 2,4 giây.
+  - Làn vỗ tay kiểm tra bằng hình tròn thay cho đường viền thật của con mèo; độc của mèo người chơi không làm Giga tiến hoá từng nhịp.
+  - Chưa có tiếng. Mới có 3 trong số hơn 70 con mèo của dự án gốc.
+- **Cân bằng đo được** (40 trận mỗi cặp): mèo người chơi lực chiến khoảng 1000 thắng Pop Cat 18%, thắng Black Cat Clapping 85%, thắng Giga Cat
+  0%. Giữa các mèo có sẵn: Clap thắng Pop 5%, Clap thắng Giga 20%, Giga thắng Pop 45%. Lực chiến đo theo cách của game: Pop 1232, Clap 839,
+  Giga 1913. Chưa chỉnh gì vì chủ dự án yêu cầu giữ đúng bản gốc; cần quyết có nâng khoảng lực chiến của mèo người chơi hay không.
+- Sửa lỗi: luồng chạy nền bỏ mất dấu "mèo có sẵn" nên tính lực chiến của chúng sai; bài kiểm tra giờ so hai cách tính.

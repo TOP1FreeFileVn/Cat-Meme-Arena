@@ -150,7 +150,8 @@ export class Stage3D {
   arena(o) {            // o: {cats:[{x,y,h,q,rot,flip,alpha,flash,ghost,shield,visible,shadow}], trails:[[{x,y}]], shots:[{x,y,vx,vy}], shake:{x,y}}
     const X = x => x - 180, Y = y => 180 - y;
     o.cats.forEach((c, i) => {
-      const cat = this.cats[i], st = cat.st, u = cat.m.material.uniforms; cat.m.visible = !!st && c.visible; cat.sh.visible = cat.m.visible && c.shadow; if (!st) return;
+      const cat = this.cats[i]; if (c.st && c.st !== cat.st) { this._set(cat, c.st); for (const g of this.ghosts[i]) this._set(g, c.st); }
+      const st = cat.st, u = cat.m.material.uniforms; cat.m.visible = !!st && c.visible; cat.sh.visible = cat.m.visible && c.shadow; if (!st) return;
       const w = c.h * st.w / st.h; cat.m.position.set(X(c.x), Y(c.y), 0); cat.m.rotation.z = -c.rot; cat.m.scale.set((c.flip ? -1 : 1) * w * (1 + c.q), c.h * (1 - c.q), 1);
       u.uFlash.value = Math.max(0, Math.min(1, c.flash * 9)); u.uAlpha.value = c.alpha * (c.ghost ? .42 : 1); u.uGhost.value = c.ghost ? 1 : 0;
       cat.sh.position.set(X(c.x), Y(c.y + c.h * .41), 0); cat.sh.scale.set(c.h * .72, c.h * .2, 1);

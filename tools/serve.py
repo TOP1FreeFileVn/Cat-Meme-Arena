@@ -17,7 +17,7 @@ approved its photo, name and catchphrase. Fighting on the player's own device ne
                               the look comes from a fixed catalogue and the game re-checks the power of every code)
   GET  /api/online            -> approved cats [{id, name, say, code, look}]
   GET  /api/img/<id>.png      -> photo of an approved cat (pending ones only with the admin token)
-  GET  /admin?token=...       -> review page;  /api/admin/pending, /api/admin/decide, /api/admin/delete need the token
+  GET  /admin?token=...       -> review page;  /api/admin/pending, /api/admin/decide, /api/admin/delete, /api/admin/reset_limits need the token
 
 Storage: data/submissions/<id>.json + .png (data/ is git-ignored: these are players' photos). The admin token is in
 data/admin_token.txt (made on first run, printed at start). This is a prototype for one computer: no accounts, a simple
@@ -197,6 +197,11 @@ class Handler(SimpleHTTPRequestHandler):
             r["code"], r["look"] = d["code"], clean_look(d.get("look"))
             store(r)
             return self.reply({"state": r["state"]})
+        if p == "/api/admin/reset_limits":          # for the smoke test, which submits several times an hour from one address
+            if not self.is_admin():
+                return self.reply({"error": "forbidden"}, 403)
+            recent.clear()
+            return self.reply({"ok": True})
         if p in ("/api/admin/decide", "/api/admin/delete"):
             if not self.is_admin():
                 return self.reply({"error": "forbidden"}, 403)

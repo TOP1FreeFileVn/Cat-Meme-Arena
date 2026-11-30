@@ -68,11 +68,30 @@ def main() -> int:
         print(f"page load {time.time() - t0:.1f} s")
         pg.screenshot(path=str(out / "1_home.png"))
 
+        # fixed cats: HP as in the original project, their own skills fire, and they cannot be edited
+        pre = pg.evaluate("window.CatCustom.presets.map(p=>[p.id,p.maxhp])")
+        fired = pg.evaluate("""() => { const {newSim, step} = window.CatCustom.sim, P = Object.fromEntries(window.CatCustom.presets.map(p => [p.id, p.cfg])), dummy = {hp: 60, dmg: 20, spd: 20, skills: ['dart']}, out = {};
+          for (const id of ['pop', 'clap', 'giga']) { const n = {}; let lv = 1, R0 = 0, R1 = 0;
+            for (let seed = 1; seed <= 6; seed++) { const S = newSim(P[id], dummy, seed); R0 = S.f[0].R; while (S.over < 0) { step(S); for (const e of S.ev) n[e.k] = (n[e.k] || 0) + 1; S.ev.length = 0; if (S.f[0].o.lv) lv = Math.max(lv, S.f[0].o.lv); R1 = Math.max(R1, S.f[0].R) } }
+            out[id] = {n, lv, grew: R1 > R0} }
+          return out }""")
+        orig_bad = []
+        if pre != [["pop", 1000], ["clap", 1000], ["giga", 1200]]: orig_bad.append(f"HP {pre}")
+        if not fired["pop"]["n"].get("popburst"): orig_bad.append("Pop Cat never burst a bubble")
+        if not fired["clap"]["n"].get("clap") or not fired["clap"]["n"].get("mock"): orig_bad.append(f"Clap Cat: claps {fired['clap']['n'].get('clap')}, mocks {fired['clap']['n'].get('mock')}")
+        if fired["giga"]["lv"] < 4 or not fired["giga"]["grew"] or not fired["giga"]["n"].get("whip"): orig_bad.append(f"Giga Cat: level {fired['giga']['lv']}, grew {fired['giga']['grew']}, whips {fired['giga']['n'].get('whip')}")
+        print("fixed cats:", pre, "| bubbles", fired["pop"]["n"].get("popburst"), "| claps", fired["clap"]["n"].get("clap"), "missed", fired["clap"]["n"].get("clapmiss"), "mocks", fired["clap"]["n"].get("mock"),
+              "| Giga level", fired["giga"]["lv"], "whips", fired["giga"]["n"].get("whip"))
+
         # preset -> card -> fight -> result
         pg.click("#presets [data-id=clap]")
         pg.wait_for_function("window.CatCustom.run('get_state').screen==='card'", timeout=60000)
         pg.wait_for_timeout(900)
         pg.screenshot(path=str(out / "2_card_preset.png"))
+        locked = pg.evaluate("Promise.all([window.CatCustom.run('set_stat',{key:'hp',value:120}), window.CatCustom.run('set_move',{slot:'atk',skill:'dart'}), window.CatCustom.run('set_look',{rim:'gold'}), window.CatCustom.run('set_name',{name:'X'})])")
+        if any(locked) or pg.evaluate("window.CatCustom.run('get_state').name") != "Black Cat Clapping": orig_bad.append(f"a fixed cat could be edited: {locked}")
+        same = pg.evaluate("(async()=>{const C=window.CatCustom,c=C.presets[2].cfg;return [Math.round(await C.measuredA({...c,skills:[]})), Math.round(1000*Math.exp(Math.log((p=>p/(1-p))(Math.min(.98,Math.max(.02,C.poolWin(c)))))/6))]})()")
+        if same[0] != same[1]: orig_bad.append(f"background workers simulate a fixed cat differently from the page: {same}")
         pg.evaluate("window.CatCustom.run('fight',{id:'pop',seed:5})")
         pg.click("#speed")
         pg.click("#speed")
@@ -165,6 +184,7 @@ def main() -> int:
                     return urllib.request.urlopen(BASE + path).status
                 except urllib.error.HTTPError as e:
                     return e.code
+            admin("api/admin/reset_limits", {"go": True})
             pg.evaluate("window.CatCustom.go('card')")
             onl["before"] = pg.evaluate("window.CatCustom.run('online_fight')")
             onl["no_consent"] = pg.evaluate("window.CatCustom.run('online_submit',{})")
@@ -228,6 +248,8 @@ def main() -> int:
         problems.append("share code does not decode back to the same cat")
     if not bad_code:
         problems.append("a garbage code was accepted")
+    if orig_bad:
+        problems.append(f"fixed cats: {orig_bad}")
     if not moves_ok:
         problems.append(f"move slots: got {mv1['cfg']['skills']} power {mv1['power']}, then {mv2['cfg']['skills']} power {mv2['power']}")
     if online_bad:

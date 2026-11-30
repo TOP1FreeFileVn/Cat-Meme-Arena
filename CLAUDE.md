@@ -39,6 +39,11 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
   người chơi khác, người khác thấy ảnh mình) chỉ được sau khi chủ dự án duyệt ảnh, tên và câu gáy. Đổi một trong ba thứ đó thì
   phải duyệt lại. Chỉ số, chiêu, dáng vẻ đổi tự do. Mèo có sẵn không gửi duyệt được. Ảnh chưa duyệt không ai khác xem được.
 
+- 2026-11-30: "mấy mèo cố định không được sửa, kĩ năng máu nó phải giống dự án gốc". Mèo có sẵn (Pop Cat, Black Cat Clapping, Giga
+  Cat) dùng đúng máu, tốc độ, kích thước và chiêu của `../catmeme` (đọc `fighters/<mèo>.tres` và `scripts/skills/*.gd`, đổi độ dài theo
+  tỷ lệ sân 900 → 360). Người chơi không chỉnh được gì ở mèo có sẵn. Thêm hay sửa mèo có sẵn thì chép số từ dự án gốc, không tự đặt.
+  Các chỗ khác bản gốc phải ghi vào `docs/ROADMAP.md`.
+
 ## Chưa thật trong bản hiện tại
 
 - AI chấm ý tưởng chưa có: ô "ý tưởng" trong mục Danh tính chỉ lưu lại. Tám "kiểu chọn nhanh" là quy tắc từ khoá, không phải AI.

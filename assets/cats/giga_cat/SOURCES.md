@@ -1,4 +1,4 @@
-> Bản sao trong dự án web (2026-11-29): chỉ dùng `000.png`, chép nguyên từ `../catmeme/assets/cats/giga_cat/lv1/000.png`. Phần dưới là hồ sơ nguồn gốc của dự án catmeme, giữ nguyên văn; các file khác nhắc trong đó nằm ở `../catmeme`.
+> Bản sao trong dự án web: `000.png` (cấp 1, chép 2026-11-29 từ `../catmeme/assets/cats/giga_cat/lv1/000.png`) và `lv2.png`, `lv3.png`, `lv4.png` (cấp 2 đến 4, chép 2026-11-30 từ `lv2/000.png`, `lv3/000.png`, `lv4/000.png` cùng thư mục, để Giga Cat tiến hoá như bản gốc). Phần dưới là hồ sơ nguồn gốc của dự án catmeme, giữ nguyên văn; các file khác nhắc trong đó nằm ở `../catmeme`.
 
 # Source record: assets/cats/giga_cat/ (reconstructed 2026-11-24)
 
