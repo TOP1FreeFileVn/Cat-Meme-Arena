@@ -25,10 +25,17 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
   Nghĩa là: không đổi mèo, chiêu hay luật; phần hình và hiệu ứng làm bằng three.js (`src/stage3d.js`); và việc quan trọng nhất
   của game là trải nghiệm tự tạo mèo, nên công sức làm đẹp ưu tiên cho các màn tạo mèo (ảnh, ý tưởng, thẻ mèo) trước sân đấu.
 
+- 2026-11-30: "phần AI chỉ đánh giá ý tưởng hay gì đó; 90% nên làm tốt phần custom mèo cho người chơi và thương mại hoá vài chỗ
+  trong này". Nghĩa là: AI là phần phụ (chấm điểm ý tưởng), không phải thứ dựng nên con mèo; công sức dồn vào xưởng mèo (người chơi
+  tự chỉnh sức mạnh, dáng vẻ, danh tính); thu tiền đặt ngay trong phần tạo mèo. Hiện có: món Dáng vẻ (viền, hào quang, phụ kiện)
+  mở bằng xu, xu kiếm khi đấu, mua xu bằng tiền thật chưa nối. Món trả tiền không bao giờ đổi lực chiến.
+
 ## Chưa thật trong bản hiện tại
 
-- "Ý tưởng → chỉ số" là quy tắc từ khoá, chưa gọi AI. Khi nối AI thật cần một server nhỏ giữ key; key không được nằm
-  trong trang.
+- AI chấm ý tưởng chưa có: ô "ý tưởng" trong mục Danh tính chỉ lưu lại. Tám "kiểu chọn nhanh" là quy tắc từ khoá, không phải AI.
+  Khi nối AI thật cần một server nhỏ giữ key; key không được nằm trong trang.
+- Mua xu bằng tiền thật chưa nối; ví xu lưu trong trình duyệt nên sửa được, chưa dùng cho tiền thật.
+- Mã chia sẻ chỉ mang chỉ số và chiêu, chưa mang dáng vẻ.
 - Trận đấu là mô phỏng rút gọn trong `index.html`, không phải game Godot của `../catmeme`.
 - Chưa có âm thanh. Âm thanh mới phải là bản ghi CC0 / mã mở có ghi nguồn, không tổng hợp bằng code.
 - Chưa thử trên điện thoại thật; giả lập cho thấy cắt nền và cân lực chiến còn chậm (số đo ở `docs/ROADMAP.md`).

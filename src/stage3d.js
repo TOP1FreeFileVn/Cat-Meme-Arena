@@ -160,7 +160,18 @@ export class Stage3D {
     });
     this.darts.forEach((m, j) => { const s = o.shots[j]; m.visible = !!s; if (!s) return; m.position.set(X(s.x), Y(s.y), 0); m.rotation.z = -this.t * 26;
       if (Math.random() < .9) this.glow.add({ x: X(s.x) + rnd(-3, 3), y: Y(s.y) + rnd(-3, 3), vx: -s.vx * .12, vy: s.vy * .12, ttl: .28, size: rnd(7, 13), r: 1.6, g: 1.2, b: .5, drag: 3 }); });
-    this.shake = o.shake;
+    this.shake = o.shake; o.cats.forEach(c => { if (c && c.aura && c.visible && c.alpha >= 1) this.aura(c.aura, c.x - 180, 180 - c.y, c.h, o.dt || .016); });
+  }
+  aura(kind, x, y, h, dt) {            // hào quang quanh con mèo (đồ trang trí, không ảnh hưởng trận đấu); x, y theo toạ độ thế giới, h = chiều cao mèo
+    if (!kind || kind === 'none') return; const G = this.glow, S = this.soft, k = h / 100, n = rate => { const c = Math.max(0, Math.min(40, rate * dt)), i = Math.floor(c); return i + (Math.random() < c - i ? 1 : 0); };   // không bao giờ âm: số âm làm vòng lặp chạy mãi
+    if (kind === 'spark') for (let i = n(14); i--;) G.add({ x: x + rnd(-.45, .45) * h, y: y + rnd(-.5, .5) * h, vx: rnd(-5, 5) * k, vy: rnd(6, 20) * k, ttl: rnd(.5, 1), size: rnd(4, 8) * k, r: 1.7, g: 1.4, b: .6 });
+    else if (kind === 'fire') for (let i = n(34); i--;) { const hot = Math.random() < .35; G.add({ x: x + rnd(-.34, .34) * h, y: y + rnd(-.5, -.05) * h, vx: rnd(-10, 10) * k, vy: rnd(55, 120) * k, ttl: rnd(.45, .85), size: rnd(11, 20) * k, r: hot ? 2.2 : 1.9, g: hot ? 1.3 : .55, b: hot ? .4 : .12, a: .8, drag: .6 }); }
+    else if (kind === 'toxic') { for (let i = n(9); i--;) S.add({ x: x + rnd(-.42, .42) * h, y: y + rnd(-.5, .2) * h, vx: rnd(-8, 8) * k, vy: rnd(22, 46) * k, ttl: rnd(.7, 1.2), size: rnd(8, 15) * k, r: .35, g: 1.25, b: .3, a: .8 });
+      for (let i = n(8); i--;) G.add({ x: x + rnd(-.4, .4) * h, y: y + rnd(-.5, .3) * h, vx: 0, vy: rnd(20, 40) * k, ttl: rnd(.4, .8), size: rnd(5, 9) * k, r: .4, g: 1.6, b: .3 }); }
+    else if (kind === 'bolt') { for (let i = n(30); i--;) { const a = rnd(TAU); G.add({ x: x + Math.cos(a) * h * rnd(.34, .46), y: y + Math.sin(a) * h * rnd(.42, .56), vx: rnd(-40, 40) * k, vy: rnd(-40, 40) * k, ttl: rnd(.06, .16), size: rnd(6, 13) * k, r: .7, g: 1.6, b: 2.4 }); }
+      if (Math.random() < dt * 5) { const a = rnd(TAU), b = a + rnd(.5, 1.3), x0 = x + Math.cos(a) * h * .42, y0 = y + Math.sin(a) * h * .5, x1 = x + Math.cos(b) * h * .42, y1 = y + Math.sin(b) * h * .5;
+        for (let j = 0; j <= 9; j++) G.add({ x: x0 + (x1 - x0) * j / 9 + rnd(-5, 5) * k, y: y0 + (y1 - y0) * j / 9 + rnd(-5, 5) * k, vx: 0, vy: 0, ttl: rnd(.1, .2), size: rnd(8, 12) * k, r: 1.2, g: 2, b: 2.6 }); } }
+    else if (kind === 'ghost') for (let i = n(9); i--;) G.add({ x: x + rnd(-.42, .42) * h, y: y + rnd(-.5, .25) * h, vx: rnd(-10, 10) * k, vy: rnd(16, 36) * k, ttl: rnd(1, 1.7), size: rnd(26, 46) * k, r: .25, g: .5, b: 1.5, a: .22 });
   }
   emit(k, o = {}) {            // o.x, o.y theo toạ độ mô phỏng
     const x = (o.x ?? 180) - 180, y = 180 - (o.y ?? 180), G = this.glow, S = this.soft;
@@ -189,7 +200,7 @@ export class Stage3D {
     if (opts.vs) { if (!this.vsTex) { this.vsTex = new THREE.CanvasTexture(opts.vs); this.vsTex.colorSpace = THREE.SRGBColorSpace; this.vs.material.map = this.vsTex; this.vs.material.needsUpdate = true; } this.vs.visible = true; this.vs.scale.set(opts.vs.width / opts.vs.height * 46, 46, 1); this.vs.position.set(0, 96, 5); } else this.vs.visible = false;
     this.rays.visible = this.disc.visible = !!opts.spot;
   }
-  showFrame(tilt = 0) {
+  showFrame(tilt = 0, dt = .016) {
     const t = this.t, asp = this.w / this.h, cam = this.camS; cam.aspect = asp; cam.position.set(tilt * 70, 6, 300 / 2 / Math.tan(cam.fov * Math.PI / 360)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     const bw = 300 * asp * 1.25; this.backdrop.position.set(0, 0, -60); this.backdrop.scale.set(bw * 1.3, 300 * 1.3, 1); this.backdrop.material.uniforms.uTime.value = t; this.backdrop.material.uniforms.uAspect.value = asp;
     this.show.forEach((s, i) => { const c = this.showCats[i]; if (!s || !c.st) return; const st = c.st, b = Math.sin(t * 2.3 + (s.phase || 0)), w = s.h * st.w / st.h, base = -118;
@@ -199,7 +210,8 @@ export class Stage3D {
       c.sh.position.set(s.x, base + 2, -1); c.sh.scale.set(w * .82 * (1 - b * .05), s.h * .13, 1); c.sh.material.uniforms.uAlpha.value = .42; });
     if (this.showOpts.spot) { const s = this.show[0], h = s ? s.h : 200; this.rays.position.set(0, 16, -20); this.rays.scale.set(h * 1.9, 320, 1); this.rays.material.uniforms.uTime.value = t;
       this.disc.position.set(0, -116, -2); this.disc.scale.set(h * 1.25, h * .3, 1); this.disc.material.uniforms.uTime.value = t;
-      if (Math.random() < .35) this.glow.add({ x: rnd(-h * .55, h * .55), y: rnd(-110, 40), z: rnd(-10, 20), vx: rnd(-5, 5), vy: rnd(10, 26), ttl: rnd(1.4, 2.6), size: rnd(3, 7), r: 1.4, g: 1.25, b: .8, a: .7 }); }
+      if (Math.random() < .35) this.glow.add({ x: rnd(-h * .55, h * .55), y: rnd(-110, 40), z: rnd(-10, 20), vx: rnd(-5, 5), vy: rnd(10, 26), ttl: rnd(1.4, 2.6), size: rnd(3, 7), r: 1.4, g: 1.25, b: .8, a: .7 });
+      if (s && this.showOpts.aura) this.aura(this.showOpts.aura, 0, -112 + s.h / 2, s.h, dt); }
   }
   flashShow() { for (const c of this.showCats) c.m.material.uniforms.uFlash.value = .45; }
   // ---- mỗi khung hình ----

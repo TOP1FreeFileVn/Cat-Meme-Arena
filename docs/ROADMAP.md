@@ -26,7 +26,8 @@ Ba con số (ngưỡng do Gemini đề xuất, chưa kiểm chứng; xem `game_b
 | 1 | **Nền móng**: thư viện và model nằm trong dự án (không phụ thuộc CDN), có bài kiểm tra tự động | `smoke_test.py` PASS, không có yêu cầu nào ra ngoài dự án | Đồng ý tạo git | Xong 2026-11-30 |
 | 2 | **Chạy tốt trên điện thoại**: cắt nền và cân lực chiến đủ nhanh, giao diện vừa màn hình, chụp ảnh trực tiếp | Trên máy giả lập chậm 4 lần: cắt lần đầu dưới 20 giây, tạo thẻ dưới 2 giây. Chủ dự án thử trên điện thoại thật thấy ổn | Thử trên điện thoại thật | Phần mềm xong 2026-11-30; chờ thử trên điện thoại thật |
 | 2b | **Đồ hoạ three.js**, ưu tiên các màn tạo mèo (chủ dự án 2026-11-30: giữ nguyên mèo và chiêu, làm lại hiệu ứng bằng three.js, chú trọng nhất là custom mèo) | Sân đấu, mèo, hiệu ứng và khung trưng bày vẽ bằng three.js; kiểm tra tự động vẫn đạt; có bản 2D dự phòng | Xem và góp ý | Bản đầu xong 2026-11-30 |
-| 3 | **AI thật đọc ý tưởng**: server nhỏ giữ key, AI trả về đúng khuôn chỉ số và chiêu, từ chối ý tưởng mượn nhân vật có chủ, giới hạn lượt | Gõ ý tưởng lạ ra mèo hợp ý; ý tưởng "mèo Pikachu" bị từ chối; key không nằm trong trang | Chọn AI nào cho bản thật, cấp key | |
+| 2c | **Xưởng mèo** (chủ dự án 2026-11-30: 90% công sức cho phần tự tạo mèo, thu tiền ở vài chỗ ngay trong đó) | Một màn hình tạo mèo với ba mục Sức mạnh, Dáng vẻ, Danh tính; món có giá mở bằng xu; kiểm tra tự động đạt | Xem và góp ý; chốt giá và cách mua xu | Bản đầu xong 2026-11-30 |
+| 3 | **AI chấm ý tưởng** (phần phụ): server nhỏ giữ key, AI cho điểm và một câu nhận xét, từ chối ý tưởng mượn nhân vật có chủ; quá tải thì bỏ qua, game vẫn chạy | Gõ ý tưởng thì có điểm và nhận xét; key không nằm trong trang; có trần chi tiêu mỗi ngày | Chọn AI nào, cấp key | |
 | 4 | **Vòng lặp với Shorts**: link `?c=CAT-...` mở thẳng trận thách đấu Boss, bảng "mèo của tuần", gửi mèo (ảnh + mã) cho kênh | Mở link từ điện thoại vào trận trong 2 chạm | Cách nhận mèo người chơi gửi | |
 | 5 | **Âm thanh**: tiếng va chạm, chiêu, thắng thua, bằng bản ghi CC0 có ghi nguồn | Mỗi tiếng có `SOURCES.md`; có nút tắt tiếng | Nghe và duyệt | |
 | 6 | **Đo lường**: đếm ẩn danh số người mở game, tạo mèo, đấu, quay lại hôm sau | Xem được ba con số ở trên | Chọn công cụ đếm | |
@@ -104,3 +105,18 @@ chạm thêm; lần chạm sửa đầu tiên trên điện thoại chậm.
 - Tự hạ chất lượng khi máy chậm (giảm độ nét, rồi tắt toả sáng). Không có WebGL thì dùng bản vẽ 2D cũ.
 - Sửa lỗi có sẵn từ trước: lò xo co giãn của mèo bị "nổ" khi máy chạy dưới khoảng 20 khung hình/giây, làm mèo biến mất.
 - Chưa làm: âm thanh; hiệu ứng riêng cho từng ý tưởng trên thẻ mèo; đo tốc độ khung hình trên điện thoại thật.
+
+### Bước 2c, 2026-11-30 (xưởng mèo, bản đầu)
+
+Chủ dự án: "phần AI chỉ đánh giá ý tưởng; 90% nên làm tốt phần custom mèo cho người chơi và thương mại hoá vài chỗ trong này".
+
+- Bỏ màn "chọn ý tưởng" riêng. Sau khi cắt ảnh, người chơi vào thẳng xưởng mèo với một bộ chỉ số cân bằng có sẵn, chơi được ngay.
+- Mục **Sức mạnh**: tám kiểu chọn nhanh, ba thanh chỉ số, tám chiêu (tối đa 2). Lực chiến luôn tự về khoảng 950 đến 1050.
+- Mục **Dáng vẻ** (không đổi lực chiến): viền sticker 5 kiểu, hào quang 6 kiểu (hạt three.js, hiện cả trên bục lẫn trong trận),
+  phụ kiện 6 món vẽ bằng code (kính râm, nơ, băng ninja, sừng quỷ, vòng thánh, vương miện), mỗi món chỉnh được ngang, dọc, cỡ.
+- Mục **Danh tính**: tên, câu gáy hiện lúc ra sân, và ô ý tưởng (để dành cho AI chấm điểm).
+- **Chỗ thu tiền**: 8 trong 17 món Dáng vẻ có giá 40 đến 150 xu. Ví bắt đầu 100 xu, thắng trận được 20, thua được 5. Nút số xu ở
+  góc là chỗ sẽ đặt "mua xu"; hiện chỉ báo chưa nối thanh toán.
+- Sửa lỗi: khung hình đầu tiên của trận có thể cho khoảng thời gian âm, làm vòng lặp tạo hạt hào quang chạy mãi và treo trang.
+- Chưa làm: mã chia sẻ mang theo dáng vẻ; nhiều ô chứa mèo; hiệu ứng ra sân và ăn mừng; kéo thả phụ kiện trực tiếp trên hình;
+  bản vẽ 2D dự phòng không có hào quang.

@@ -4,7 +4,7 @@
   python tools/smoke_test.py [out_dir] [--mobile]
 
 Checks: no failed requests, no request leaving the project, no page errors, preset cat -> card -> fight -> result,
-photo -> cut-out -> idea -> card (power inside the allowed range), share-code round trip. Writes screenshots to out_dir
+photo -> cut-out -> workshop (stats, look, coins; power inside the allowed range) -> fight, share-code round trip. Writes screenshots to out_dir
 (default out/smoke). --mobile emulates a mid-range phone (4x CPU slowdown, touch) and prints the cut-out timings.
 The test photos are built here from a project cat picture pasted on a drawn background, so no extra asset is needed.
 """
@@ -90,18 +90,43 @@ def main() -> int:
         pg.evaluate("window.CatCustom.run('cut_tap',{x:0.1,y:0.1}).then(()=>window.CatCustom.run('cut_undo'))")
         pg.wait_for_function("!document.getElementById('frame').classList.contains('busy')", timeout=120000)
         print(f"automatic cut-out {cut_s:.1f} s, first tap fix (loads the fix tool) + undo {time.time() - t2:.1f} s")
-        pg.click("#cutnext")
-        pg.wait_for_timeout(500)
-        pg.screenshot(path=str(out / "5_idea.png"))
         share = pg.evaluate("window.CatCustom.run('get_state').kept")
         t3 = time.time()
-        pg.click("#traits [data-k]:nth-child(1)")
+        pg.click("#cutnext")
         pg.wait_for_function("window.CatCustom.run('get_state').screen==='card'", timeout=180000)
+        enter_s = time.time() - t3
+        pg.wait_for_timeout(700)
+        pg.screenshot(path=str(out / "5_workshop_power.png"))
+        t3 = time.time()
+        pg.click("#traits [data-k]:nth-child(1)")
+        pg.wait_for_function("window.CatCustom.run('get_state').name==='Mèo Ú'", timeout=180000)
         card_s = time.time() - t3
-        pg.wait_for_timeout(900)
-        pg.screenshot(path=str(out / "6_card.png"))
         st = pg.evaluate("window.CatCustom.run('get_state')")
-        print(f"idea -> card {card_s:.1f} s | {st['name']} | power {st['power']} | code {st['code']}")
+        print(f"cut -> workshop {enter_s:.1f} s, quick style -> new stats {card_s:.1f} s | {st['name']} | power {st['power']} | code {st['code']}")
+
+        # look tab: free items apply, a locked item needs coins, buying takes coins
+        pg.click("#tabs [data-tab=look]")
+        pg.click("#rims [data-id=gold]")
+        pg.click("#auras [data-id=fire]")
+        pg.click("#accs [data-id=glasses]")
+        pg.click("#rims [data-id=rainbow]")           # 150 coins, more than the wallet holds (100 + 5 for the lost test fight): must be refused
+        look1 = pg.evaluate("window.CatCustom.run('get_state')")
+        pg.click("#rims [data-id=neon]")               # 60 coins: bought
+        look2 = pg.evaluate("window.CatCustom.run('get_state')")
+        pg.wait_for_timeout(900)
+        pg.screenshot(path=str(out / "6_workshop_look.png"))
+        pg.click("#tabs [data-tab=id]")
+        pg.fill("#say", "Tới công chuyện!")
+        pg.wait_for_timeout(300)
+        pg.screenshot(path=str(out / "6b_workshop_id.png"))
+        look_ok = (look1["look"]["rim"] == "gold" and look1["look"]["aura"] == "fire" and [a["id"] for a in look1["look"]["acc"]] == ["glasses"]
+                   and look1["coins"] == st["coins"] and look2["look"]["rim"] == "neon" and look2["coins"] == st["coins"] - 60 and look2["power"] == st["power"])
+        print(f"look: {look2['look']['rim']} rim, {look2['look']['aura']} aura, {[a['id'] for a in look2['look']['acc']]}, coins {look1['coins']} -> {look2['coins']}")
+        pg.evaluate("window.CatCustom.run('fight',{id:'giga',seed:3})")
+        pg.wait_for_timeout(2500)
+        pg.screenshot(path=str(out / "6c_fight_custom.png"))
+        pg.evaluate("window.CatCustom.go('card')")
+        st = pg.evaluate("window.CatCustom.run('get_state')")
         ok_power = 950 <= st["power"] <= 1050
         ok_code = pg.evaluate("c => JSON.stringify(window.CatCustom.decode(c))", st["code"]) == json.dumps(st["cfg"], separators=(",", ":"))
         bad_code = pg.evaluate("window.CatCustom.decode('CAT-ZZZ-ZZZZ')") is None
@@ -129,6 +154,8 @@ def main() -> int:
         problems.append("share code does not decode back to the same cat")
     if not bad_code:
         problems.append("a garbage code was accepted")
+    if not look_ok:
+        problems.append(f"look / wallet check failed: before {look1['look']} coins {look1['coins']}, after {look2['look']} coins {look2['coins']}")
     for name, v in (("normal", share), ("hard", hard_share)):
         if not 0.08 <= v <= 0.6:
             problems.append(f"{name} photo: the cut keeps {v:.0%} of the picture (the cat is about 25%)")
