@@ -181,6 +181,24 @@ def main() -> int:
         ok_code = pg.evaluate("c => JSON.stringify(window.CatCustom.decode(c))", st["code"]) == json.dumps(st["cfg"], separators=(",", ":"))
         bad_code = pg.evaluate("window.CatCustom.decode('CAT-ZZZ-ZZZZ')") is None
 
+        # the bar: every main function is one tap away; the shop sells and equips
+        bar = {}
+        pg.click("#bar [data-nav=shop]"); pg.wait_for_timeout(250)
+        bar["shop"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        c0 = pg.evaluate("window.CatCustom.run('get_state').coins")
+        pg.click("#shop-aura [data-id=toxic]"); pg.wait_for_timeout(250)          # 40 coins
+        after = pg.evaluate("window.CatCustom.run('get_state')")
+        bar["bought"] = (c0 - after["coins"], after["look"]["aura"])
+        pg.screenshot(path=str(out / "6f_shop.png"))
+        pg.click("#bar [data-nav=online]"); pg.wait_for_timeout(250); bar["online"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.screenshot(path=str(out / "6g_online.png"))
+        pg.click("#bar [data-nav=cat]"); pg.wait_for_timeout(250); bar["cat"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.click("#bar [data-nav=fight]"); pg.wait_for_timeout(600); bar["fight"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.click("#bar [data-nav=home]"); pg.wait_for_timeout(250); bar["home"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        bar_want = {"shop": "shop", "bought": (40, "toxic"), "online": "online", "cat": "card", "fight": "arena", "home": "home"}
+        bar_bad = {k: (bar[k], v) for k, v in bar_want.items() if bar[k] != v}
+        print("bar:", "all 6 checks ok" if not bar_bad else f"WRONG {bar_bad}")
+
         # online needs approval: not before the owner approves, yes after, and again not after the name changes
         onl = {}
         onl["server"] = pg.evaluate("fetch('api/online').then(r=>r.ok)")
@@ -262,6 +280,8 @@ def main() -> int:
         problems.append(f"fixed cats: {orig_bad}")
     if not moves_ok:
         problems.append(f"move slots: got {mv1['cfg']['skills']} power {mv1['power']}, then {mv2['cfg']['skills']} power {mv2['power']}")
+    if bar_bad:
+        problems.append(f"navigation bar (got, wanted): {bar_bad}")
     if online_bad:
         problems.append(f"online approval gate (got, wanted): {online_bad}")
     if not look_ok:

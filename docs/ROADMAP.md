@@ -216,3 +216,19 @@ Chủ dự án: "bạn đang dùng tiết kiệm diện tích của web, bố tr
   Chữ (thanh máu, số, biển chữ) dùng chung khung nhìn với three.js. Nhân tiện sửa lệch cũ: lớp chữ và lớp three.js trước đây dùng hai tỷ lệ
   khác nhau (lệch tới khoảng 5% ở mép sân).
 - Kiểm tra tự động đạt ở cả hai chế độ; đã xem ảnh chụp ở 1366×768 và 390×844. Chưa thử trên máy tính bảng thật.
+
+### Thanh điều hướng, 2026-11-30
+
+Chủ dự án: "ý là mình gắn các chức năng sao cho thông minh", chọn "kiểu bar".
+
+- **Thanh luôn hiện** với năm mục: Trang chính, Mèo của tôi, Đấu, Online, Cửa hàng. Dưới cùng trên điện thoại, cột bên trái từ 920 px.
+  Mục đang mở tô vàng. Chưa có mèo thì Mèo của tôi, Đấu, Online mờ đi; bấm vào sẽ về Trang chính kèm lời nhắc tạo mèo.
+- **Số xu** hiện ngay trên mục Cửa hàng. **Trạng thái duyệt** hiện trên mục Online: "chờ", "được", "sửa" (bị từ chối hoặc đã đổi ảnh,
+  tên, câu gáy). Mèo có sẵn hoặc bản không có máy chủ duyệt thì mục Online mờ.
+- **Màn Online riêng**: bảng gửi duyệt và đấu online chuyển từ xưởng mèo ra đây, kèm số mèo đã được duyệt.
+- **Màn Cửa hàng riêng**: mọi món có giá (viền, hào quang, phụ kiện) ở một chỗ, số xu, nút Mua xu (chưa nối tiền thật). Đang có mèo tự
+  tạo thì mua xong đeo luôn; nút xu trong xưởng mèo dẫn tới đây. Mục Dáng vẻ trong xưởng vẫn giữ nguyên.
+- Bỏ nút "Thẻ mèo" ở sân đấu vì trùng với "Mèo của tôi". Nút "Quay lại" trong luồng tạo mèo giữ lại (lùi một bước, khác Trang chính).
+- Sửa lỗi lộ ra khi thêm thanh: dòng thông báo lúc ẩn nằm đè đúng chỗ thanh và chặn cú bấm; giờ nó không nhận cú bấm và bám theo khung nhìn.
+- Kiểm tra tự động thêm 6 mục cho thanh (đi tới từng màn, mua món 40 xu và đeo luôn); đạt ở cả hai chế độ. Đã xem ảnh 1366×768 và 390×844.
+- Chưa làm: thanh chưa có phím tắt; trong trận đấu thanh vẫn hiện (chưa có chế độ toàn màn hình).

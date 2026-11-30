@@ -34,7 +34,7 @@ html,body{margin:0;height:100%}
 body{background:var(--sea9);color:var(--ink);font:600 15px/1.45 system-ui,"Segoe UI",sans-serif;
  background-image:radial-gradient(1200px 700px at 50% -10%,#1b5f84 0,transparent 60%),repeating-linear-gradient(135deg,#0a2a3d 0 22px,#0b2e43 22px 44px)}
 .app{position:relative;max-width:430px;min-height:100svh;margin:0 auto;overflow:hidden;background:linear-gradient(180deg,#134a66 0,#0d3247 46%,#0a2636 100%);box-shadow:0 0 0 3px var(--ink),0 0 70px #000a}
-.screen{display:none;flex-direction:column;gap:12px;min-height:100svh;padding:14px 16px 26px}
+.screen{display:none;flex-direction:column;gap:12px;min-height:100svh;padding:14px 16px 92px}
 .screen.on{display:flex;animation:in .32s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 h1,h2,h3,.btn,.plate,.lc,.num,.logo,.title{font-family:var(--head);font-weight:900;letter-spacing:.2px}
@@ -122,8 +122,14 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 /* lớp phủ */
 #busy{position:absolute;inset:0;display:none;place-items:center;background:#06141ecc;z-index:9;text-align:center;color:#fff}
 #busy.on{display:grid}.spin{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;border:6px solid #fff3;border-top-color:var(--gold);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-#toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;transition:transform .25s;z-index:10;max-width:90%}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(220px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;transition:transform .25s;z-index:10;max-width:min(90%,400px);pointer-events:none}
 #toast.on{transform:translateX(-50%)}
+/* thanh điều hướng: luôn hiện, gom các chức năng chính. Dưới cùng trên điện thoại, cột bên trái trên màn hình rộng */
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);z-index:8;display:grid;grid-template-columns:repeat(5,1fr);background:var(--cream);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+#bar button{appearance:none;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 10.5px var(--head);text-transform:uppercase;color:#5b6b78;cursor:pointer;position:relative}
+#bar button .ic{width:26px;height:26px}#bar button.on{color:var(--ink);background:var(--gold)}#bar button.off{opacity:.45}
+#bar .badge{position:absolute;top:4px;right:8%;background:var(--ink);color:#fff;border-radius:999px;font:800 10px system-ui;padding:1px 6px;text-transform:none}#bar .badge.approved{background:#1f9d68}#bar .badge.rejected,#bar .badge.changed{background:#d8432e}
+#toast{bottom:86px}
 /* thẻ hai đấu sĩ cạnh sân */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fcard{background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:8px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -133,7 +139,10 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 .fcard .kit{font-size:12px;line-height:1.3;color:#3d4a55;display:flex;flex-wrap:wrap;gap:4px 8px}.fcard .kit span{display:inline-flex;gap:4px;align-items:center}.fcard .kit .ic{width:15px;height:15px}
 /* màn hình rộng (máy tính, máy tính bảng nằm ngang): hình lớn bên trái, điều khiển bên phải, dùng hết chỗ trống */
 @media (min-width:920px){
- .app{max-width:1240px}
+ .app{max-width:1240px;padding-left:96px}
+ #bar{left:max(0px,calc(50% - 620px));transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
+ #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:30px;height:30px}.screen{padding-bottom:30px}#toast{bottom:22px}
+ #scr-online.on,#scr-shop.on{display:flex;max-width:720px}
  .screen{padding:18px 26px 30px}
  .screen.on{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:14px 26px;align-items:start;align-content:start}
  .screen.on>*{grid-column:2}.screen.on>.topbar,.screen.on>.logo{grid-column:1/-1}
@@ -205,18 +214,11 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
     </div>
   </div>
   <button class="btn primary xl" id="tofight">Vào trận</button>
-  <div class="panel" id="online" hidden>
-    <b class="title" style="font-size:15px;text-transform:uppercase">Đấu online</b>
-    <p class="note" id="onltext" style="margin:4px 0 8px"></p>
-    <label class="note" id="onlask" hidden style="display:none;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" id="agree" style="margin-top:3px">
-      <span>Đây là ảnh mèo của tôi, trong ảnh không có người và không phải nhân vật có bản quyền. Tôi cho phép dùng ảnh, tên và câu gáy này trong game và trong video của kênh.</span></label>
-    <button class="btn grow" id="onlbtn" style="width:100%"></button>
-  </div>
   <div class="row"><span class="panel" style="padding:8px 12px;box-shadow:0 4px 0 var(--ink)"><span id="code">—</span></span><button class="btn grow" id="copy">Chép mã</button><button class="btn grow" id="card">Tải thẻ</button></div>
 </section>
 
 <section class="screen" id="scr-arena">
-  <div class="topbar"><button class="btn" data-go="card">Thẻ mèo</button><button class="btn" id="mute" style="margin-left:auto">Tiếng: bật</button><button class="btn" id="speed">Tốc độ ×1</button></div>
+  <div class="topbar"><button class="btn" id="mute" style="margin-left:auto">Tiếng: bật</button><button class="btn" id="speed">Tốc độ ×1</button></div>
   <div class="vsbar"><span class="plate" id="pa">—</span><b>VS</b><span class="plate b" id="pb">—</span></div>
   <p class="say" id="sayline"></p>
   <div class="courtwrap" id="courtslot"><canvas id="court" width="796" height="796"></canvas></div>
@@ -227,6 +229,32 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
   <div class="presets" id="opps"></div>
 </section>
 
+<section class="screen" id="scr-online">
+  <h2>Đấu online</h2>
+  <p class="hint">Đấu với mèo đã được duyệt của người chơi khác. Họ thấy ảnh, tên, câu gáy và dáng vẻ con mèo của bạn.</p>
+  <p class="hint" id="onlnone"></p>
+  <div class="panel" id="online" hidden>
+    <b class="title" style="font-size:15px;text-transform:uppercase" id="onlname">Mèo của bạn</b>
+    <p class="note" id="onltext" style="margin:4px 0 8px"></p>
+    <label class="note" id="onlask" hidden style="display:none;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" id="agree" style="margin-top:3px">
+      <span>Đây là ảnh mèo của tôi, trong ảnh không có người và không phải nhân vật có bản quyền. Tôi cho phép dùng ảnh, tên và câu gáy này trong game và trong video của kênh.</span></label>
+    <button class="btn grow" id="onlbtn" style="width:100%"></button>
+  </div>
+  <p class="hint" id="onlcount"></p>
+</section>
+
+<section class="screen" id="scr-shop">
+  <h2>Cửa hàng</h2>
+  <div class="panel" style="display:flex;align-items:center;gap:12px"><b class="title" style="font-size:26px" id="shopcoins">0 xu</b><span class="note grow">Thắng trận được 20 xu, thua được 5 xu.</span><button class="btn primary" id="buycoins">Mua xu</button></div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:8px">
+    <h4>Viền sticker</h4><div class="pick" id="shop-rim"></div>
+    <h4>Hào quang</h4><div class="pick" id="shop-aura"></div>
+    <h4>Phụ kiện</h4><div class="pick" id="shop-acc"></div>
+    <p class="note" id="shopnote"></p>
+  </div>
+</section>
+
+<nav id="bar"></nav>
 <div id="busy"><div><div class="spin"></div><p id="busytxt" style="margin:0;font:900 16px var(--head)"></p></div></div>
 <div id="toast"></div>
 </div>
@@ -492,9 +520,27 @@ const TRAIT_ICON=['shield','dart','nap','claw','ghost','roar','dash','poison']; 
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
 const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(async()=>{try{res(await fn())}catch(e){console.error(e);toast('Có lỗi: '+e.message);res(null)}finally{$('busy').classList.remove('on')}},70)});
 const back=u=>{const c=1.70158;u=clamp(u,0,1)-1;return 1+(c+1)*u*u*u+c*u*u},out=u=>1-(1-clamp(u,0,1))**3;
-function go(name){ST.screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));scrollTo(0,0);
+function go(name){ST.screen=name;barRender();if(name==='shop')shopRender();if(name==='online'){renderOnline();onlineCount()}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));scrollTo(0,0);
   if(name!=='arena')stopFight();if(name==='card')setTimeout(fillBars,60);mountGL(name)}
 const onCutDone=()=>{$('cutnext').disabled=false};
+// ---- thanh điều hướng ----
+const NAV=[['home','Trang chính','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['cat','Mèo của tôi','<path d="M5 20V9L4 4l5 3h6l5-3-1 5v11z"/><path d="M9.5 13v.5M14.5 13v.5M11 16.5h2"/>'],
+  ['fight','Đấu','<path d="M5 4l9 9M4 9l5-5M14 13l2 2-2 3-3-3M19 4l-9 9M20 9l-5-5M10 13l-2 2 2 3 3-3"/>'],['online','Online','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'],
+  ['shop','Cửa hàng','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9 9.5c0-1 1.2-1.8 3-1.8s3 .8 3 1.9c0 2.6-6 1.4-6 4 0 1.1 1.3 1.9 3 1.9s3-.8 3-1.8"/>']];
+const navOf=sc=>sc==='cut'||sc==='card'?'cat':sc==='arena'?'fight':sc;
+function barRender(){const cur=navOf(ST.screen),has=!!(ST.cat&&ST.cfg),os=has?onlineState():'none',ob={pending:'chờ',approved:'được',rejected:'sửa',changed:'sửa'}[os];$('bar').innerHTML=NAV.map(([id,label,path])=>`<button data-nav="${id}" class="${id===cur?'on':''} ${((id==='cat'||id==='fight'||id==='online')&&!has)||(id==='online'&&(ST.isPreset||!ONL.ok))?'off':''}">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label}${id==='shop'?`<span class="badge">${WALLET.coins}</span>`:id==='online'&&has&&ONL.ok&&ob?`<span class="badge ${os}">${ob}</span>`:''}</button>`).join('')}
+function nav(id){const has=!!(ST.cat&&ST.cfg);if(id==='home'||id==='shop')return go(id);
+  if(!has){toast('Hãy tạo mèo từ ảnh hoặc chọn một con mèo có sẵn trước.');return go('home')}
+  if(id==='cat')return ST.screen==='card'?null:(showCard(),go('card'));if(id==='online')return go('online');
+  if(id==='fight')return ST.screen==='arena'?null:run('fight',{})}
+// ---- cửa hàng: mọi món có giá ở một chỗ; mua xong thì đeo luôn nếu đang có mèo tự tạo ----
+function shopRender(){$('shopcoins').textContent=WALLET.coins+' xu';const L=ST.look,mine=ST.cat&&!ST.isPreset;
+  for(const kind of['rim','aura','acc'])$('shop-'+kind).innerHTML=Object.keys(SHOP[kind]).filter(id=>SHOP[kind][id].p).map(id=>{const it=SHOP[kind][id],own=owns(kind,id),using=mine&&(kind==='acc'?L.acc.some(a=>a.id===id):L[kind]===id);
+    return`<span class="chip ${using?'on':''} ${own?'':'lock'}" data-kind="${kind}" data-id="${id}">${it.n}<b class="pr">${own?(using?'đang dùng':'đã có'):it.p+' xu'}</b></span>`}).join('');
+  $('shopnote').textContent=mine?'Bấm một món để mua; món đã có thì bấm để đeo cho con mèo của bạn.':'Món mua ở đây dùng được cho mọi con mèo bạn tạo từ ảnh. Mèo có sẵn không đeo được.'}
+async function onlineCount(){try{const n=(await jfetch('api/online')).length;$('onlcount').textContent=n?`Đang có ${n} con mèo đã được duyệt.`:'Chưa có con mèo nào được duyệt.'}catch(e){$('onlcount').textContent=''}}
 function label(g,txt,x,y,size,fill,lw=5,stroke='#14202b'){g.font=`900 ${size}px BVP,"Arial Black",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   g.lineWidth=lw;g.strokeStyle=stroke;g.strokeText(txt,x,y);g.fillStyle=fill;g.fillText(txt,x,y)}
 
@@ -507,7 +553,7 @@ const ACCS={glasses:{n:'Kính râm',p:0,y:.3,w:.46},bow:{n:'Nơ',p:0,y:.7,w:.3},
 const SHOP={rim:RIMS,aura:AURAS,acc:ACCS},WIN_COINS=20,LOSE_COINS=5;
 const WALLET=(()=>{try{const w=JSON.parse(localStorage.getItem('catwallet'));if(w&&Number.isFinite(w.coins)&&Array.isArray(w.owned))return w}catch(e){}return{coins:100,owned:[]}})();
 const owns=(kind,id)=>!SHOP[kind][id].p||WALLET.owned.includes(kind+':'+id);
-const saveWallet=()=>{try{localStorage.setItem('catwallet',JSON.stringify(WALLET))}catch(e){}$('coins').textContent=WALLET.coins+' xu'};
+const saveWallet=()=>{try{localStorage.setItem('catwallet',JSON.stringify(WALLET))}catch(e){}$('coins').textContent=WALLET.coins+' xu';barRender();if(ST.screen==='shop')shopRender()};
 function buy(kind,id){const it=SHOP[kind][id];if(owns(kind,id))return true;
   if(WALLET.coins<it.p){toast(`Thiếu ${it.p-WALLET.coins} xu để mở "${it.n}". Thắng trận được ${WIN_COINS} xu.`);return false}
   WALLET.coins-=it.p;WALLET.owned.push(kind+':'+id);saveWallet();toast(`Đã mở "${it.n}" (trừ ${it.p} xu)`);return true}
@@ -748,10 +794,12 @@ const jfetch=async(url,body)=>{const r=await fetch(url,body?{method:'POST',heade
 function uploadPng(){if(ST.upFor!==ST.catVer){const c=ST.cat,k=Math.min(1,384/c.height),o=canvasOf(Math.round(c.width*k),Math.round(c.height*k));o.getContext('2d').drawImage(c,0,0,o.width,o.height);ST.up=o.toDataURL('image/png');ST.upFor=ST.catVer}return ST.up}
 function catSig(){const k=ST.catVer+'|'+ST.name+'|'+(ST.look.say||'');if(catSig.k!==k){catSig.k=k;catSig.v=hash(uploadPng()+'|'+ST.name+'|'+(ST.look.say||''))}return catSig.v}   // dấu vân tay của ba thứ cần duyệt
 function onlineState(){const o=ST.online;if(ST.isPreset)return'preset';if(!ST.cat||!o||!o.id)return'none';return o.sig!==catSig()?'changed':o.state}
-function renderOnline(){const el=$('online');if(!ONL.ok||!ST.cat){el.hidden=true;return}el.hidden=false;const st=onlineState(),o=ST.online,ask=ONL.asking&&['none','rejected','changed'].includes(st);
+function renderOnline(){const el=$('online');$('onlnone').textContent=!ONL.ok?'Bản đang chạy không có máy chủ duyệt nên chưa đấu online được.':!ST.cat?'Hãy tạo mèo từ ảnh của bạn trước.':'';
+  if(!ONL.ok||!ST.cat){el.hidden=true;return}el.hidden=false;const st=onlineState(),o=ST.online,ask=ONL.asking&&['none','rejected','changed'].includes(st);
   const T={preset:['Mèo có sẵn không đấu online được. Hãy tạo mèo từ ảnh của bạn.',''],none:['Muốn đấu online thì ảnh, tên và câu gáy của mèo phải được duyệt trước. Đấu trên máy này thì không cần.','Gửi duyệt'],
     pending:['Đang chờ duyệt. Trong lúc chờ bạn vẫn đấu trên máy này được.','Kiểm tra lại'],approved:['Mèo này đã được duyệt.','Đấu online'],
     rejected:[`Bị từ chối: ${o&&o.reason||'không rõ lý do'}. Sửa rồi gửi lại.`,'Gửi duyệt lại'],changed:['Bạn đã đổi ảnh, tên hoặc câu gáy nên phải duyệt lại.','Gửi duyệt lại']}[st];
+  $('onlname').textContent=ST.name||'Mèo của bạn';barRender();
   $('onltext').textContent=T[0];$('onlask').style.display=ask?'flex':'none';const b=$('onlbtn');b.style.display=T[1]?'':'none';b.textContent=ask?'Gửi':T[1];b.classList.toggle('primary',st==='approved'||ask)}
 fetch('api/online').then(r=>{ONL.ok=r.ok;renderOnline()}).catch(()=>{ONL.ok=false});
 
@@ -793,7 +841,7 @@ const CMDS={
  export_card:{d:'Tải thẻ mèo',a:{},run:()=>dl(cardCanvas().toDataURL('image/png'),'the-meo.png')},
  get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,online:{state:onlineState(),id:ST.online&&ST.online.id},hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t,states:ST.sim.f.map(f=>f.o?(f.o.st||(f.o.blow?'blow':f.o.lv?'lv'+f.o.lv:'rest')):null)}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
-window.CatCustom={get gl(){return GL},get frames(){return Object.fromEntries(Object.entries(FR).map(([k,v])=>[k,v.st.length]))},get sounds(){return Object.keys(AU.buf).length},presets:PRE.map(p=>({id:p.id,name:p.name,cfg:p.cfg,...real(p.cfg),R:ORIG[p.cfg.orig].R})),SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
+window.CatCustom={get gl(){return GL},nav,get frames(){return Object.fromEntries(Object.entries(FR).map(([k,v])=>[k,v.st.length]))},get sounds(){return Object.keys(AU.buf).length},presets:PRE.map(p=>({id:p.id,name:p.name,cfg:p.cfg,...real(p.cfg),R:ORIG[p.cfg.orig].R})),SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s=real(cf),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed},col={hp:'#35b57c',dmg:'#e9503a',spd:'#3a9bd6'};
   x.fillStyle='#14202b';x.beginPath();x.roundRect(0,0,640,900,36);x.fill();x.fillStyle='#f6ecd2';x.beginPath();x.roundRect(8,8,624,884,30);x.fill();
@@ -828,10 +876,12 @@ $('traits').onclick=e=>{const b=e.target.closest('[data-k]');if(b)make(b.dataset
 $('tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.tabpane').forEach(b=>b.classList.toggle('on',b.id==='tab-'+t))};
 $('tab-look').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;const{kind,id}=b.dataset;if(kind==='acc')run('toggle_acc',{id});else run('set_look',{[kind]:id})};
 $('accadj').oninput=e=>{const k=e.target.dataset.a;if(k&&ST.accSel)run('adjust_acc',{id:ST.accSel,[k]:+e.target.value/100})};
-$('coins').onclick=()=>toast('Mua xu bằng tiền thật chưa nối trong bản thử. Thắng trận được '+WIN_COINS+' xu, thua được '+LOSE_COINS+' xu.');
+$('coins').onclick=()=>go('shop');$('buycoins').onclick=()=>toast('Mua xu bằng tiền thật chưa nối trong bản thử. Thắng trận được '+WIN_COINS+' xu, thua được '+LOSE_COINS+' xu.');
 $('name').oninput=e=>run('set_name',{name:e.target.value});
 $('sliders').onchange=e=>{const k=e.target.dataset.k;if(k)busyThen('Đang cân lại lực chiến…',()=>run('set_stat',{key:k,value:+e.target.value}))};
 $('moves').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)busyThen('Đang cân lại lực chiến…',()=>run('set_move',{slot:b.dataset.slot,skill:b.dataset.skill||null}))};
+$('bar').onclick=e=>{const b=e.target.closest('[data-nav]');if(b)nav(b.dataset.nav)};
+$('scr-shop').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;const{kind,id}=b.dataset;if(ST.cat&&!ST.isPreset){if(kind==='acc'){if(!ST.look.acc.some(a=>a.id===id))run('toggle_acc',{id})}else run('set_look',{[kind]:id})}else buy(kind,id);shopRender()};
 $('tofight').onclick=()=>{ST.oppCode=null;run('fight',{})};$('again').onclick=()=>ST.lastOnline?busy(()=>run('online_fight')):run('fight',{});
 $('onlbtn').onclick=()=>busy(async()=>{const st=onlineState();if(st==='approved')return run('online_fight');if(st==='pending')return run('online_status');
   if(!ONL.asking){ONL.asking=true;$('agree').checked=false;return renderOnline()}if(!$('agree').checked)return toast('Hãy đánh dấu vào ô đồng ý trước khi gửi.');await run('online_submit',{agree:true});toast('Đã gửi. Mèo sẽ đấu online được sau khi được duyệt.')});
@@ -844,7 +894,7 @@ try{const sv=JSON.parse(localStorage.getItem('catcustom')||'null');if(sv&&sv.cat
       const L=sv.look||{};ST.look={rim:RIMS[L.rim]&&owns('rim',L.rim)?L.rim:'white',aura:AURAS[L.aura]&&owns('aura',L.aura)?L.aura:'none',say:String(L.say||'').slice(0,40),
         acc:(Array.isArray(L.acc)?L.acc:[]).filter(a=>a&&ACCS[a.id]&&owns('acc',a.id)).slice(0,2).map(a=>({id:a.id,dx:clamp(+a.dx||0,-.4,.4),dy:clamp(+a.dy||0,-.3,.3),s:clamp(+a.s||1,.5,2.2)}))};
       await settle(ST.cfg);showCard();go('card');if(ST.online)run('online_status')})};im.src=sv.cat}}catch(e){}
-saveWallet();ST.screen='home';document.fonts?.load('900 20px BVP').then(()=>{vsCanvas.c=null;ST.heroOk=false});mountGL('home');requestAnimationFrame(showLoop);
+ST.screen='home';saveWallet();document.fonts?.load('900 20px BVP').then(()=>{vsCanvas.c=null;ST.heroOk=false});mountGL('home');requestAnimationFrame(showLoop);
 setTimeout(()=>{measuredA(PRE[0].cfg)},1200);          // khởi động sẵn các luồng nền và đo trước một con, để lần cân đầu tiên không chậm
 if(Q.has('img'))busy(async()=>{await run('load_image',{url:Q.get('img')});if(Q.has('idea')){go('idea');await make(Q.get('idea'))}window.__done=true});
 </script></body></html>
