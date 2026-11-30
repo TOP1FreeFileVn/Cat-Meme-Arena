@@ -1,0 +1,11 @@
+{
+ "tool": "tools/gen_image.py via 9router",
+ "route": "cx/gpt-image-2.6-sunburst",
+ "size": "1024x1024",
+ "background": "opaque",
+ "date": "2026-12-01",
+ "status": "generated",
+ "returned_model": "not reported",
+ "sha256": "453970f0bc314653f78f41c1f9668b7b0058d6a9b12ab31320ed0558f6334ddd",
+ "seconds": 30.7
+}

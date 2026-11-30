@@ -259,3 +259,7 @@ C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so 
   `docs/ART_STYLE.md`): 14 món đã thay (5 thanh điều hướng, 8 chiêu, kính râm). 5 phụ kiện còn lại (nơ, băng ninja, sừng, vòng thánh,
   vương miện) vẫn là bản cũ vì 9router báo lỗi tài khoản vẽ ảnh (401 "invalidated oauth token", 403 "No account entitled to image
   generation"). Bản trước lưu ở `design/gen/_v2/`.
+- 2026-12-01: chủ dự án hỏi "style giống capybara go được không". Rút đặc điểm từ ảnh App Store (`design/refs/capybara_go/`, không vào git)
+  thành phong cách C "mập dễ thương" (`design/styles/capy_like.txt`): viền nâu đen dày đều, khối mập tròn, tô phẳng hai tông, màu ấm.
+  Lần vẽ đầu còn vệt bóng nhỏ, chủ dự án nhắc "đừng để bóng bóng"; đã cấm hẳn trong mô tả và vẽ lại cả 19 món, đã thay vào game.
+  9router đã được chủ dự án đăng nhập lại; mô hình `cx/gpt-image-2.6-sunburst`.

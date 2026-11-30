@@ -68,9 +68,9 @@ nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm
   Đồ của bên thứ ba phải được chủ dự án đồng ý trước. Chỉ dùng thứ có giấy phép cho phép thương mại.
 - Mọi thao tác của người chơi là một lệnh trong `CMDS` (`window.CatCustom.run(tên, tham số)`); nút bấm và agent AI dùng
   chung bộ lệnh đó. Thêm tính năng thì thêm lệnh trước, rồi mới nối nút.
-- Icon và phụ kiện vẽ bằng GPT Image (chủ dự án 2026-11-30: "cho gpt gen", sau khi chê bản vector tự viết). Phong cách đang dùng:
-  A bản 2 trong `docs/ART_STYLE.md` (viền mực, không viền trắng, không vệt bóng). Vẽ bằng `tools/gen_image.py`, xử lý bằng
-  `tools/pack_art.py` (ghi `SOURCES.md`). `tools/make_icons.py` (vector) giữ lại nhưng không dùng.
+- Icon và phụ kiện vẽ bằng GPT Image theo phong cách C "mập dễ thương" (chủ dự án 2026-12-01, học đặc điểm từ Capybara Go, không chép
+  hình hay giao diện của họ): mô tả ở `design/styles/capy_like.txt`, ghi chú ở `docs/ART_STYLE.md`. Tuyệt đối không vệt bóng, chấm sáng,
+  quầng sáng. Vẽ: `python tools/gen_image.py <tên> "<món>" --style-file design/styles/capy_like.txt`, rồi `tools/pack_art.py`.
 - Phần hình và hiệu ứng không được đổi kết quả trận đấu (luật nằm trong khối SIM).
 - Hình vẽ bằng three.js nằm ở `src/stage3d.js`; canvas 2D trong `index.html` là lớp chữ (thanh máu, số, biển chữ) và là bản dự
   phòng khi máy không có WebGL (`?gl=0` để thử). Thêm hiệu ứng thì thêm ở cả hai, hoặc ghi rõ bản 2D không có.

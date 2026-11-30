@@ -7,7 +7,7 @@ Chủ dự án hỏi "style giống capybara go được không". Chỉ học đ
 Ảnh tham khảo: `design/refs/capybara_go/` (ảnh App Store, không vào git). Đặc điểm rút ra:
 - Viền rất dày và đều, màu nâu đen ấm (không đen tuyền); viền ngoài dày hơn nét trong một chút.
 - Tỉ lệ mập, lùn, tròn; ít chi tiết; mặt ngơ ngác dễ thương.
-- Tô phẳng một màu nền + một dải tối; nhiều nhất một mảng sáng nhỏ đơn giản; không gradient, không vệt bóng dài.
+- Tô phẳng một màu nền + một dải tối. KHÔNG có vệt bóng, chấm sáng hay quầng sáng nào (chủ dự án nhắc lại 2026-12-01: "đừng để bóng bóng").
 - Màu ấm và đậm: vàng nắng, đỏ cà chua, tím nho, xanh lá, xanh trời, kem, nâu caramel.
 - Giao diện: ô chiêu là khung vuông có viền màu theo loại; ruy băng vàng làm tiêu đề; nút xanh lá viên thuốc viền đậm; bảng kem.
 Đoạn mô tả để vẽ: `design/styles/capy_like.txt`.
