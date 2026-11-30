@@ -39,7 +39,7 @@ def main():
     ap.add_argument("subject")
     ap.add_argument("--bg", default="transparent")
     ap.add_argument("--size", default="1024x1024")
-    ap.add_argument("--model", default="cx/gpt-5.6-sol-image")
+    ap.add_argument("--model", default="cx/gpt-image-2.6-sunburst")  # same as the other projects' game-art-gen skill; fallback cx/gpt-6.2-sol-image
     ap.add_argument("--style-file", type=Path, help="use this style text instead of docs/ART_STYLE.md (for trying other styles)")
     a = ap.parse_args()
     out = ROOT / "design" / "gen" / a.name
