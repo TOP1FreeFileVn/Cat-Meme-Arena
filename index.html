@@ -518,7 +518,7 @@ const ICON={claw:'<path d="M6 4l4 16M11 3l3 17M16 4l2 14"/>',dart:'<path d="M12 
  nap:'<path d="M5 6h7l-7 8h7M14 12h5l-5 6h5"/>',ghost:'<path d="M5 21V10a7 7 0 0114 0v11l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 10.5v.5M14.5 10.5v.5"/>',
  poison:'<path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/>',none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const ART=new Set(['claw','dart','dash','roar','nap','ghost','poison','shield']);            // hình vẽ phong cách A (docs/ART_STYLE.md)
-const icon=k=>ART.has(k)?`<img class="ic art" src="assets/icons/sk_${k}.svg" alt="" draggable="false">`:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const icon=k=>ART.has(k)?`<img class="ic art" src="assets/ui/sk_${k}.png" alt="" draggable="false">`:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const TRAIT_ICON=['shield','dart','nap','claw','ghost','roar','dash','poison'];           // cùng thứ tự với CHIPS
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
 const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(async()=>{try{res(await fn())}catch(e){console.error(e);toast('Có lỗi: '+e.message);res(null)}finally{$('busy').classList.remove('on')}},70)});
@@ -533,7 +533,7 @@ const NAV=[['home','Trang chính','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['
   ['shop','Cửa hàng','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9 9.5c0-1 1.2-1.8 3-1.8s3 .8 3 1.9c0 2.6-6 1.4-6 4 0 1.1 1.3 1.9 3 1.9s3-.8 3-1.8"/>']];
 const navOf=sc=>sc==='cut'||sc==='card'?'cat':sc==='arena'?'fight':sc;
 function barRender(){const cur=navOf(ST.screen),has=!!(ST.cat&&ST.cfg),os=has?onlineState():'none',ob={pending:'chờ',approved:'được',rejected:'sửa',changed:'sửa'}[os];$('bar').innerHTML=NAV.map(([id,label,path])=>`<button data-nav="${id}" class="${id===cur?'on':''} ${((id==='cat'||id==='fight'||id==='online')&&!has)||(id==='online'&&(ST.isPreset||!ONL.ok))?'off':''}">
-    <img class="ic art" src="assets/icons/nav_${id==='cat'?'cat':id==='fight'?'fight':id==='online'?'online':id==='shop'?'shop':'home'}.svg" alt="" draggable="false">${label}${id==='shop'?`<span class="badge">${WALLET.coins}</span>`:id==='online'&&has&&ONL.ok&&ob?`<span class="badge ${os}">${ob}</span>`:''}</button>`).join('')}
+    <img class="ic art" src="assets/ui/nav_${id==='cat'?'cat':id==='fight'?'fight':id==='online'?'online':id==='shop'?'shop':'home'}.png" alt="" draggable="false">${label}${id==='shop'?`<span class="badge">${WALLET.coins}</span>`:id==='online'&&has&&ONL.ok&&ob?`<span class="badge ${os}">${ob}</span>`:''}</button>`).join('')}
 function nav(id){const has=!!(ST.cat&&ST.cfg);if(id==='home'||id==='shop')return go(id);
   if(!has){toast('Hãy tạo mèo từ ảnh hoặc chọn một con mèo có sẵn trước.');return go('home')}
   if(id==='cat')return ST.screen==='card'?null:(showCard(),go('card'));if(id==='online')return go('online');
@@ -572,8 +572,8 @@ const ACC_DRAW={
  halo(g,w){g.strokeStyle='#14202b';g.lineWidth=w*.13;g.beginPath();g.ellipse(0,0,w*.42,w*.12,0,0,TAU);g.stroke();g.strokeStyle='#ffd75e';g.lineWidth=w*.075;g.beginPath();g.ellipse(0,0,w*.42,w*.12,0,0,TAU);g.stroke()},
  crown(g,w){g.fillStyle='#ffc93c';g.strokeStyle='#14202b';g.lineWidth=w*.045;g.lineJoin='round';g.beginPath();g.moveTo(-w*.45,w*.22);g.lineTo(-w*.5,-w*.2);g.lineTo(-w*.22,w*.02);g.lineTo(0,-w*.34);g.lineTo(w*.22,w*.02);g.lineTo(w*.5,-w*.2);g.lineTo(w*.45,w*.22);g.closePath();g.fill();g.stroke();
   g.fillStyle='#e9503a';g.beginPath();g.arc(0,w*.08,w*.06,0,TAU);g.fill();g.fillStyle='#5fd6a0';for(const d of[-1,1]){g.beginPath();g.arc(d*w*.26,w*.1,w*.045,0,TAU);g.fill()}}};
-const accPic=id=>`<img class="accpic" src="assets/icons/acc_${id}.svg" alt="" draggable="false">`;
-const ACC_IMG={};for(const id of Object.keys(ACCS)){const im=new Image();im.src=`assets/icons/acc_${id}.svg`;im.onload=()=>{ACC_IMG[id]=im;if(ST.cat){ST.lookCv=null;ST.lookVer++}}}
+const accPic=id=>`<img class="accpic" src="assets/acc/acc_${id}.png" alt="" draggable="false">`;
+const ACC_IMG={};for(const id of Object.keys(ACCS)){const im=new Image();im.src=`assets/acc/acc_${id}.png`;im.onload=()=>{ACC_IMG[id]=im;if(ST.cat){ST.lookCv=null;ST.lookVer++}}}
 const accDraw=(id,g,w)=>{const im=ACC_IMG[id];if(!im)return ACC_DRAW[id](g,w);const W=w*1.12;g.drawImage(im,-W/2,-W/2,W,W)};   // hình vẽ phong cách A; chưa tải xong thì vẽ bằng code
 function lookCanvas(c,look){            // ảnh mèo đã cắt + phụ kiện; viền sticker thêm sau nên phụ kiện cũng có viền. Dùng cho mèo của mình và mèo online của người khác
   const A=(look.acc||[]).filter(a=>ACCS[a.id]),padT=A.length?Math.round(c.height*.22):0,padX=A.length?Math.round(c.width*.14):0,o=canvasOf(c.width+padX*2,c.height+padT),g=o.getContext('2d');
