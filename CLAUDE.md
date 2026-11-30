@@ -35,12 +35,19 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
   chúng không đổi. Chủ dự án KHÔNG chọn: loại võ sĩ, mũ và trang phục tách ô, đội mèo đã lưu. Chỉ học cách làm, không chép hình hay
   giao diện của Nintendo.
 
+- 2026-11-30: "muốn vác mèo đánh online phải duyệt". Đấu trên máy mình thì tự do và không gửi gì đi. Đấu online (đấu với mèo của
+  người chơi khác, người khác thấy ảnh mình) chỉ được sau khi chủ dự án duyệt ảnh, tên và câu gáy. Đổi một trong ba thứ đó thì
+  phải duyệt lại. Chỉ số, chiêu, dáng vẻ đổi tự do. Mèo có sẵn không gửi duyệt được. Ảnh chưa duyệt không ai khác xem được.
+
 ## Chưa thật trong bản hiện tại
 
 - AI chấm ý tưởng chưa có: ô "ý tưởng" trong mục Danh tính chỉ lưu lại. Tám "kiểu chọn nhanh" là quy tắc từ khoá, không phải AI.
   Khi nối AI thật cần một server nhỏ giữ key; key không được nằm trong trang.
 - Mua xu bằng tiền thật chưa nối; ví xu lưu trong trình duyệt nên sửa được, chưa dùng cho tiền thật.
 - Mã chia sẻ chỉ mang chỉ số và chiêu, chưa mang dáng vẻ.
+- Phần duyệt và đấu online là bản thử chạy trên một máy (`tools/serve.py`, trang `/admin`, ảnh lưu ở `data/submissions/`, không đưa
+  vào git). Chưa có: máy chủ thật, đăng nhập cho người duyệt, AI lọc trước, nút báo cáo, điều khoản sử dụng và chính sách quyền
+  riêng tư đầy đủ. Trận online là đấu với mèo đã lưu của người khác, mô phỏng trên máy người chơi; không phải đấu trực tiếp.
 - Trận đấu là mô phỏng rút gọn trong `index.html`, không phải game Godot của `../catmeme`.
 - Chưa có âm thanh. Âm thanh mới phải là bản ghi CC0 / mã mở có ghi nguồn, không tổng hợp bằng code.
 - Chưa thử trên điện thoại thật; giả lập cho thấy cắt nền và cân lực chiến còn chậm (số đo ở `docs/ROADMAP.md`).
@@ -63,3 +70,5 @@ nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm
 - Kiểm tra bằng Chrome không giao diện (Playwright) và xem ảnh chụp trước khi báo là xong.
 - Không thêm dòng Co-Authored-By của Claude vào commit. Chỉ commit khi được yêu cầu.
 - Không in hay lưu khoá API vào file.
+- `data/` chứa ảnh người chơi gửi và token của trang duyệt: không commit, không chép ra ngoài, không in token vào chat hay tài liệu.
+- Danh mục viền, hào quang, phụ kiện có ở hai nơi (`index.html` và `tools/serve.py`); thêm món thì sửa cả hai.

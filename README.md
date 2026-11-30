@@ -23,7 +23,9 @@ rồi mở `http://127.0.0.1:8778/`.
 | `assets/fonts/` | Be Vietnam Pro Black (OFL), giấy phép cạnh file |
 | `src/stage3d.js` | Phần hình bằng three.js: sân đấu, mèo, hiệu ứng, khung trưng bày mèo. Chỉ vẽ, không chứa luật |
 | `tools/fit_cat_power.py` | Tính hệ số công thức lực chiến từ chính mô phỏng trong `index.html` |
-| `tools/serve.py` | Máy chủ chạy thử (gửi header cho phép chạy nhiều luồng) |
+| `tools/serve.py` | Máy chủ chạy thử: file tĩnh (kèm header cho phép chạy nhiều luồng) và API duyệt mèo đấu online |
+| `tools/admin.html` | Trang duyệt của chủ dự án, mở tại `/admin?token=...` (địa chỉ đầy đủ do `serve.py` in ra lúc khởi động) |
+| `data/` | Ảnh người chơi gửi duyệt và token trang duyệt. Không nằm trong git |
 | `tools/smoke_test.py` | Bài kiểm tra tự động bằng Chrome không giao diện |
 | `vendor/`, `models/` | Thư viện và model của bên thứ ba, kèm hồ sơ nguồn |
 | `docs/` | Đánh giá nền tảng, đề xuất kinh doanh, nghiên cứu cách kiếm tiền (2026-11-29) |

@@ -178,6 +178,13 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
     </div>
   </div>
   <button class="btn primary xl" id="tofight">Vào trận</button>
+  <div class="panel" id="online" hidden>
+    <b class="title" style="font-size:15px;text-transform:uppercase">Đấu online</b>
+    <p class="note" id="onltext" style="margin:4px 0 8px"></p>
+    <label class="note" id="onlask" hidden style="display:none;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" id="agree" style="margin-top:3px">
+      <span>Đây là ảnh mèo của tôi, trong ảnh không có người và không phải nhân vật có bản quyền. Tôi cho phép dùng ảnh, tên và câu gáy này trong game và trong video của kênh.</span></label>
+    <button class="btn grow" id="onlbtn" style="width:100%"></button>
+  </div>
   <div class="row"><span class="panel" style="padding:8px 12px;box-shadow:0 4px 0 var(--ink)"><span id="code">—</span></span><button class="btn grow" id="copy">Chép mã</button><button class="btn grow" id="card">Tải thẻ</button></div>
 </section>
 
@@ -318,8 +325,8 @@ const PRE=[{id:'pop',name:'Pop Cat',src:'assets/cats/pop_cat/000.png',cfg:{hp:29
 for(const p of PRE){p.img=new Image();p.img.src=p.src}
 
 // ===================== Trạng thái =====================
-const ST={src:null,pts:[],hist:[],auto:null,mask:null,cat:null,cfg:null,name:'',idea:'',opp:PRE[0],oppName:PRE[0].name,oppCode:null,sim:null,speed:1,preset:false,screen:'home',catVer:0,lookVer:0,lookCv:null,accSel:null,note:'',look:{rim:'white',aura:'none',acc:[],say:''}};
-const save=()=>{try{localStorage.setItem('catcustom',JSON.stringify({cfg:ST.cfg,name:ST.name,idea:ST.idea,note:ST.note,look:ST.look,cat:ST.cat?ST.cat.toDataURL('image/png'):null}))}catch(e){}};
+const ST={src:null,pts:[],hist:[],auto:null,mask:null,cat:null,cfg:null,name:'',idea:'',opp:PRE[0],oppName:PRE[0].name,oppCode:null,sim:null,speed:1,preset:false,screen:'home',catVer:0,lookVer:0,lookCv:null,accSel:null,note:'',look:{rim:'white',aura:'none',acc:[],say:''},online:null,isPreset:false};
+const save=()=>{try{localStorage.setItem('catcustom',JSON.stringify({cfg:ST.cfg,name:ST.name,idea:ST.idea,note:ST.note,look:ST.look,online:ST.online,cat:ST.cat?ST.cat.toDataURL('image/png'):null}))}catch(e){}};
 
 // ===================== CẮT NỀN =====================
 // Tự cắt: U²-Netp (4,6 MB, khoảng 1 giây trên máy tính) tìm cả con vật trong ảnh. Chạm để sửa: SlimSAM tách đúng mảng được chạm;
@@ -351,7 +358,7 @@ async function samAt(x,y,pick){            // SAM đưa ra 3 mảng (nhỏ, vừ
 const bestUnder=limit=>(ar,sc)=>{const ok=ar.map((a,k)=>a<limit?k:-1).filter(k=>k>=0);return ok.length?ok.reduce((b,k)=>sc[k]>sc[b]?k:b):ar.indexOf(Math.min(...ar))};
 async function setImage(image,quiet){            // image: HTMLImageElement | ImageBitmap | canvas
   const k=Math.min(1,1024/Math.max(image.width,image.height)),src=canvasOf(Math.round(image.width*k),Math.round(image.height*k));
-  src.getContext('2d').drawImage(image,0,0,src.width,src.height);ST.src=src;ST.pts=[];ST.hist=[];ST.mask=null;ST.maskCv=null;ST.preset=!!quiet;ST.look.acc=[];ST.accSel=null;$('cutnext').disabled=true;if(!quiet){go('cut');$('frame').classList.add('busy')}
+  src.getContext('2d').drawImage(image,0,0,src.width,src.height);ST.src=src;ST.pts=[];ST.hist=[];ST.mask=null;ST.maskCv=null;ST.preset=!!quiet;ST.isPreset=!!quiet;ST.online=null;ST.look.acc=[];ST.accSel=null;$('cutnext').disabled=true;if(!quiet){go('cut');$('frame').classList.add('busy')}
   $('cuthint').textContent='Chạm vào chỗ đang tối để giữ thêm. Chạm vào chỗ đang sáng để bỏ đi.';
   if(hasAlpha(src)){const d=src.getContext('2d').getImageData(0,0,src.width,src.height).data,m=new Uint8Array(src.width*src.height);
     for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>40?1:0;ST.mask=m;ST.auto=m.slice();$('cuthint').textContent='Ảnh đã có nền trong suốt nên dùng luôn.';finishCut();status('');return}
@@ -429,10 +436,10 @@ const ACC_DRAW={
  halo(g,w){g.strokeStyle='#14202b';g.lineWidth=w*.13;g.beginPath();g.ellipse(0,0,w*.42,w*.12,0,0,TAU);g.stroke();g.strokeStyle='#ffd75e';g.lineWidth=w*.075;g.beginPath();g.ellipse(0,0,w*.42,w*.12,0,0,TAU);g.stroke()},
  crown(g,w){g.fillStyle='#ffc93c';g.strokeStyle='#14202b';g.lineWidth=w*.045;g.lineJoin='round';g.beginPath();g.moveTo(-w*.45,w*.22);g.lineTo(-w*.5,-w*.2);g.lineTo(-w*.22,w*.02);g.lineTo(0,-w*.34);g.lineTo(w*.22,w*.02);g.lineTo(w*.5,-w*.2);g.lineTo(w*.45,w*.22);g.closePath();g.fill();g.stroke();
   g.fillStyle='#e9503a';g.beginPath();g.arc(0,w*.08,w*.06,0,TAU);g.fill();g.fillStyle='#5fd6a0';for(const d of[-1,1]){g.beginPath();g.arc(d*w*.26,w*.1,w*.045,0,TAU);g.fill()}}};
-function myImg(){            // ảnh mèo đã cắt + phụ kiện; viền sticker thêm sau nên phụ kiện cũng có viền
-  if(ST.lookCv)return ST.lookCv;const c=ST.cat;if(!c)return null;const A=ST.look.acc,padT=A.length?Math.round(c.height*.22):0,padX=A.length?Math.round(c.width*.14):0,o=canvasOf(c.width+padX*2,c.height+padT),g=o.getContext('2d');
-  g.drawImage(c,padX,padT);for(const a of A){const d=ACCS[a.id];g.save();g.translate(padX+c.width*(.5+a.dx),padT+c.height*(d.y+a.dy));ACC_DRAW[a.id](g,c.width*d.w*a.s);g.restore()}
-  return ST.lookCv=o}
+function lookCanvas(c,look){            // ảnh mèo đã cắt + phụ kiện; viền sticker thêm sau nên phụ kiện cũng có viền. Dùng cho mèo của mình và mèo online của người khác
+  const A=(look.acc||[]).filter(a=>ACCS[a.id]),padT=A.length?Math.round(c.height*.22):0,padX=A.length?Math.round(c.width*.14):0,o=canvasOf(c.width+padX*2,c.height+padT),g=o.getContext('2d');
+  g.drawImage(c,padX,padT);for(const a of A){const d=ACCS[a.id];g.save();g.translate(padX+c.width*(.5+a.dx),padT+c.height*(d.y+a.dy));ACC_DRAW[a.id](g,c.width*d.w*a.s);g.restore()}return o}
+const myImg=()=>ST.lookCv||(ST.cat?ST.lookCv=lookCanvas(ST.cat,ST.look):null);
 const stick=new Map(),myKey=()=>'me'+(ST.catVer||0)+'.'+(ST.lookVer||0),mySticker=(h=240)=>sticker(myImg(),myKey(),h,RIMS[ST.look.rim]);
 function lookChanged(){ST.lookCv=null;ST.lookVer++;for(const k of[...stick.keys()])if(k.startsWith('me'))stick.delete(k);save();if(ST.screen==='card'){mountGL('card');renderLook()}}
 function sticker(img,key,h=240,rim){const id=key+'@'+h;if(stick.has(id))return stick.get(id);if(!img||!(img.width>0))return null;
@@ -484,7 +491,7 @@ function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dm
   ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;
   const note=w=>`Mọi con mèo đều được chỉnh về lực chiến ${LC.min} đến ${LC.max}.`+(w==null?'':` Con này thắng ${Math.round(w*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`);
   $('lcnote').textContent=note();clearTimeout(showCard.t);showCard.t=setTimeout(()=>{if(ST.cfg===c){ST.win=winRate(c);$('lcnote').textContent=note(ST.win)}},500);
-  $('code').textContent=encode(c);save();renderLook()}
+  $('code').textContent=encode(c);save();renderLook();renderOnline()}
 function renderLook(){const L=ST.look,chip=(kind,id,on,pre='')=>{const it=SHOP[kind][id],mine=owns(kind,id);return`<span class="chip ${on?'on':''} ${mine?'':'lock'}" data-kind="${kind}" data-id="${id}">${pre}${it.n}${mine?'':`<b class="pr">${it.p} xu</b>`}</span>`};
   $('rims').innerHTML=Object.keys(RIMS).map(id=>chip('rim',id,L.rim===id,`<i style="background:${RIMS[id].c.length>1?`linear-gradient(135deg,${RIMS[id].c.join(',')})`:RIMS[id].c[0]}"></i>`)).join('');
   $('auras').innerHTML=Object.keys(AURAS).map(id=>chip('aura',id,L.aura===id)).join('');
@@ -498,11 +505,11 @@ async function enterShop(){            // từ màn cắt ảnh vào xưởng: m
 // ===================== SÂN ĐẤU (hình + cảm giác va chạm; không đụng vào luật) =====================
 const V={g:$('court').getContext('2d'),raf:0},SC=796/360;
 function stopFight(){cancelAnimationFrame(V.raf);V.raf=0}
-function startFight(oc,oppImg,oppKey,oppName,seed){stopFight();ST.sim=newSim(ST.cfg,oc,seed??(Math.random()*1e9|0));
+function startFight(oc,oppSt,oppName,seed,opp={}){stopFight();ST.sim=newSim(ST.cfg,oc,seed??(Math.random()*1e9|0));
   Object.assign(V,{fx:[],parts:[],trauma:0,freeze:0,phase:'intro',it:0,said:0,acc:0,last:performance.now(),t:0,sq:[0,0],sqv:[0,0],flash:[0,0],trail:[[],[]],
-    lag:ST.sim.f.map(f=>f.hp),ko:null,shown:false,white:0,napT:0,st:[mySticker(),sticker(oppImg,oppKey)],aura:ST.look.aura});
+    lag:ST.sim.f.map(f=>f.hp),ko:null,shown:false,white:0,napT:0,st:[mySticker(),oppSt],aura:ST.look.aura,aura2:opp.aura||null});
   V.gl=!!GL;if(GL){GL.mount($('courtslot'),'arena');GL.setFighters(V.st[0],V.st[1])}
-  $('pa').textContent=ST.name;$('pb').textContent=oppName;$('sayline').textContent=ST.look.say?'“'+ST.look.say+'”':'';$('result').className='panel';V.raf=requestAnimationFrame(frame)}
+  $('pa').textContent=ST.name;$('pb').textContent=oppName;$('sayline').textContent=[ST.look.say,opp.say].filter(Boolean).map(t=>'“'+t+'”').join('   ·   ');$('result').className='panel';V.raf=requestAnimationFrame(frame)}
 function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
   if(e.k==='hit'){const frac=e.amt/f.maxhp,big=frac>.12,mid=frac>.05;
     V.fx.push({k:'num',x:f.x+(Math.random()-.5)*22,y:f.y-K.R-30,txt:'-'+Math.round(e.amt),t:0,ttl:.9,c:e.kind==='dart'?'#ffe07a':e.kind==='roar'?'#ffffff':'#ff7a63',s:big?1.5:mid?1.2:1});
@@ -556,7 +563,7 @@ function render(S){            // gl: three.js vẽ sân, mèo và hiệu ứng;
   for(const i of order){const f=S.f[i],st=V.st[i],h=R*2.75;let x=f.x,y=f.y,a=1,rot=Math.sin(V.t*5+i*2)*.04,flip=f.vx<0;
     if(V.phase==='intro'){const u=back(V.it/.6);x=(i?430:-70)+(f.x-(i?430:-70))*u;flip=!!i}
     if(V.ko&&V.ko.i===i){x=V.ko.x;y=V.ko.y;rot=V.ko.rot;a=clamp(1-(V.ko.t-.55)/.6,0,1)}
-    if(gl)glc[i]={x,y,h,aura:i?null:V.aura,q:V.sq[i],rot,flip,alpha:a,flash:V.flash[i],ghost:f.ghost>0,shield:f.has('shield')&&!V.ko,visible:a>0,shadow:a>=1};else{
+    if(gl)glc[i]={x,y,h,aura:i?V.aura2:V.aura,q:V.sq[i],rot,flip,alpha:a,flash:V.flash[i],ghost:f.ghost>0,shield:f.has('shield')&&!V.ko,visible:a>0,shadow:a>=1};else{
     if(a>=1)shadow(g,x,y+R*1.12,R*.95,R*.26,.28);
     V.trail[i].forEach((p,j)=>put(g,st,p.x,p.y,h,{a:.07*(j+1),flip}));
     if(f.has('shield')&&!V.ko){g.save();g.translate(x,y);g.rotate(V.t*1.6);g.setLineDash([16,10]);g.lineWidth=3.5;g.strokeStyle=`rgba(255,220,110,${.65+.35*Math.max(0,V.flash[i]*7)})`;g.beginPath();g.arc(0,0,R+10,0,TAU);g.stroke();g.restore()}
@@ -585,6 +592,22 @@ function showResult(S){const me=S.over===0,w=S.f[S.over];$('rtitle').textContent
   $('rtext').textContent=l.hp>0?`Hết giờ. ${a} còn nhiều máu hơn ${b}.`:`${a} hạ ${b}, còn ${Math.max(1,Math.ceil(w.hp))} máu sau ${S.t.toFixed(1)} giây.`;$('result').className='panel on '+(me?'win':'lose');
   const gain=me?WIN_COINS:LOSE_COINS;WALLET.coins+=gain;saveWallet();$('rtext').textContent+=` Nhận ${gain} xu.`}
 
+// ===================== ĐẤU ONLINE: phải được duyệt (chủ dự án 2026-11-30: "muốn vác mèo đánh online phải duyệt") =====================
+// Đấu trên máy mình thì không cần duyệt và không gửi gì đi. Đấu online = đấu với mèo đã được duyệt của người khác, và người khác thấy
+// ảnh, tên, câu gáy của mình; ba thứ đó phải được chủ dự án duyệt (trang /admin của tools/serve.py). Đổi một trong ba thứ thì phải
+// duyệt lại. Chỉ số, chiêu, dáng vẻ đổi tự do. Không có máy chủ duyệt (hosting tĩnh) thì mục này tự ẩn.
+const ONL={ok:null,asking:false};
+const jfetch=async(url,body)=>{const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Lỗi '+r.status));return d};
+function uploadPng(){if(ST.upFor!==ST.catVer){const c=ST.cat,k=Math.min(1,384/c.height),o=canvasOf(Math.round(c.width*k),Math.round(c.height*k));o.getContext('2d').drawImage(c,0,0,o.width,o.height);ST.up=o.toDataURL('image/png');ST.upFor=ST.catVer}return ST.up}
+function catSig(){const k=ST.catVer+'|'+ST.name+'|'+(ST.look.say||'');if(catSig.k!==k){catSig.k=k;catSig.v=hash(uploadPng()+'|'+ST.name+'|'+(ST.look.say||''))}return catSig.v}   // dấu vân tay của ba thứ cần duyệt
+function onlineState(){const o=ST.online;if(ST.isPreset)return'preset';if(!ST.cat||!o||!o.id)return'none';return o.sig!==catSig()?'changed':o.state}
+function renderOnline(){const el=$('online');if(!ONL.ok||!ST.cat){el.hidden=true;return}el.hidden=false;const st=onlineState(),o=ST.online,ask=ONL.asking&&['none','rejected','changed'].includes(st);
+  const T={preset:['Mèo có sẵn không đấu online được. Hãy tạo mèo từ ảnh của bạn.',''],none:['Muốn đấu online thì ảnh, tên và câu gáy của mèo phải được duyệt trước. Đấu trên máy này thì không cần.','Gửi duyệt'],
+    pending:['Đang chờ duyệt. Trong lúc chờ bạn vẫn đấu trên máy này được.','Kiểm tra lại'],approved:['Mèo này đã được duyệt.','Đấu online'],
+    rejected:[`Bị từ chối: ${o&&o.reason||'không rõ lý do'}. Sửa rồi gửi lại.`,'Gửi duyệt lại'],changed:['Bạn đã đổi ảnh, tên hoặc câu gáy nên phải duyệt lại.','Gửi duyệt lại']}[st];
+  $('onltext').textContent=T[0];$('onlask').style.display=ask?'flex':'none';const b=$('onlbtn');b.style.display=T[1]?'':'none';b.textContent=ask?'Gửi':T[1];b.classList.toggle('primary',st==='approved'||ask)}
+fetch('api/online').then(r=>{ONL.ok=r.ok;renderOnline()}).catch(()=>{ONL.ok=false});
+
 // ===================== LỆNH (nút bấm và agent dùng chung) =====================
 const CMDS={
  load_image:{d:'Nạp ảnh mèo từ url rồi tự cắt nền',a:{url:'string'},run:async({url})=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;await im.decode();await setImage(im)}},
@@ -597,20 +620,31 @@ const CMDS={
  set_move:{d:'Chọn chiêu cho một ô (atk = Tấn công, def = Hộ thân); skill rỗng là bỏ trống ô đó',a:{slot:'atk|def',skill:SK.join('|')+'|(rỗng)'},run:async({slot,skill})=>{
    if(!SLOTS[slot]||(skill&&!SLOTS[slot].o.includes(skill)))return false;const c=structuredClone(ST.cfg);c.skills=c.skills.filter(k=>slotOf(k)!==slot);if(skill)c.skills.push(skill);await settle(c);ST.cfg=c;showCard();return true}},   // sửa trên bản sao: mèo chỉ đổi khi đã cân xong
  toggle_skill:{d:'Bật hoặc tắt một chiêu; bật thì thay chiêu đang ở cùng ô',a:{skill:SK.join('|')},run:({skill})=>SKILLS[skill]?run('set_move',{slot:slotOf(skill),skill:ST.cfg.skills.includes(skill)?null:skill}):false},
- set_name:{d:'Đặt tên mèo',a:{name:'string'},run:({name})=>{ST.name=name.slice(0,24)||'Mèo';save()}},
+ set_name:{d:'Đặt tên mèo',a:{name:'string'},run:({name})=>{ST.name=name.slice(0,24)||'Mèo';save();renderOnline()}},
  set_look:{d:'Đổi viền sticker (rim) hoặc hào quang (aura); món chưa mở thì trừ xu, thiếu xu thì trả về false',a:{rim:Object.keys(RIMS).join('|'),aura:Object.keys(AURAS).join('|')},run:({rim,aura}={})=>{
    if(rim){if(!RIMS[rim]||!buy('rim',rim))return false;ST.look.rim=rim}if(aura){if(!AURAS[aura]||!buy('aura',aura))return false;ST.look.aura=aura}lookChanged();return true}},
  toggle_acc:{d:'Đội hoặc bỏ một phụ kiện (tối đa 2)',a:{id:Object.keys(ACCS).join('|')},run:({id})=>{const A=ST.look.acc,i=A.findIndex(a=>a.id===id);if(i>=0){A.splice(i,1);ST.accSel=A.length?A[A.length-1].id:null}
    else{if(!ACCS[id]||!buy('acc',id))return false;if(A.length>=2)A.shift();A.push({id,dx:0,dy:0,s:1});ST.accSel=id}lookChanged();return true}},
  adjust_acc:{d:'Chỉnh vị trí và cỡ một phụ kiện đang đội',a:{id:'string',dx:'-0.4..0.4',dy:'-0.3..0.3',s:'0.5..2.2'},run:({id,dx,dy,s:sc})=>{const a=ST.look.acc.find(a=>a.id===id);if(!a)return false;
    if(dx!=null)a.dx=clamp(dx,-.4,.4);if(dy!=null)a.dy=clamp(dy,-.3,.3);if(sc!=null)a.s=clamp(sc,.5,2.2);lookChanged();return true}},
- set_say:{d:'Đặt câu gáy khi ra sân',a:{text:'string'},run:({text})=>{ST.look.say=String(text||'').slice(0,40);save()}},
+ set_say:{d:'Đặt câu gáy khi ra sân',a:{text:'string'},run:({text})=>{ST.look.say=String(text||'').slice(0,40);save();renderOnline()}},
+ online_submit:{d:'Gửi ảnh, tên và câu gáy của mèo đi duyệt để được đấu online; agree phải là true (người chơi đã đồng ý điều kiện)',a:{agree:'true'},run:async({agree}={})=>{
+   if(agree!==true||!ST.cat||!ST.cfg||ST.isPreset)return false;const r=await jfetch('api/submit',{name:ST.name,say:ST.look.say||'',code:encode(ST.cfg),look:ST.look,image:uploadPng(),agree:true});
+   ST.online={id:r.id,key:r.key,state:r.state,reason:'',sig:catSig()};ONL.asking=false;save();renderOnline();return true}},
+ online_status:{d:'Hỏi máy chủ xem mèo đã được duyệt chưa',a:{},run:async()=>{const o=ST.online;if(!o||!o.id)return'none';try{const r=await jfetch(`api/status?id=${o.id}&key=${o.key}`);o.state=r.state;o.reason=r.reason||''}
+   catch(e){ST.online=null}save();renderOnline();return onlineState()}},
+ online_fight:{d:'Đấu với một con mèo đã được duyệt của người chơi khác; chỉ chạy khi mèo của mình đã được duyệt',a:{},run:async({seed}={})=>{if(onlineState()!=='approved')return false;const o=ST.online;
+   await jfetch('api/update',{id:o.id,key:o.key,code:encode(ST.cfg),look:ST.look});
+   const list=(await jfetch('api/online')).filter(x=>x.id!==o.id&&decode(x.code));if(!list.length){toast('Chưa có con mèo nào khác được duyệt để đấu.');return false}
+   const op=list[seed!=null?seed%list.length:Math.random()*list.length|0],im=new Image();im.src=`api/img/${op.id}.png`;await im.decode();
+   const look=op.look||{},rim=RIMS[look.rim]||RIMS.white;ST.oppName=op.name;ST.oppCode=null;ST.lastOnline=true;go('arena');pcards($('opps'),null);
+   startFight(decode(op.code),sticker(lookCanvas(im,look),'on'+op.id+JSON.stringify(look),240,rim),op.name,seed,{aura:AURAS[look.aura]?look.aura:null,say:op.say});return true}},
  fight:{d:'Đấu với một mèo có sẵn (id) hoặc mã mèo khác (code)',a:{id:'pop|clap|giga',code:'CAT-XXX-XXXX'},run:({id,code,seed}={})=>{if(!ST.cfg||!ST.cat)return false;let oc;
    if(code){oc=decode(code);if(!oc)return false;ST.oppCode=code.toUpperCase().trim();ST.oppName=ST.oppCode}else{if(id){ST.opp=PRE.find(p=>p.id===id)||ST.opp;ST.oppCode=null}if(ST.oppCode)oc=decode(ST.oppCode);else{oc=ST.opp.cfg;ST.oppName=ST.opp.name}}
-   go('arena');drawOpps();startFight(oc,ST.opp.img,ST.opp.id,ST.oppName,seed);return true}},
+   ST.lastOnline=false;go('arena');drawOpps();startFight(oc,sticker(ST.opp.img,ST.opp.id),ST.oppName,seed);return true}},
  export_png:{d:'Tải ảnh mèo đã cắt nền (PNG trong suốt)',a:{},run:()=>dl(ST.cat.toDataURL('image/png'),'meo.png')},
  export_card:{d:'Tải thẻ mèo',a:{},run:()=>dl(cardCanvas().toDataURL('image/png'),'the-meo.png')},
- get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
+ get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,online:{state:onlineState(),id:ST.online&&ST.online.id},hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
 window.CatCustom={get gl(){return GL},SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
@@ -651,15 +685,17 @@ $('coins').onclick=()=>toast('Mua xu bằng tiền thật chưa nối trong bả
 $('name').oninput=e=>run('set_name',{name:e.target.value});
 $('sliders').onchange=e=>{const k=e.target.dataset.k;if(k)busyThen('Đang cân lại lực chiến…',()=>run('set_stat',{key:k,value:+e.target.value}))};
 $('moves').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)busyThen('Đang cân lại lực chiến…',()=>run('set_move',{slot:b.dataset.slot,skill:b.dataset.skill||null}))};
-$('tofight').onclick=()=>{ST.oppCode=null;run('fight',{})};$('again').onclick=()=>run('fight',{});
+$('tofight').onclick=()=>{ST.oppCode=null;run('fight',{})};$('again').onclick=()=>ST.lastOnline?busy(()=>run('online_fight')):run('fight',{});
+$('onlbtn').onclick=()=>busy(async()=>{const st=onlineState();if(st==='approved')return run('online_fight');if(st==='pending')return run('online_status');
+  if(!ONL.asking){ONL.asking=true;$('agree').checked=false;return renderOnline()}if(!$('agree').checked)return toast('Hãy đánh dấu vào ô đồng ý trước khi gửi.');await run('online_submit',{agree:true});toast('Đã gửi. Mèo sẽ đấu online được sau khi được duyệt.')});
 $('speed').onclick=e=>{ST.speed=ST.speed===1?2:ST.speed===2?4:1;e.target.textContent='Tốc độ ×'+ST.speed};
 $('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent);toast('Đã chép mã '+$('code').textContent)};$('card').onclick=()=>ST.cfg&&run('export_card');
 $('usecode').onclick=()=>{if(!ST.cfg||!ST.cat)toast('Hãy tạo hoặc chọn một con mèo trước.');else if(!run('fight',{code:$('incode').value}))toast('Mã không đúng, hoặc mèo đó vượt khoảng lực chiến cho phép.')};
 try{const sv=JSON.parse(localStorage.getItem('catcustom')||'null');if(sv&&sv.cat&&sv.cfg&&sv.cfg.skills&&sv.cfg.skills.length<=MAXSK){const im=new Image();im.onload=()=>{const c=canvasOf(im.width,im.height);c.getContext('2d').drawImage(im,0,0);
-    $('mine').style.display='block';$('mine').textContent='Chơi tiếp với '+sv.name;$('mine').onclick=()=>busyThen('Đang gọi mèo ra sân…',async()=>{ST.cat=c;ST.catVer=(ST.catVer||0)+1;ST.lookCv=null;ST.cfg=sv.cfg;ST.name=sv.name;ST.idea=sv.idea||'';ST.note=sv.note||'';ST.preset=true;
+    $('mine').style.display='block';$('mine').textContent='Chơi tiếp với '+sv.name;$('mine').onclick=()=>busyThen('Đang gọi mèo ra sân…',async()=>{ST.cat=c;ST.catVer=(ST.catVer||0)+1;ST.lookCv=null;ST.cfg=sv.cfg;ST.name=sv.name;ST.idea=sv.idea||'';ST.note=sv.note||'';ST.preset=true;ST.isPreset=false;const on=sv.online;ST.online=on&&/^[0-9a-f]{10}$/.test(on.id)&&typeof on.key==='string'?{id:on.id,key:on.key,state:String(on.state),reason:String(on.reason||''),sig:on.sig}:null;
       const L=sv.look||{};ST.look={rim:RIMS[L.rim]&&owns('rim',L.rim)?L.rim:'white',aura:AURAS[L.aura]&&owns('aura',L.aura)?L.aura:'none',say:String(L.say||'').slice(0,40),
         acc:(Array.isArray(L.acc)?L.acc:[]).filter(a=>a&&ACCS[a.id]&&owns('acc',a.id)).slice(0,2).map(a=>({id:a.id,dx:clamp(+a.dx||0,-.4,.4),dy:clamp(+a.dy||0,-.3,.3),s:clamp(+a.s||1,.5,2.2)}))};
-      await settle(ST.cfg);showCard();go('card')})};im.src=sv.cat}}catch(e){}
+      await settle(ST.cfg);showCard();go('card');if(ST.online)run('online_status')})};im.src=sv.cat}}catch(e){}
 saveWallet();ST.screen='home';document.fonts?.load('900 20px BVP').then(()=>{vsCanvas.c=null;ST.heroOk=false});mountGL('home');requestAnimationFrame(showLoop);
 setTimeout(()=>{measuredA(PRE[0].cfg)},1200);          // khởi động sẵn các luồng nền và đo trước một con, để lần cân đầu tiên không chậm
 if(Q.has('img'))busy(async()=>{await run('load_image',{url:Q.get('img')});if(Q.has('idea')){go('idea');await make(Q.get('idea'))}window.__done=true});

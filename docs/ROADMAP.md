@@ -27,6 +27,7 @@ Ba con số (ngưỡng do Gemini đề xuất, chưa kiểm chứng; xem `game_b
 | 2 | **Chạy tốt trên điện thoại**: cắt nền và cân lực chiến đủ nhanh, giao diện vừa màn hình, chụp ảnh trực tiếp | Trên máy giả lập chậm 4 lần: cắt lần đầu dưới 20 giây, tạo thẻ dưới 2 giây. Chủ dự án thử trên điện thoại thật thấy ổn | Thử trên điện thoại thật | Phần mềm xong 2026-11-30; chờ thử trên điện thoại thật |
 | 2b | **Đồ hoạ three.js**, ưu tiên các màn tạo mèo (chủ dự án 2026-11-30: giữ nguyên mèo và chiêu, làm lại hiệu ứng bằng three.js, chú trọng nhất là custom mèo) | Sân đấu, mèo, hiệu ứng và khung trưng bày vẽ bằng three.js; kiểm tra tự động vẫn đạt; có bản 2D dự phòng | Xem và góp ý | Bản đầu xong 2026-11-30 |
 | 2c | **Xưởng mèo** (chủ dự án 2026-11-30: 90% công sức cho phần tự tạo mèo, thu tiền ở vài chỗ ngay trong đó) | Một màn hình tạo mèo với ba mục Sức mạnh, Dáng vẻ, Danh tính; món có giá mở bằng xu; kiểm tra tự động đạt | Xem và góp ý; chốt giá và cách mua xu | Bản đầu xong 2026-11-30 |
+| 2d | **Duyệt trước khi đấu online** (chủ dự án 2026-11-30) | Mèo chưa duyệt không đấu online được và ảnh không lộ ra; duyệt xong thì đấu được với mèo đã duyệt của người khác; đổi ảnh, tên, câu gáy thì phải duyệt lại | Duyệt thử trên trang `/admin`; chọn nơi đặt máy chủ thật | Bản thử một máy xong 2026-11-30 |
 | 3 | **AI chấm ý tưởng** (phần phụ): server nhỏ giữ key, AI cho điểm và một câu nhận xét, từ chối ý tưởng mượn nhân vật có chủ; quá tải thì bỏ qua, game vẫn chạy | Gõ ý tưởng thì có điểm và nhận xét; key không nằm trong trang; có trần chi tiêu mỗi ngày | Chọn AI nào, cấp key | |
 | 4 | **Vòng lặp với Shorts**: link `?c=CAT-...` mở thẳng trận thách đấu Boss, bảng "mèo của tuần", gửi mèo (ảnh + mã) cho kênh | Mở link từ điện thoại vào trận trong 2 chạm | Cách nhận mèo người chơi gửi | |
 | 5 | **Âm thanh**: tiếng va chạm, chiêu, thắng thua, bằng bản ghi CC0 có ghi nguồn | Mỗi tiếng có `SOURCES.md`; có nút tắt tiếng | Nghe và duyệt | |
@@ -131,3 +132,22 @@ Chủ dự án lấy Super Smash Bros (Mii Fighter) làm mẫu và chọn đúng
   (Clap Cat vẫn có Gầm + Húc, Giga Cat vẫn có Khiên + Ngủ hồi máu), giống các nhân vật có sẵn của Smash không theo luật Mii.
 - Mèo mới vào xưởng với Cào + Khiên. Đổi chiêu và đổi chỉ số giờ làm trên bản sao, cân xong mới áp dụng.
 - Bài kiểm tra thêm phần ô chiêu: chọn, thay, bỏ trống; lực chiến vẫn trong khoảng.
+
+### Bước 2d, 2026-11-30 (duyệt trước khi đấu online, bản thử một máy)
+
+Chủ dự án: "muốn vác mèo đánh online phải duyệt".
+
+- Xưởng mèo có mục **Đấu online** với các trạng thái: chưa gửi, đang chờ duyệt, đã duyệt, bị từ chối (kèm lý do), đã đổi nên phải
+  duyệt lại. Trước khi gửi, người chơi phải đánh dấu đồng ý: ảnh là mèo của họ, không có người, không phải nhân vật có bản quyền,
+  và cho phép dùng ảnh, tên, câu gáy trong game và video.
+- Thứ được duyệt: ảnh, tên, câu gáy. Chỉ số, chiêu và dáng vẻ không cần duyệt (dáng vẻ lấy từ danh mục, lực chiến game tự kiểm).
+- **Trang duyệt** `/admin?token=...`: xem ảnh trên nền ô vuông, tên, câu gáy; Duyệt, Từ chối (chọn lý do), Thu hồi, Xoá hẳn.
+- **Trận online**: đấu với một con mèo đã duyệt của người khác, thấy ảnh, viền, phụ kiện, hào quang và câu gáy của họ. Nhờ vậy
+  dáng vẻ mua bằng xu có người khác nhìn thấy.
+- Máy chủ `tools/serve.py`: ảnh chưa duyệt chỉ người duyệt xem được; giới hạn 6 lần gửi mỗi giờ mỗi địa chỉ; ảnh PNG tối đa 450 KB;
+  dáng vẻ gửi lên được lọc lại theo danh mục; không phục vụ thư mục `data/`.
+- Bài kiểm tra thêm 12 điểm: chưa duyệt thì không đấu được, thiếu đồng ý thì không gửi được, ảnh chờ duyệt không công khai, từ chối,
+  duyệt, đấu được, đổi tên thì phải duyệt lại, token sai bị chặn. Đạt ở cả hai chế độ.
+- Game đặt trên hosting tĩnh không có máy chủ này thì mục Đấu online tự ẩn; phần còn lại chạy bình thường.
+- Chưa làm: máy chủ thật và đăng nhập cho người duyệt; AI lọc ảnh trước để bớt việc duyệt tay; nút báo cáo; điều khoản và chính sách
+  quyền riêng tư; bảng xếp hạng; chống gian lận kết quả.

@@ -4,7 +4,8 @@
   python tools/smoke_test.py [out_dir] [--mobile]
 
 Checks: no failed requests, no request leaving the project, no page errors, preset cat -> card -> fight -> result,
-photo -> cut-out -> workshop (stats, look, coins; power inside the allowed range) -> fight, share-code round trip. Writes screenshots to out_dir
+photo -> cut-out -> workshop (stats, move slots, look, coins; power inside the allowed range) -> fight, share-code round trip,
+and the online gate: a cat fights online only after the owner approved it (needs tools/serve.py, not a plain static server). Writes screenshots to out_dir
 (default out/smoke). --mobile emulates a mid-range phone (4x CPU slowdown, touch) and prints the cut-out timings.
 The test photos are built here from a project cat picture pasted on a drawn background, so no extra asset is needed.
 """
@@ -13,6 +14,8 @@ import io
 import json
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -149,6 +152,59 @@ def main() -> int:
         ok_code = pg.evaluate("c => JSON.stringify(window.CatCustom.decode(c))", st["code"]) == json.dumps(st["cfg"], separators=(",", ":"))
         bad_code = pg.evaluate("window.CatCustom.decode('CAT-ZZZ-ZZZZ')") is None
 
+        # online needs approval: not before the owner approves, yes after, and again not after the name changes
+        onl = {}
+        onl["server"] = pg.evaluate("fetch('api/online').then(r=>r.ok)")
+        if onl["server"]:
+            token = (ROOT / "data" / "admin_token.txt").read_text(encoding="utf-8").strip()
+            def admin(path, body):
+                req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "X-Admin-Token": token})
+                return json.loads(urllib.request.urlopen(req).read())
+            def http_status(path):
+                try:
+                    return urllib.request.urlopen(BASE + path).status
+                except urllib.error.HTTPError as e:
+                    return e.code
+            pg.evaluate("window.CatCustom.go('card')")
+            onl["before"] = pg.evaluate("window.CatCustom.run('online_fight')")
+            onl["no_consent"] = pg.evaluate("window.CatCustom.run('online_submit',{})")
+            pg.evaluate("window.CatCustom.run('online_submit',{agree:true})")
+            mine = pg.evaluate("window.CatCustom.run('get_state').online")
+            onl["pending"] = mine["state"]
+            onl["pending_photo_public"] = http_status(f"api/img/{mine['id']}.png")
+            onl["pending_fight"] = pg.evaluate("window.CatCustom.run('online_fight')")
+            pg.wait_for_timeout(300)
+            pg.screenshot(path=str(out / "6d_online_pending.png"))
+            # a second player's cat, sent straight to the API and approved, to have someone to fight
+            other = pg.evaluate("""async () => { const im = new Image(); im.src = 'assets/cats/giga_cat/000.png'; await im.decode(); const c = document.createElement('canvas'); c.width = 200; c.height = Math.round(200 * im.height / im.width);
+              c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+              return (await fetch('api/submit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: 'Mèo Hàng Xóm', say: 'Meo!', code: 'CAT-3MJ-24G1', agree: true, image: c.toDataURL('image/png'),
+                look: {rim: 'gold', aura: 'spark', acc: [{id: 'crown', dx: 0, dy: 0, s: 1}, {id: 'hack', dx: 9, dy: 9, s: 99}]}})})).json() }""")
+            admin("api/admin/decide", {"id": other["id"], "ok": True})
+            admin("api/admin/decide", {"id": mine["id"], "ok": False, "reason": "Ảnh cắt chưa rõ"})
+            onl["rejected"] = pg.evaluate("window.CatCustom.run('online_status')")
+            admin("api/admin/decide", {"id": mine["id"], "ok": True})
+            onl["approved"] = pg.evaluate("window.CatCustom.run('online_status')")
+            onl["fight"] = pg.evaluate("window.CatCustom.run('online_fight',{seed:0})")
+            pg.wait_for_timeout(2600)
+            pg.screenshot(path=str(out / "6e_online_fight.png"))
+            onl["opponent"] = pg.inner_text("#pb")
+            pg.evaluate("window.CatCustom.go('card')")
+            pg.evaluate("window.CatCustom.run('set_name',{name:'Tên Mới'})")
+            onl["after_rename"] = pg.evaluate("window.CatCustom.run('get_state').online.state")
+            onl["after_rename_fight"] = pg.evaluate("window.CatCustom.run('online_fight')")
+            onl["bad_token"] = http_status("api/admin/pending?token=wrong")
+            for sid in (mine["id"], other["id"]):
+                admin("api/admin/delete", {"id": sid})
+            want = {"server": True, "before": False, "no_consent": False, "pending": "pending", "pending_photo_public": 404, "pending_fight": False, "rejected": "rejected",
+                    "approved": "approved", "fight": True, "opponent": "MÈO HÀNG XÓM", "after_rename": "changed", "after_rename_fight": False, "bad_token": 403}
+            onl["opponent"] = onl["opponent"].upper()
+            online_bad = {k: (onl.get(k), v) for k, v in want.items() if onl.get(k) != v}
+            print("online gate:", "all 12 checks ok" if not online_bad else f"WRONG {online_bad}")
+        else:
+            online_bad = {}
+            print("online gate: skipped, this server has no approval API")
+
         # hard photo: the fast model fails, the fallback must still find the cat
         pg.evaluate("window.CatCustom.go('home')")
         t4 = time.time()
@@ -174,6 +230,8 @@ def main() -> int:
         problems.append("a garbage code was accepted")
     if not moves_ok:
         problems.append(f"move slots: got {mv1['cfg']['skills']} power {mv1['power']}, then {mv2['cfg']['skills']} power {mv2['power']}")
+    if online_bad:
+        problems.append(f"online approval gate (got, wanted): {online_bad}")
     if not look_ok:
         problems.append(f"look / wallet check failed: before {look1['look']} coins {look1['coins']}, after {look2['look']} coins {look2['coins']}")
     for name, v in (("normal", share), ("hard", hard_share)):

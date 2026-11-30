@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duyệt mèo đấu online</title>
+<!-- Trang duyệt của chủ dự án (mở bằng địa chỉ có token mà tools/serve.py in ra). Mèo chỉ được đấu online sau khi được duyệt ở đây.
+     Thứ cần xem: ảnh, tên, câu gáy. Chỉ số, chiêu và dáng vẻ không cần duyệt (dáng vẻ lấy từ danh mục có sẵn, lực chiến do game tự kiểm). -->
+<style>
+:root{--ink:#14202b;--cream:#f6ecd2;--gold:#ffc93c;--sea:#0d3247}
+*{box-sizing:border-box}body{margin:0;background:var(--sea);color:var(--ink);font:600 15px/1.45 system-ui,"Segoe UI",sans-serif;padding:16px}
+h1{color:#fff;font-size:22px;margin:0 0 4px}p.sub{color:#bcd8e8;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+button{font:800 14px system-ui;border:3px solid var(--ink);border-radius:12px;background:var(--cream);padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button.on,button.ok{background:var(--gold)}button.no{background:#ff9a85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.pic{height:240px;display:grid;place-items:center;background:repeating-conic-gradient(#3d93bd 0 25%,#2f7fa6 0 50%) 0 0/28px 28px;border-bottom:3px solid var(--ink)}
+.pic img{max-width:92%;max-height:224px;filter:drop-shadow(0 4px 0 #0005)}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.name{font-size:20px;font-weight:900}.say{font-style:italic}.meta{font-size:12px;color:#5b6b78}
+select{font:600 14px system-ui;padding:7px;border:3px solid var(--ink);border-radius:10px;background:#fffaf0;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}#empty{color:#fff}
+</style></head><body>
+<h1>Duyệt mèo đấu online</h1>
+<p class="sub">Xem ảnh, tên và câu gáy. Duyệt thì con mèo này được đấu online và người chơi khác sẽ thấy ảnh của nó.</p>
+<div class="tabs" id="tabs"></div>
+<p id="empty"></p>
+<div class="grid" id="grid"></div>
+<script>
+const token=new URLSearchParams(location.search).get('token')||'',$=id=>document.getElementById(id);let state='pending',reasons=[];
+const api=(path,body)=>fetch(path,{method:body?'POST':'GET',headers:{'X-Admin-Token':token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL={pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Đã từ chối'};
+async function load(){const d=await api('/api/admin/pending?state='+state);if(d.error){$('empty').textContent='Không vào được: token sai hoặc thiếu.';return}
+  reasons=d.reasons;$('tabs').innerHTML=Object.keys(LABEL).map(k=>`<button class="${k===state?'on':''}" data-state="${k}">${LABEL[k]} (${d.counts[k]})</button>`).join('')+'<button data-state="">Tải lại</button>';
+  $('empty').textContent=d.items.length?'':'Không có con mèo nào ở mục này.';
+  $('grid').innerHTML=d.items.map(it=>`<div class="card" data-id="${it.id}"><div class="pic"><img src="/api/img/${it.id}.png?token=${encodeURIComponent(token)}" alt=""></div><div class="body">
+    <div class="name">${esc(it.name)}</div><div class="say">${it.say?'“'+esc(it.say)+'”':'(không có câu gáy)'}</div>
+    <div class="meta">${esc(it.code)} · viền ${esc(it.look.rim)} · hào quang ${esc(it.look.aura)} · ${it.look.acc.map(a=>esc(a.id)).join(', ')||'không phụ kiện'} · ${new Date(it.time*1000).toLocaleString('vi-VN')}</div>
+    ${it.state==='rejected'?`<div class="meta">Lý do: ${esc(it.reason)}</div>`:''}
+    ${it.state!=='approved'?'<button class="ok" data-act="ok">Duyệt</button>':''}
+    ${it.state!=='rejected'?`<select>${reasons.map(r=>`<option>${esc(r)}</option>`).join('')}</select><button class="no" data-act="no">${it.state==='approved'?'Thu hồi (từ chối)':'Từ chối'}</button>`:''}
+    <button data-act="del">Xoá hẳn</button></div></div>`).join('')}
+$('tabs').onclick=e=>{const s=e.target.dataset.state;if(s===undefined)return;if(s)state=s;load()};
+$('grid').onclick=async e=>{const act=e.target.dataset.act,card=e.target.closest('.card');if(!act||!card)return;const id=card.dataset.id;
+  if(act==='ok')await api('/api/admin/decide',{id,ok:true});else if(act==='no')await api('/api/admin/decide',{id,ok:false,reason:card.querySelector('select').value});else await api('/api/admin/delete',{id});load()};
+load();
+</script></body></html>
