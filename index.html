@@ -9,7 +9,8 @@ ngay trong game; vẫn có vài mèo meme để chọn sẵn.
 Luồng: màn chính -> ảnh -> tự cắt nền (chạm để sửa) -> chọn ý tưởng -> thẻ mèo (chỉ số + chiêu, tự chỉnh về khoảng lực
 chiến cho phép) -> sân đấu -> mã chia sẻ / thẻ.
 
-Đồ hoạ: vẽ hết bằng code (CSS + canvas), cùng bộ nhận diện với video của kênh: sân xanh biển, bảng kem viền mực, số sát
+Đồ hoạ: giao diện bằng CSS; sân đấu, mèo và hiệu ứng bằng three.js (src/stage3d.js, có bản vẽ 2D dự phòng khi máy không có WebGL);
+cùng bộ nhận diện với video của kênh: sân xanh biển, bảng kem viền mực, số sát
 thương có viền. Mèo được bọc viền trắng kiểu sticker. Font: assets/fonts/BeVietnamPro-Black.ttf (OFL, giấy phép cạnh file).
 Mã mở dùng, đã chép vào dự án (nguồn, phiên bản, giấy phép, SHA-256 ở vendor/SOURCES.md và models/SOURCES.md):
 - Transformers.js 3.8.1 (Hugging Face, Apache-2.0) kèm ONNX Runtime Web (Microsoft, MIT): vendor/transformers/
@@ -54,7 +55,8 @@ h3{margin:6px 0 0;font-size:13px;color:#bfe1f3;text-transform:uppercase;letter-s
 .logo{text-align:center;line-height:.9;margin-top:6px;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 24px #5cc8ff55}
 .logo span{display:block;font-size:22px;letter-spacing:5px;color:#bfe6ff}.logo b{display:block;font-size:58px;letter-spacing:1px;color:var(--gold);-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink)}
 canvas{display:block;width:100%}
-#hero{border-radius:20px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+canvas.gl{position:absolute;inset:0;width:100%;height:100%;z-index:0}.glon>canvas:not(.gl){visibility:hidden}#court{position:relative;z-index:1}.lc{z-index:2}
+#heroslot{position:relative;border-radius:20px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);overflow:hidden}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pcard{position:relative;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(180deg,var(--court2),var(--court));box-shadow:0 5px 0 var(--ink);padding:8px 4px 6px;cursor:pointer;text-align:center;transition:transform .12s}
 .pcard:hover{transform:translateY(-3px) rotate(-1.5deg)}.pcard:active{transform:translateY(3px)}
@@ -70,7 +72,7 @@ canvas{display:block;width:100%}
 .frame.busy .scan{display:block}@keyframes scan{from{background-position:0 120%}to{background-position:0 -120%}}
 #status{min-height:20px;color:#ffe9a8;font-size:13px;margin:0}
 /* ý tưởng */
-.stagebox{border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 var(--ink)}
+.stagebox{position:relative;border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 var(--ink)}
 .traits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .trait{display:flex;align-items:center;gap:10px;text-align:left;text-transform:none;font-size:14px;padding:10px 10px}
 .trait .ic,.skill .ic{flex:none;width:34px;height:34px;padding:6px;border-radius:10px;border:2px solid var(--ink);background:var(--gold);color:var(--ink)}
@@ -112,7 +114,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 
 <section class="screen on" id="scr-home">
   <div class="logo"><span>CAT MEME</span><b>ARENA</b></div>
-  <canvas id="hero" width="796" height="470"></canvas>
+  <div id="heroslot"><canvas id="hero" width="796" height="470"></canvas></div>
   <button class="btn primary xl" id="pick">Tạo mèo từ ảnh của bạn</button>
   <input type="file" id="file" accept="image/*" hidden>
   <p class="hint">Chụp hoặc chọn ảnh mèo nhà bạn. Kéo thả hoặc dán ảnh vào đây cũng được.</p>
@@ -135,7 +137,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 
 <section class="screen" id="scr-idea">
   <div class="topbar"><button class="btn" data-go="cut">Quay lại</button><div class="steps"><i class="on"></i><i class="on"></i><i></i></div></div>
-  <div class="stagebox"><canvas id="ped" width="796" height="360"></canvas></div>
+  <div class="stagebox" id="pedslot"><canvas id="ped" width="796" height="360"></canvas></div>
   <h2>Mèo của bạn có gì đặc biệt?</h2>
   <div class="traits" id="traits"></div>
   <div class="row"><input class="field" id="idea" placeholder="Hoặc tự tả: mèo béo hay ngủ, cào rất đau…"><button class="btn primary" id="make">Tạo</button></div>
@@ -144,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <section class="screen" id="scr-card">
   <div class="topbar"><button class="btn" data-go="idea" id="cardback">Đổi ý tưởng</button><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
   <div class="panel card">
-    <div class="top"><canvas id="cardcat" width="796" height="420"></canvas><div class="lc"><small>Lực chiến</small><b id="lc">0</b></div></div>
+    <div class="top" id="cardslot"><canvas id="cardcat" width="796" height="420"></canvas><div class="lc"><small>Lực chiến</small><b id="lc">0</b></div></div>
     <div class="body">
       <input id="name" maxlength="24" aria-label="Tên mèo">
       <div id="stats"></div>
@@ -162,7 +164,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <section class="screen" id="scr-arena">
   <div class="topbar"><button class="btn" data-go="card">Thẻ mèo</button><button class="btn" id="speed" style="margin-left:auto">Tốc độ ×1</button></div>
   <div class="vsbar"><span class="plate" id="pa">—</span><b>VS</b><span class="plate b" id="pb">—</span></div>
-  <div class="courtwrap"><canvas id="court" width="796" height="796"></canvas></div>
+  <div class="courtwrap" id="courtslot"><canvas id="court" width="796" height="796"></canvas></div>
   <div class="panel" id="result"><p class="title" id="rtitle"></p><p id="rtext"></p>
     <div class="row"><button class="btn primary grow" id="again">Đấu lại</button><button class="btn grow" data-go="home">Màn chính</button></div></div>
   <h3>Đổi đối thủ</h3>
@@ -172,6 +174,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <div id="busy"><div><div class="spin"></div><p id="busytxt" style="margin:0;font:900 16px var(--head)"></p></div></div>
 <div id="toast"></div>
 </div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const status=t=>{$('status').textContent=t};
@@ -372,7 +375,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(async()=>{try{res(await fn())}catch(e){console.error(e);toast('Có lỗi: '+e.message);res(null)}finally{$('busy').classList.remove('on')}},70)});
 const back=u=>{const c=1.70158;u=clamp(u,0,1)-1;return 1+(c+1)*u*u*u+c*u*u},out=u=>1-(1-clamp(u,0,1))**3;
 function go(name){ST.screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));scrollTo(0,0);
-  if(name!=='arena')stopFight();if(name==='card')setTimeout(fillBars,60)}
+  if(name!=='arena')stopFight();if(name==='card')setTimeout(fillBars,60);mountGL(name)}
 const onCutDone=()=>{$('cutnext').disabled=false};
 function label(g,txt,x,y,size,fill,lw=5,stroke='#14202b'){g.font=`900 ${size}px BVP,"Arial Black",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   g.lineWidth=lw;g.strokeStyle=stroke;g.strokeText(txt,x,y);g.fillStyle=fill;g.fillText(txt,x,y)}
@@ -401,7 +404,21 @@ function hero(t){const cv=$('hero'),g=cv.getContext('2d'),W=cv.width,H=cv.height
   const P=[[PRE[1],W*.5,H*.5,H*.62,0],[PRE[0],W*.22,H*.58,H*.7,1.3],[PRE[2],W*.78,H*.58,H*.7,2.6]];
   for(const[p,x,y,h,ph]of P){const b=Math.sin(t*2.2+ph);shadow(g,x,H*.93,h*.26,H*.04);put(g,sticker(p.img,p.id,420),x,y+b*8,h,{q:b*.02,rot:Math.sin(t*1.1+ph)*.04,flip:x>W/2})}
   label(g,'VS',W*.5,H*.2,H*.16,'#ffc93c',H*.03)}
-function showLoop(now){const t=now/1000;if(ST.screen==='home')hero(t);else if(ST.screen==='idea')pedestal($('ped'),t);else if(ST.screen==='card')pedestal($('cardcat'),t);requestAnimationFrame(showLoop)}
+// ---- three.js: một canvas WebGL chuyển giữa các khung (src/stage3d.js). Không có WebGL (hoặc ?gl=0) thì vẽ 2D như cũ. ----
+let GL=null,tilt=0,lastShow=0;
+if(Q.get('gl')!=='0')try{GL=new(await import('./src/stage3d.js')).Stage3D({lockQuality:Q.get('q')==='high'})}catch(e){console.warn('Không dùng được WebGL, chuyển sang vẽ 2D:',e);GL=null}
+const SLOT={home:['heroslot','hero'],idea:['pedslot','show'],card:['cardslot','show'],arena:['courtslot','arena']};
+const vsCanvas=()=>{if(!vsCanvas.c){vsCanvas.c=canvasOf(256,128);label(vsCanvas.c.getContext('2d'),'VS',128,66,92,'#ffc93c',16)}return vsCanvas.c};
+function mountGL(name){if(!GL)return;const sl=SLOT[name];if(!sl)return;const el=$(sl[0]);GL.mount(el,sl[1]);if(sl[1]==='arena')return;el.classList.add('glon');
+  if(name==='home'){const st=PRE.map(p=>sticker(p.img,p.id,420));ST.heroOk=st.every(Boolean);
+    GL.setShow([{st:st[1],x:0,h:150,phase:0},{st:st[0],x:-150,h:185,phase:1.3},{st:st[2],x:150,h:185,phase:2.6,flip:true}],{vs:vsCanvas()})}
+  else GL.setShow([{st:sticker(ST.cat,myKey(),420),x:0,h:name==='card'?225:215,phase:0}],{spot:true})}
+addEventListener('pointermove',e=>{tilt=clamp((e.clientX/innerWidth-.5)*2,-1,1)*.5});
+addEventListener('deviceorientation',e=>{if(e.gamma!=null)tilt=clamp(e.gamma/40,-1,1)*.6});          // nghiêng điện thoại thì mèo nghiêng theo
+function showLoop(now){const t=now/1000,dt=Math.min(.1,t-lastShow),sc=ST.screen;lastShow=t;
+  if(GL){if(SLOT[sc]&&sc!=='arena'){if(sc==='home'&&!ST.heroOk)mountGL('home');GL.showFrame(tilt);GL.render(dt)}}
+  else if(sc==='home')hero(t);else if(sc==='idea')pedestal($('ped'),t);else if(sc==='card')pedestal($('cardcat'),t);
+  requestAnimationFrame(showLoop)}
 
 // ---- thẻ mèo ----
 const fillBars=()=>document.querySelectorAll('#stats .bar i').forEach(i=>i.style.width=i.dataset.w+'%');
@@ -421,6 +438,7 @@ function stopFight(){cancelAnimationFrame(V.raf);V.raf=0}
 function startFight(oc,oppImg,oppKey,oppName,seed){stopFight();ST.sim=newSim(ST.cfg,oc,seed??(Math.random()*1e9|0));
   Object.assign(V,{fx:[],parts:[],trauma:0,freeze:0,phase:'intro',it:0,said:0,acc:0,last:performance.now(),t:0,sq:[0,0],sqv:[0,0],flash:[0,0],trail:[[],[]],
     lag:ST.sim.f.map(f=>f.hp),ko:null,shown:false,white:0,napT:0,st:[sticker(ST.cat,myKey()),sticker(oppImg,oppKey)]});
+  V.gl=!!GL;if(GL){GL.mount($('courtslot'),'arena');GL.setFighters(V.st[0],V.st[1])}
   $('pa').textContent=ST.name;$('pb').textContent=oppName;$('result').className='panel';V.raf=requestAnimationFrame(frame)}
 function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
   if(e.k==='hit'){const frac=e.amt/f.maxhp,big=frac>.12,mid=frac>.05;
@@ -429,55 +447,64 @@ function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
     if(e.kind==='claw')V.fx.push({k:'slash',x:f.x,y:f.y,t:0,ttl:.32,a:Math.random()*.8-.4});
     V.flash[i]=.13;V.sq[i]=Math.max(V.sq[i],big?.26:.15);
     if(mid){V.trauma=Math.min(1,V.trauma+(big?.55:.3));V.freeze=Math.max(V.freeze,big?.085:.045)}
-    if(big)V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.35,r:74,w:6,c:'255,255,255'})}
+    if(big)V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.35,r:74,w:6,c:'255,255,255'});
+    if(GL){GL.emit('hit',{x:f.x,y:f.y,big,kind:e.kind});if(e.kind==='claw')GL.emit('slash',{x:f.x,y:f.y,a:Math.random()*.8-.4})}}
   else if(e.k==='miss')V.fx.push({k:'num',x:f.x,y:f.y-K.R-30,txt:'TRƯỢT',t:0,ttl:.8,c:'#cfe9ff',s:.9});
   else if(e.k==='roar'){V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.45,r:190,w:8,c:'246,236,210'},{k:'ring',x:f.x,y:f.y,t:-.1,ttl:.5,r:190,w:4,c:'255,255,255'},{k:'rays',x:f.x,y:f.y,t:0,ttl:.4});
-    V.trauma=Math.min(1,V.trauma+.25);V.sq[i]=-.2}
-  else if(e.k==='wall'){V.sq[i]=Math.max(V.sq[i],.2);V.fx.push({k:'puff',x:f.x-e.nx*K.R,y:f.y-e.ny*K.R,t:0,ttl:.4})}
-  else if(e.k==='bump')V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.22,r:36,w:4,c:'255,255,255'});
-  else if(e.k==='cast'){if(e.s==='ghost')V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.4,r:60,w:4,c:'170,220,255'});else if(e.s==='dash'){V.fx.push({k:'puff',x:f.x,y:f.y+K.R*.8,t:0,ttl:.45});V.sq[i]=-.22}}}
+    V.trauma=Math.min(1,V.trauma+.25);V.sq[i]=-.2;GL&&GL.emit('roar',{x:f.x,y:f.y})}
+  else if(e.k==='wall'){V.sq[i]=Math.max(V.sq[i],.2);V.fx.push({k:'puff',x:f.x-e.nx*K.R,y:f.y-e.ny*K.R,t:0,ttl:.4});GL&&GL.emit('puff',{x:f.x-e.nx*K.R,y:f.y-e.ny*K.R})}
+  else if(e.k==='bump'){V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.22,r:36,w:4,c:'255,255,255'});GL&&GL.emit('bump',{x:e.x,y:e.y})}
+  else if(e.k==='cast'){if(e.s==='ghost'){V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.4,r:60,w:4,c:'170,220,255'});GL&&GL.emit('ghost',{x:f.x,y:f.y})}
+    else if(e.s==='dash'){V.fx.push({k:'puff',x:f.x,y:f.y+K.R*.8,t:0,ttl:.45});V.sq[i]=-.22;GL&&GL.emit('dash',{x:f.x,y:f.y})}}}
   S.ev.length=0}
 function beginKO(S){const L=1-S.over,f=S.f[L],w=S.f[S.over],d=Math.hypot(f.x-w.x,f.y-w.y)||1;V.phase='ko';
   if(f.hp>0){V.ko={i:-1,x:0,y:0,vx:0,vy:0,rot:0,t:0};V.fx.push({k:'banner',txt:'HẾT GIỜ',t:0,ttl:1.5,c:'#f6ecd2'});V.trauma=.4;return}      // hết 40 giây: ai còn nhiều máu hơn thì thắng, không ai bị hất văng
   V.ko={i:L,x:f.x,y:f.y,vx:(f.x-w.x)/d*560,vy:(f.y-w.y)/d*560-120,rot:0,t:0};V.white=.55;V.trauma=1;V.sq[S.over]=.3;
   V.fx.push({k:'ring',x:f.x,y:f.y,t:0,ttl:.6,r:260,w:10,c:'255,255,255'},{k:'banner',txt:'K.O.',t:0,ttl:1.5,c:'#ff6f59'});
+  if(GL){GL.emit('ko',{x:f.x,y:f.y});if(S.over===0)GL.emit('confetti')}
   if(S.over===0)for(let i=0;i<70;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=180+Math.random()*320;
     V.parts.push({x:180,y:330,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*TAU,vr:(Math.random()-.5)*14,c:['#ffc93c','#ff6f59','#5fd6a0','#f6ecd2','#8fd6ff'][i%5],ttl:1.6+Math.random()})}}
 function juice(dt,S){V.trauma=Math.max(0,V.trauma-1.5*dt);V.white=Math.max(0,V.white-1.5*dt);V.napT-=dt;
-  for(let i=0;i<2;i++){V.sqv[i]+=(-300*V.sq[i]-15*V.sqv[i])*dt;V.sq[i]+=V.sqv[i]*dt;V.flash[i]-=dt;const f=S.f[i];
+  for(let i=0;i<2;i++){for(let n=Math.ceil(dt/.008),h=dt/n,k=0;k<n;k++){V.sqv[i]+=(-300*V.sq[i]-15*V.sqv[i])*h;V.sq[i]+=V.sqv[i]*h}   // chia nhỏ bước: lò xo co giãn sẽ nổ tung nếu máy chạy dưới 20 khung hình/giây
+    V.sq[i]=clamp(V.sq[i],-.35,.35);V.flash[i]-=dt;const f=S.f[i];
     V.lag[i]=V.lag[i]>f.hp?Math.max(f.hp,V.lag[i]-f.maxhp*.45*dt):f.hp;
     if(V.phase==='play'&&(f.dash>0||f.ghost>0)){V.trail[i].push({x:f.x,y:f.y});if(V.trail[i].length>6)V.trail[i].shift()}else V.trail[i].shift();
-    if(V.napT<=0&&V.phase==='play'&&f.has('nap')&&f.hp<f.maxhp)V.fx.push({k:'z',x:f.x+18,y:f.y-K.R-6,t:0,ttl:1})}
+    if(V.napT<=0&&V.phase==='play'&&f.has('nap')&&f.hp<f.maxhp)V.fx.push({k:'z',x:f.x+18,y:f.y-K.R-6,t:0,ttl:1});
+    if(GL&&V.phase==='play'){if(f.has('nap')&&f.hp<f.maxhp&&Math.random()<dt*10)GL.emit('heal',{x:f.x,y:f.y});if(f.poison>0&&Math.random()<dt*14)GL.emit('bubble',{x:f.x,y:f.y})}}
   if(V.napT<=0)V.napT=.55;
   for(const e of V.fx)e.t+=dt;V.fx=V.fx.filter(e=>e.t<e.ttl);
   for(const p of V.parts){p.vy+=620*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.ttl-=dt}V.parts=V.parts.filter(p=>p.ttl>0)}
-function frame(now){const S=ST.sim,dt=Math.min(.1,(now-V.last)/1000);V.last=now;V.t+=dt;
+function frame(now){const S=ST.sim,dt=Math.min(.1,(now-V.last)/1000);V.last=now;V.t+=dt;V.dt=dt;
   if(V.phase==='intro'){V.it+=dt;if(V.it>.6&&!V.said){V.said=1;V.fx.push({k:'banner',txt:'FIGHT!',t:0,ttl:.75,c:'#ffc93c'})}if(V.it>=1.1)V.phase='play'}
   else if(V.phase==='play'){if(V.freeze>0)V.freeze-=dt;else{V.acc+=dt*ST.speed;let n=0;while(V.acc>=K.dt&&S.over<0&&V.freeze<=0&&n++<20){step(S);V.acc-=K.dt;consume(S)}if(n>=20)V.acc=0}
     if(S.over>=0&&V.freeze<=0)beginKO(S)}
   else{const k=V.ko;k.t+=dt;const sl=k.t<.3?.1:1;k.x+=k.vx*dt*sl;k.y+=k.vy*dt*sl;k.rot+=13*dt*sl;if(k.t>1.3&&!V.shown){V.shown=true;showResult(S)}}
   juice(dt,S);render(S);V.raf=requestAnimationFrame(frame)}
-function render(S){const g=V.g,sh=V.trauma*V.trauma,R=K.R;g.setTransform(1,0,0,1,0,0);g.fillStyle='#17506e';g.fillRect(0,0,796,796);
-  g.setTransform(SC,0,0,SC,sh*9*Math.sin(V.t*61)*SC,sh*7*Math.sin(V.t*47)*SC);
-  if(!V.bg){V.bg=canvasOf(696,696);courtBg(V.bg.getContext('2d'),696,696)}          // nền sân vẽ một lần rồi dùng lại
+function render(S){            // gl: three.js vẽ sân, mèo và hiệu ứng; canvas 2D này chỉ còn là lớp chữ (thanh máu, số, biển chữ) đè lên trên
+  const g=V.g,sh=V.trauma*V.trauma,R=K.R,gl=V.gl,ox=sh*9*Math.sin(V.t*61),oy=sh*7*Math.sin(V.t*47),z=gl?1/(1-GL.kick):1;g.setTransform(1,0,0,1,0,0);
+  if(gl)g.clearRect(0,0,796,796);else{g.fillStyle='#17506e';g.fillRect(0,0,796,796)}
+  g.setTransform(SC*z,0,0,SC*z,(ox+180*(1-z))*SC,(oy+180*(1-z))*SC);
+  if(!gl){if(!V.bg){V.bg=canvasOf(696,696);courtBg(V.bg.getContext('2d'),696,696)}          // nền sân vẽ một lần rồi dùng lại
   g.save();g.beginPath();g.roundRect(6,6,348,348,14);g.clip();g.drawImage(V.bg,6,6,348,348);g.restore();
   g.lineWidth=4;g.strokeStyle='#f6ecd2';g.beginPath();g.roundRect(6,6,348,348,14);g.stroke();
   for(const s of S.shots){for(let j=3;j>=0;j--){g.save();g.translate(s.x-s.vx*.012*j,s.y-s.vy*.012*j);g.rotate(V.t*24+j);g.globalAlpha=j?.22/j:1;g.fillStyle='#f6ecd2';g.strokeStyle='#14202b';g.lineWidth=2;
-      g.beginPath();for(let q=0;q<8;q++){const rr=q%2?4:11,a=q/8*TAU;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();if(!j)g.stroke();g.restore()}}
-  const order=[0,1].sort((a,b)=>S.f[a].y-S.f[b].y);
+      g.beginPath();for(let q=0;q<8;q++){const rr=q%2?4:11,a=q/8*TAU;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();if(!j)g.stroke();g.restore()}}}
+  const order=[0,1].sort((a,b)=>S.f[a].y-S.f[b].y),glc=[null,null];
   for(const i of order){const f=S.f[i],st=V.st[i],h=R*2.75;let x=f.x,y=f.y,a=1,rot=Math.sin(V.t*5+i*2)*.04,flip=f.vx<0;
     if(V.phase==='intro'){const u=back(V.it/.6);x=(i?430:-70)+(f.x-(i?430:-70))*u;flip=!!i}
     if(V.ko&&V.ko.i===i){x=V.ko.x;y=V.ko.y;rot=V.ko.rot;a=clamp(1-(V.ko.t-.55)/.6,0,1)}
+    if(gl)glc[i]={x,y,h,q:V.sq[i],rot,flip,alpha:a,flash:V.flash[i],ghost:f.ghost>0,shield:f.has('shield')&&!V.ko,visible:a>0,shadow:a>=1};else{
     if(a>=1)shadow(g,x,y+R*1.12,R*.95,R*.26,.28);
     V.trail[i].forEach((p,j)=>put(g,st,p.x,p.y,h,{a:.07*(j+1),flip}));
     if(f.has('shield')&&!V.ko){g.save();g.translate(x,y);g.rotate(V.t*1.6);g.setLineDash([16,10]);g.lineWidth=3.5;g.strokeStyle=`rgba(255,220,110,${.65+.35*Math.max(0,V.flash[i]*7)})`;g.beginPath();g.arc(0,0,R+10,0,TAU);g.stroke();g.restore()}
     put(g,st,x,y,h,{q:V.sq[i],rot,flip,a:a*(f.ghost>0?.36:1),flash:V.flash[i]});
-    if(f.poison>0&&a>=1){for(let j=0;j<4;j++){const u=(V.t*1.3+j*.25)%1;g.fillStyle=`rgba(120,235,110,${.9*(1-u)})`;g.strokeStyle='rgba(20,60,30,.6)';g.lineWidth=1.5;g.beginPath();g.arc(x-22+j*15+Math.sin(V.t*5+j)*3,y-R*.4-u*34,5-u*2,0,TAU);g.fill();g.stroke()}}
+    if(f.poison>0&&a>=1){for(let j=0;j<4;j++){const u=(V.t*1.3+j*.25)%1;g.fillStyle=`rgba(120,235,110,${.9*(1-u)})`;g.strokeStyle='rgba(20,60,30,.6)';g.lineWidth=1.5;g.beginPath();g.arc(x-22+j*15+Math.sin(V.t*5+j)*3,y-R*.4-u*34,5-u*2,0,TAU);g.fill();g.stroke()}}}
     if(!(V.ko&&V.ko.i===i)&&V.phase!=='intro'){const w=74,bx=clamp(x-w/2,12,274),by=Math.max(26,y-R-30),p=clamp(f.hp/f.maxhp,0,1),pl=clamp(V.lag[i]/f.maxhp,0,1);
       g.fillStyle='#14202b';g.beginPath();g.roundRect(bx-2.5,by-2.5,w+5,14,5);g.fill();g.fillStyle='#3a2a2a';g.beginPath();g.roundRect(bx,by,w,9,3);g.fill();
       g.fillStyle='#fff';g.beginPath();g.roundRect(bx,by,w*pl,9,3);g.fill();g.fillStyle=i?'#ff8a5c':'#5fd6a0';g.beginPath();g.roundRect(bx,by,w*p,9,3);g.fill();
       label(g,String(Math.max(0,Math.ceil(f.hp))),bx+w/2,by-10,13,'#fff',3.5)}}
-  for(const e of V.fx){const u=e.t/e.ttl;if(e.t<0)continue;
+  if(gl){GL.arena({cats:glc,trails:V.trail,shots:S.shots,shake:{x:ox,y:oy}});GL.render(V.dt||.016)}
+  for(const e of V.fx){const u=e.t/e.ttl;if(e.t<0||(gl&&e.k!=='num'&&e.k!=='z'&&e.k!=='banner'))continue;
     if(e.k==='num'){const s=e.s*(e.t<.14?back(e.t/.14):1);g.globalAlpha=clamp((1-u)*3,0,1);label(g,e.txt,e.x,e.y-out(u)*26,17*s,e.c,4.5);g.globalAlpha=1}
     else if(e.k==='ring'){g.strokeStyle=`rgba(${e.c},${1-u})`;g.lineWidth=e.w*(1-u)+.5;g.beginPath();g.arc(e.x,e.y,e.r*out(u),0,TAU);g.stroke()}
     else if(e.k==='spark'){g.strokeStyle=`rgba(255,244,200,${1-u})`;g.lineWidth=3.5*(1-u)+.5;g.lineCap='round';for(let j=0;j<e.n;j++){const a=e.a0+j/e.n*TAU,r0=e.r*out(u)*.55+10,r1=e.r*out(u)+12;g.beginPath();g.moveTo(e.x+Math.cos(a)*r0,e.y+Math.sin(a)*r0);g.lineTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);g.stroke()}}
@@ -488,7 +515,7 @@ function render(S){const g=V.g,sh=V.trauma*V.trauma,R=K.R;g.setTransform(1,0,0,1
     else if(e.k==='z'){g.globalAlpha=1-u;label(g,'Z',e.x+Math.sin(e.t*5)*5+u*10,e.y-u*30,11+u*8,'#d8f3ff',3);g.globalAlpha=1}
     else if(e.k==='banner'){const s=e.t<.22?back(e.t/.22):1+u*.06;g.globalAlpha=clamp((1-u)*4,0,1);g.save();g.translate(180,150);g.rotate(-.06);g.scale(s,s);label(g,e.txt,0,0,64,e.c,12);g.restore();g.globalAlpha=1}}
   if(V.phase==='play'){const left=Math.max(0,Math.ceil(K.maxT-S.t));label(g,String(left),180,24,left<=10?20:16,left<=10?'#ff7a63':'#f6ecd2',4)}
-  for(const p of V.parts){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=clamp(p.ttl*2,0,1);g.fillStyle=p.c;g.fillRect(-5,-3,10,6);g.restore()}
+  if(!gl)for(const p of V.parts){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=clamp(p.ttl*2,0,1);g.fillStyle=p.c;g.fillRect(-5,-3,10,6);g.restore()}
   if(V.white>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,255,255,${V.white})`;g.fillRect(0,0,796,796)}}
 function showResult(S){const me=S.over===0,w=S.f[S.over];$('rtitle').textContent=me?'THẮNG!':'THUA RỒI';
   const l=S.f[1-S.over],a=me?ST.name:ST.oppName,b=me?ST.oppName:ST.name;
@@ -512,7 +539,7 @@ const CMDS={
  export_card:{d:'Tải thẻ mèo',a:{},run:()=>dl(cardCanvas().toDataURL('image/png'),'the-meo.png')},
  get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
-window.CatCustom={fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
+window.CatCustom={get gl(){return GL},fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s=real(cf),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed},col={hp:'#35b57c',dmg:'#e9503a',spd:'#3a9bd6'};
   x.fillStyle='#14202b';x.beginPath();x.roundRect(0,0,640,900,36);x.fill();x.fillStyle='#f6ecd2';x.beginPath();x.roundRect(8,8,624,884,30);x.fill();
@@ -542,7 +569,7 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 $('edit').onclick=e=>{const r=e.target.getBoundingClientRect();busy(()=>run('cut_tap',{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}))};
 $('undo').onclick=()=>busy(()=>run('cut_undo'));$('recut').onclick=()=>busy(()=>run('cut_reset'));$('savepng').onclick=()=>ST.cat&&run('export_png');$('cutnext').onclick=()=>go('idea');
 $('traits').innerHTML=CHIPS.map(([t,k],i)=>`<button class="btn trait" data-k="${k}">${icon(TRAIT_ICON[i])}<span>${t}</span></button>`).join('');
-const make=text=>busyThen('Đang cân lực chiến…',async()=>{$('idea').value=text;const r=await run('set_idea',{text});go('card');if(!r.matched)toast('Bản thử chưa hiểu ý tưởng này nên chọn chiêu ngẫu nhiên. AI thật sẽ đọc được.')});
+const make=text=>busyThen('Đang cân lực chiến…',async()=>{$('idea').value=text;const r=await run('set_idea',{text});go('card');if(GL){GL.flashShow();GL.emit('sparkle',{x:180,y:190})}if(!r.matched)toast('Bản thử chưa hiểu ý tưởng này nên chọn chiêu ngẫu nhiên. AI thật sẽ đọc được.')});
 $('traits').onclick=e=>{const b=e.target.closest('[data-k]');if(b)make(b.dataset.k)};$('make').onclick=()=>make($('idea').value.trim());$('idea').onkeydown=e=>{if(e.key==='Enter')make($('idea').value.trim())};
 $('name').oninput=e=>run('set_name',{name:e.target.value});
 $('sliders').onchange=e=>{const k=e.target.dataset.k;if(k)busyThen('Đang cân lại lực chiến…',()=>run('set_stat',{key:k,value:+e.target.value}))};
@@ -553,7 +580,7 @@ $('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent);toa
 $('usecode').onclick=()=>{if(!ST.cfg||!ST.cat)toast('Hãy tạo hoặc chọn một con mèo trước.');else if(!run('fight',{code:$('incode').value}))toast('Mã không đúng, hoặc mèo đó vượt khoảng lực chiến cho phép.')};
 try{const sv=JSON.parse(localStorage.getItem('catcustom')||'null');if(sv&&sv.cat&&sv.cfg&&sv.cfg.skills&&sv.cfg.skills.length<=MAXSK){const im=new Image();im.onload=()=>{const c=canvasOf(im.width,im.height);c.getContext('2d').drawImage(im,0,0);
     $('mine').style.display='block';$('mine').textContent='Chơi tiếp với '+sv.name;$('mine').onclick=()=>busyThen('Đang gọi mèo ra sân…',async()=>{ST.cat=c;ST.catVer=(ST.catVer||0)+1;ST.cfg=sv.cfg;ST.name=sv.name;ST.idea=sv.idea||'';ST.preset=true;await settle(ST.cfg);showCard();go('card')})};im.src=sv.cat}}catch(e){}
-ST.screen='home';document.fonts?.load('900 20px BVP');requestAnimationFrame(showLoop);
+ST.screen='home';document.fonts?.load('900 20px BVP').then(()=>{vsCanvas.c=null;ST.heroOk=false});mountGL('home');requestAnimationFrame(showLoop);
 setTimeout(()=>{measuredA(PRE[0].cfg)},1200);          // khởi động sẵn các luồng nền và đo trước một con, để lần cân đầu tiên không chậm
 if(Q.has('img'))busy(async()=>{await run('load_image',{url:Q.get('img')});if(Q.has('idea')){go('idea');await make(Q.get('idea'))}window.__done=true});
 </script></body></html>

@@ -21,6 +21,9 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
   `index.html`, hệ số từ `tools/fit_cat_power.py`). Đổi luật trận đấu thì chạy lại tool và dán hệ số mới.
 - Trận đấu ở đây không đăng Shorts, nên không áp các quy tắc video (độ dài 25 giây, nhịp, hook). Trận chậm cũng được.
 - Giao diện phải trông như game thật, cùng bộ nhận diện với video của kênh (sân xanh biển, bảng kem viền mực, nút vàng).
+- 2026-11-30: "giữ nguyên tất cả mèo lẫn kĩ năng, vfx làm lại bằng three js cho đẹp thôi, nó chú trọng nhất là làm custom mèo".
+  Nghĩa là: không đổi mèo, chiêu hay luật; phần hình và hiệu ứng làm bằng three.js (`src/stage3d.js`); và việc quan trọng nhất
+  của game là trải nghiệm tự tạo mèo, nên công sức làm đẹp ưu tiên cho các màn tạo mèo (ảnh, ý tưởng, thẻ mèo) trước sân đấu.
 
 ## Chưa thật trong bản hiện tại
 
@@ -42,6 +45,9 @@ nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm
 - Mọi thao tác của người chơi là một lệnh trong `CMDS` (`window.CatCustom.run(tên, tham số)`); nút bấm và agent AI dùng
   chung bộ lệnh đó. Thêm tính năng thì thêm lệnh trước, rồi mới nối nút.
 - Phần hình và hiệu ứng không được đổi kết quả trận đấu (luật nằm trong khối SIM).
+- Hình vẽ bằng three.js nằm ở `src/stage3d.js`; canvas 2D trong `index.html` là lớp chữ (thanh máu, số, biển chữ) và là bản dự
+  phòng khi máy không có WebGL (`?gl=0` để thử). Thêm hiệu ứng thì thêm ở cả hai, hoặc ghi rõ bản 2D không có.
+- Chụp ảnh kiểm tra phần hình thì mở với `?q=high` (khoá chất lượng cao; mặc định game tự hạ chất lượng khi máy chậm).
 - Kiểm tra bằng Chrome không giao diện (Playwright) và xem ảnh chụp trước khi báo là xong.
 - Không thêm dòng Co-Authored-By của Claude vào commit. Chỉ commit khi được yêu cầu.
 - Không in hay lưu khoá API vào file.

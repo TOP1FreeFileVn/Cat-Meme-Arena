@@ -21,6 +21,7 @@ rồi mở `http://127.0.0.1:8778/`.
 | `index.html` | Toàn bộ game: giao diện, cắt nền, luật trận đấu, công thức lực chiến, bộ lệnh `CMDS` |
 | `assets/cats/<id>/000.png` | Ba mèo có sẵn (Pop Cat, Clap Cat, Giga Cat), chép từ `../catmeme`; nguồn ở `SOURCES.md` cạnh ảnh |
 | `assets/fonts/` | Be Vietnam Pro Black (OFL), giấy phép cạnh file |
+| `src/stage3d.js` | Phần hình bằng three.js: sân đấu, mèo, hiệu ứng, khung trưng bày mèo. Chỉ vẽ, không chứa luật |
 | `tools/fit_cat_power.py` | Tính hệ số công thức lực chiến từ chính mô phỏng trong `index.html` |
 | `tools/serve.py` | Máy chủ chạy thử (gửi header cho phép chạy nhiều luồng) |
 | `tools/smoke_test.py` | Bài kiểm tra tự động bằng Chrome không giao diện |
@@ -32,6 +33,7 @@ rồi mở `http://127.0.0.1:8778/`.
 | Thành phần | Ở đâu | Giấy phép | Dùng để |
 |---|---|---|---|
 | Transformers.js 3.8.1 (Hugging Face) kèm ONNX Runtime Web (Microsoft) | `vendor/transformers/` | Apache-2.0 / MIT | Chạy model trong trình duyệt |
+| three.js 0.186.1 | `vendor/three/` | MIT | Vẽ sân đấu, mèo và hiệu ứng bằng WebGL |
 | U²-Netp `BritishWerewolf/U-2-Netp` | `models/` | Apache-2.0 | Tự cắt mèo khỏi nền (4,6 MB, khoảng 1 giây) |
 | SlimSAM `Xenova/slimsam-77-uniform` | `models/` | Apache-2.0 | Sửa bản cắt theo điểm chạm (khoảng 14 MB, chỉ tải khi cần) |
 

@@ -25,6 +25,7 @@ Ba con số (ngưỡng do Gemini đề xuất, chưa kiểm chứng; xem `game_b
 |---|---|---|---|---|
 | 1 | **Nền móng**: thư viện và model nằm trong dự án (không phụ thuộc CDN), có bài kiểm tra tự động | `smoke_test.py` PASS, không có yêu cầu nào ra ngoài dự án | Đồng ý tạo git | Xong 2026-11-30 |
 | 2 | **Chạy tốt trên điện thoại**: cắt nền và cân lực chiến đủ nhanh, giao diện vừa màn hình, chụp ảnh trực tiếp | Trên máy giả lập chậm 4 lần: cắt lần đầu dưới 20 giây, tạo thẻ dưới 2 giây. Chủ dự án thử trên điện thoại thật thấy ổn | Thử trên điện thoại thật | Phần mềm xong 2026-11-30; chờ thử trên điện thoại thật |
+| 2b | **Đồ hoạ three.js**, ưu tiên các màn tạo mèo (chủ dự án 2026-11-30: giữ nguyên mèo và chiêu, làm lại hiệu ứng bằng three.js, chú trọng nhất là custom mèo) | Sân đấu, mèo, hiệu ứng và khung trưng bày vẽ bằng three.js; kiểm tra tự động vẫn đạt; có bản 2D dự phòng | Xem và góp ý | Bản đầu xong 2026-11-30 |
 | 3 | **AI thật đọc ý tưởng**: server nhỏ giữ key, AI trả về đúng khuôn chỉ số và chiêu, từ chối ý tưởng mượn nhân vật có chủ, giới hạn lượt | Gõ ý tưởng lạ ra mèo hợp ý; ý tưởng "mèo Pikachu" bị từ chối; key không nằm trong trang | Chọn AI nào cho bản thật, cấp key | |
 | 4 | **Vòng lặp với Shorts**: link `?c=CAT-...` mở thẳng trận thách đấu Boss, bảng "mèo của tuần", gửi mèo (ảnh + mã) cho kênh | Mở link từ điện thoại vào trận trong 2 chạm | Cách nhận mèo người chơi gửi | |
 | 5 | **Âm thanh**: tiếng va chạm, chiêu, thắng thua, bằng bản ghi CC0 có ghi nguồn | Mỗi tiếng có `SOURCES.md`; có nút tắt tiếng | Nghe và duyệt | |
@@ -89,3 +90,17 @@ trang không chạy nhiều luồng được nên đây là trường hợp ch�
 
 Còn yếu: ảnh mờ, độ phân giải thấp thì bản cắt tự động hay thiếu một phần (ví dụ mảng lông tối trên đầu), người chơi phải
 chạm thêm; lần chạm sửa đầu tiên trên điện thoại chậm.
+
+### Bước 2b, 2026-11-30 (đồ hoạ three.js, bản đầu)
+
+- Chép three.js 0.186.1 (MIT) vào `vendor/three/`, ghi nguồn và SHA-256.
+- `src/stage3d.js`: một canvas WebGL duy nhất chuyển giữa các khung. Luật trận đấu không đổi (cùng hạt giống cho cùng kết quả:
+  trận kiểm tra vẫn là "Pop Cat hạ Clap Cat, còn 202 máu sau 14,8 giây").
+- Khung trưng bày mèo (màn chính, màn ý tưởng, thẻ mèo): mèo sticker đứng trong không gian 3D, xoay nhẹ và nghiêng theo chuột hoặc
+  theo độ nghiêng điện thoại, có đèn rọi, đĩa sáng dưới chân, bụi sáng bay, vệt bóng lướt qua sticker; lúc ra thẻ có chớp sáng.
+- Sân đấu: mặt sân có vệt sáng lăn tăn, tia lửa và vòng sóng toả sáng khi trúng đòn, vết cào, khiên dạng bong bóng, bóng mờ khi
+  húc hoặc tàng hình, phi tiêu có vệt sáng, bọt độc, hạt hồi máu, K.O. có vòng nổ và pháo giấy xoay 3D.
+- Chữ (thanh máu, số sát thương, FIGHT!, K.O.) vẫn vẽ bằng canvas 2D đè lên trên cho nét.
+- Tự hạ chất lượng khi máy chậm (giảm độ nét, rồi tắt toả sáng). Không có WebGL thì dùng bản vẽ 2D cũ.
+- Sửa lỗi có sẵn từ trước: lò xo co giãn của mèo bị "nổ" khi máy chạy dưới khoảng 20 khung hình/giây, làm mèo biến mất.
+- Chưa làm: âm thanh; hiệu ứng riêng cho từng ý tưởng trên thẻ mèo; đo tốc độ khung hình trên điện thoại thật.
