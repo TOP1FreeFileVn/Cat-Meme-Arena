@@ -30,6 +30,11 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
   tự chỉnh sức mạnh, dáng vẻ, danh tính); thu tiền đặt ngay trong phần tạo mèo. Hiện có: món Dáng vẻ (viền, hào quang, phụ kiện)
   mở bằng xu, xu kiếm khi đấu, mua xu bằng tiền thật chưa nối. Món trả tiền không bao giờ đổi lực chiến.
 
+- 2026-11-30: lấy từ Mii Fighter của Super Smash Bros đúng một điểm: "chiêu chia theo ô". Mèo người chơi tạo có hai ô (Tấn công:
+  Cào, Phi tiêu, Húc, Gầm, Độc; Hộ thân: Khiên, Ngủ hồi máu, Tàng hình), mỗi ô chọn một chiêu hoặc bỏ trống. Tám chiêu và luật của
+  chúng không đổi. Chủ dự án KHÔNG chọn: loại võ sĩ, mũ và trang phục tách ô, đội mèo đã lưu. Chỉ học cách làm, không chép hình hay
+  giao diện của Nintendo.
+
 ## Chưa thật trong bản hiện tại
 
 - AI chấm ý tưởng chưa có: ô "ý tưởng" trong mục Danh tính chỉ lưu lại. Tám "kiểu chọn nhanh" là quy tắc từ khoá, không phải AI.

@@ -104,6 +104,24 @@ def main() -> int:
         st = pg.evaluate("window.CatCustom.run('get_state')")
         print(f"cut -> workshop {enter_s:.1f} s, quick style -> new stats {card_s:.1f} s | {st['name']} | power {st['power']} | code {st['code']}")
 
+        # move slots: one move per slot, picking another replaces it, "empty" clears the slot, power stays in range
+        pg.click("#moves [data-slot=atk][data-skill=dart]")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('dart')", timeout=60000)
+        pg.click("#moves [data-slot=def][data-skill=ghost]")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('ghost')", timeout=60000)
+        mv1 = pg.evaluate("window.CatCustom.run('get_state')")
+        pg.click("#moves [data-slot=atk][data-skill=roar]")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('roar')", timeout=60000)
+        pg.click("#moves [data-slot=def][data-skill='']")
+        pg.wait_for_function("!window.CatCustom.run('get_state').cfg.skills.includes('ghost')", timeout=60000)
+        mv2 = pg.evaluate("window.CatCustom.run('get_state')")
+        pg.wait_for_timeout(400)
+        pg.screenshot(path=str(out / "5b_workshop_moves.png"))
+        moves_ok = (sorted(mv1["cfg"]["skills"]) == ["dart", "ghost"] and mv2["cfg"]["skills"] == ["roar"]
+                    and 950 <= mv1["power"] <= 1050 and 950 <= mv2["power"] <= 1050)
+        print(f"move slots: {mv1['cfg']['skills']} (power {mv1['power']}) -> {mv2['cfg']['skills']} (power {mv2['power']})")
+        st = mv2
+
         # look tab: free items apply, a locked item needs coins, buying takes coins
         pg.click("#tabs [data-tab=look]")
         pg.click("#rims [data-id=gold]")
@@ -121,7 +139,7 @@ def main() -> int:
         pg.screenshot(path=str(out / "6b_workshop_id.png"))
         look_ok = (look1["look"]["rim"] == "gold" and look1["look"]["aura"] == "fire" and [a["id"] for a in look1["look"]["acc"]] == ["glasses"]
                    and look1["coins"] == st["coins"] and look2["look"]["rim"] == "neon" and look2["coins"] == st["coins"] - 60 and look2["power"] == st["power"])
-        print(f"look: {look2['look']['rim']} rim, {look2['look']['aura']} aura, {[a['id'] for a in look2['look']['acc']]}, coins {look1['coins']} -> {look2['coins']}")
+        print(f"look: {look2['look']['rim']} rim, {look2['look']['aura']} aura, {[a['id'] for a in look2['look']['acc']]}, coins {look1['coins']} -> {look2['coins']}, power {st['power']} -> {look2['power']}")
         pg.evaluate("window.CatCustom.run('fight',{id:'giga',seed:3})")
         pg.wait_for_timeout(2500)
         pg.screenshot(path=str(out / "6c_fight_custom.png"))
@@ -154,6 +172,8 @@ def main() -> int:
         problems.append("share code does not decode back to the same cat")
     if not bad_code:
         problems.append("a garbage code was accepted")
+    if not moves_ok:
+        problems.append(f"move slots: got {mv1['cfg']['skills']} power {mv1['power']}, then {mv2['cfg']['skills']} power {mv2['power']}")
     if not look_ok:
         problems.append(f"look / wallet check failed: before {look1['look']} coins {look1['coins']}, after {look2['look']} coins {look2['coins']}")
     for name, v in (("normal", share), ("hard", hard_share)):

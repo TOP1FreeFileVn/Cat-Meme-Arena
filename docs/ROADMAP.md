@@ -120,3 +120,14 @@ Chủ dự án: "phần AI chỉ đánh giá ý tưởng; 90% nên làm tốt ph
 - Sửa lỗi: khung hình đầu tiên của trận có thể cho khoảng thời gian âm, làm vòng lặp tạo hạt hào quang chạy mãi và treo trang.
 - Chưa làm: mã chia sẻ mang theo dáng vẻ; nhiều ô chứa mèo; hiệu ứng ra sân và ăn mừng; kéo thả phụ kiện trực tiếp trên hình;
   bản vẽ 2D dự phòng không có hào quang.
+
+### Bước 2c tiếp, 2026-11-30 (chiêu chia theo ô)
+
+Chủ dự án lấy Super Smash Bros (Mii Fighter) làm mẫu và chọn đúng một điểm: chiêu chia theo ô.
+
+- Mục Sức mạnh: hai ô chiêu, mỗi ô là một lưới thẻ có biểu tượng, tên và mô tả; chọn một thẻ hoặc "Bỏ trống".
+  Tấn công: Cào, Phi tiêu, Húc, Gầm, Độc. Hộ thân: Khiên, Ngủ hồi máu, Tàng hình.
+- Chiêu, luật trận đấu và công thức lực chiến không đổi. Ba mèo có sẵn và mã của người khác không bị ràng buộc theo ô
+  (Clap Cat vẫn có Gầm + Húc, Giga Cat vẫn có Khiên + Ngủ hồi máu), giống các nhân vật có sẵn của Smash không theo luật Mii.
+- Mèo mới vào xưởng với Cào + Khiên. Đổi chiêu và đổi chỉ số giờ làm trên bản sao, cân xong mới áp dụng.
+- Bài kiểm tra thêm phần ô chiêu: chọn, thay, bỏ trống; lực chiến vẫn trong khoảng.

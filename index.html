@@ -103,6 +103,10 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
 .chip{display:inline-flex;align-items:center;gap:6px}.chip .ic{width:16px;height:16px}.chip i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
 .chip.lock{background:#e4d8b8;color:#6b6453}.chip .pr{font-weight:900;color:#8a5a00}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.move{appearance:none;display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fffaf0;padding:7px 8px;font:600 11.5px/1.25 system-ui;color:var(--ink);cursor:pointer;min-width:0}
+.move b{display:block;font:900 13.5px var(--head)}.move .ic{flex:none;width:30px;height:30px;padding:5px;border-radius:9px;border:2px solid var(--ink);background:var(--cream2)}
+.move.on{background:#ffe9a8;box-shadow:0 3px 0 var(--ink)}.move.on .ic{background:var(--gold)}
 .say{margin:0;text-align:center;color:#ffe9a8;font:700 14px system-ui;min-height:20px}
 /* sân đấu */
 .vsbar{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -154,10 +158,9 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
       <div class="tabpane on" id="tab-power">
         <h4>Chọn nhanh một kiểu</h4><div class="pick" id="traits"></div>
         <h4>Chỉ số</h4><div id="sliders"></div>
-        <h4>Chiêu (tối đa 2)</h4><div class="pick" id="skillpick"></div>
-        <div id="skillsout" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="moves" style="display:flex;flex-direction:column;gap:8px"></div>
         <p class="note" id="lcnote"></p>
-        <p class="note">Kéo một chỉ số thì hai chỉ số kia tự co lại để lực chiến giữ nguyên. Thêm chiêu thì chỉ số thấp đi.</p>
+        <p class="note">Kéo một chỉ số thì hai chỉ số kia tự co lại để lực chiến giữ nguyên. Chọn chiêu thì chỉ số thấp đi; bỏ trống một ô thì chỉ số cao lên.</p>
       </div>
       <div class="tabpane" id="tab-look">
         <h4>Viền sticker</h4><div class="pick" id="rims"></div>
@@ -205,6 +208,9 @@ const SKILLS={claw:{n:'Cào',d:'Va chạm đau hơn 40%'},dart:{n:'Phi tiêu',d:
  nap:{n:'Ngủ hồi máu',d:'Tự hồi 14 máu mỗi giây'},ghost:{n:'Tàng hình',d:'4,5 s một lần, không dính đòn trong 1,6 s'},
  poison:{n:'Độc',d:'Va chạm làm đối thủ mất máu dần 3 s'},shield:{n:'Khiên',d:'Giảm 30% sát thương nhận vào'}};
 const SK=Object.keys(SKILLS),MAXSK=2,PMAX=127;
+// Chiêu chia theo ô (chủ dự án 2026-11-30, theo cách chọn đòn của Mii Fighter trong Super Smash Bros): mèo người chơi tạo có hai ô,
+// mỗi ô chọn một chiêu hoặc bỏ trống. Tám chiêu và luật của chúng không đổi. Mèo có sẵn và mã của người khác không bị ràng buộc này.
+const SLOTS={atk:{n:'Tấn công',o:['claw','dart','dash','roar','poison']},def:{n:'Hộ thân',o:['shield','nap','ghost']}},slotOf=k=>SLOTS.atk.o.includes(k)?'atk':'def';
 const STATS={hp:'Máu',dmg:'Sát thương',spd:'Tốc độ'};   // tốc độ: mèo nhanh hơn đối thủ thì va chạm đau hơn
 const real=c=>({maxhp:380+c.hp*18,dmg:30+c.dmg*2.4,speed:150+c.spd*4});
 // ---- LỰC CHIẾN (chủ dự án 2026-11-29: "sẽ có công thức để mèo tạo ra trong một khoảng lực chiến") ----
@@ -228,8 +234,8 @@ const RULES=[{re:/béo|mập|(^|\s)ú(\s|$)|fat|chonk|mũm/i,w:{hp:3},sk:'shield
  {re:/gầm|hét|mồm|kêu|ồn|gào/i,w:{dmg:1},sk:'roar',nm:'To Mồm'},{re:/húc|lao|trâu|bò|dash|đâm/i,w:{dmg:2},sk:'dash',nm:'Trâu'}];
 async function fromIdea(text){            // BẢN THỬ: quy tắc từ khoá. Bản thật: AI đọc ý tưởng (và ảnh) rồi trả về đúng khuôn này.
   const hit=RULES.filter(r=>r.re.test(text)),w={hp:4,dmg:4,spd:4};let skills=[],names=[];
-  for(const r of hit){for(const k in r.w)w[k]+=r.w[k];if(skills.length<MAXSK&&!skills.includes(r.sk)){skills.push(r.sk);names.push(r.nm)}}
-  if(!skills.length){const h=hash(text||'meo');skills=[SK[h%SK.length]];const b=SK[(h>>>8)%SK.length];if(b!==skills[0])skills.push(b);names=['Bí Ẩn']}
+  for(const r of hit){for(const k in r.w)w[k]+=r.w[k];if(skills.length<MAXSK&&!skills.some(k=>slotOf(k)===slotOf(r.sk))){skills.push(r.sk);names.push(r.nm)}}
+  if(!skills.length){const h=hash(text||'meo');skills=[SLOTS.atk.o[h%5]];if((h>>>8)%3)skills.push(SLOTS.def.o[(h>>>12)%3]);names=['Bí Ẩn']}
   const c=await settle({hp:w.hp*8,dmg:w.dmg*8,spd:w.spd*8,skills});return{cfg:c,name:'Mèo '+names.join(' '),matched:hit.length>0}}
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 function encode(c){let m=0;c.skills.forEach(s=>m|=1<<SK.indexOf(s));let v=((c.hp*128+c.dmg)*128+c.spd)*256+m,ck=v%31,s='';
@@ -386,7 +392,7 @@ function drawEdit(){const cv=$('edit'),g=cv.getContext('2d'),s=ST.src;if(!s)retu
 const ICON={claw:'<path d="M6 4l4 16M11 3l3 17M16 4l2 14"/>',dart:'<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
  dash:'<path d="M3 8h8M2 12h11M3 16h8M15 6l6 6-6 6"/>',roar:'<path d="M4 9v6h3l5 4V5L7 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',
  nap:'<path d="M5 6h7l-7 8h7M14 12h5l-5 6h5"/>',ghost:'<path d="M5 21V10a7 7 0 0114 0v11l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 10.5v.5M14.5 10.5v.5"/>',
- poison:'<path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
+ poison:'<path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/>',none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const TRAIT_ICON=['shield','dart','nap','claw','ghost','roar','dash','poison'];           // cùng thứ tự với CHIPS
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
@@ -472,9 +478,9 @@ function showLoop(now){const t=now/1000,dt=Math.min(.1,t-lastShow),sc=ST.screen;
 const fillBars=()=>document.querySelectorAll('#stats .bar i').forEach(i=>i.style.width=i.dataset.w+'%');
 function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed};
   if(document.activeElement!==$('name'))$('name').value=ST.name;if(document.activeElement!==$('say'))$('say').value=ST.look.say||'';if(document.activeElement!==$('idea'))$('idea').value=ST.note||'';
-  $('skillsout').innerHTML=c.skills.length?c.skills.map(k=>`<div class="skill">${icon(k)}<span><b>${SKILLS[k].n}</b>${SKILLS[k].d}</span></div>`).join(''):'<p class="note">Không có chiêu: toàn bộ sức mạnh dồn vào chỉ số.</p>';
+  $('moves').innerHTML=Object.entries(SLOTS).map(([sl,S])=>`<h4>Ô ${S.n}: chọn một</h4><div class="moves">`+S.o.map(k=>`<button class="move ${c.skills.includes(k)?'on':''}" data-slot="${sl}" data-skill="${k}">${icon(k)}<span><b>${SKILLS[k].n}</b>${SKILLS[k].d}</span></button>`).join('')
+    +`<button class="move ${c.skills.some(k=>slotOf(k)===sl)?'':'on'}" data-slot="${sl}" data-skill="">${icon('none')}<span><b>Bỏ trống</b>Dồn sức vào chỉ số</span></button></div>`).join('');
   $('sliders').innerHTML=Object.keys(STATS).map(k=>`<div class="stat"><span>${STATS[k]}</span><input type="range" min="0" max="${PMAX}" value="${c[k]}" data-k="${k}"><b>${val[k]}</b></div>`).join('');
-  $('skillpick').innerHTML=SK.map(k=>`<span class="chip ${c.skills.includes(k)?'on':''}" data-s="${k}" title="${SKILLS[k].d}">${icon(k)}${SKILLS[k].n}</span>`).join('');
   ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;
   const note=w=>`Mọi con mèo đều được chỉnh về lực chiến ${LC.min} đến ${LC.max}.`+(w==null?'':` Con này thắng ${Math.round(w*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`);
   $('lcnote').textContent=note();clearTimeout(showCard.t);showCard.t=setTimeout(()=>{if(ST.cfg===c){ST.win=winRate(c);$('lcnote').textContent=note(ST.win)}},500);
@@ -486,7 +492,7 @@ function renderLook(){const L=ST.look,chip=(kind,id,on,pre='')=>{const it=SHOP[k
   const a=L.acc.find(a=>a.id===ST.accSel),row=(n,k,lo,hi,v)=>`<div class="stat"><span>${n}</span><input type="range" min="${lo}" max="${hi}" value="${v}" data-a="${k}"><b></b></div>`;
   $('accadj').hidden=!a;if(a&&document.activeElement?.dataset?.a===undefined)$('accadj').innerHTML=`<h4>Chỉnh ${ACCS[a.id].n}</h4>`+row('Ngang','dx',-40,40,Math.round(a.dx*100))+row('Dọc','dy',-30,30,Math.round(a.dy*100))+row('Cỡ','s',50,220,Math.round(a.s*100))}
 async function enterShop(){            // từ màn cắt ảnh vào xưởng: mèo mới thì cho sẵn một bộ cân bằng để chơi được ngay
-  if(!ST.cfg||ST.cfgFromPreset)await busyThen('Đang cân lực chiến…',async()=>{ST.cfg=await settle({hp:30,dmg:30,spd:30,skills:['claw']});ST.name='Mèo nhà mình';ST.cfgFromPreset=false});
+  if(!ST.cfg||ST.cfgFromPreset)await busyThen('Đang cân lực chiến…',async()=>{ST.cfg=await settle({hp:30,dmg:30,spd:30,skills:['claw','shield']});ST.name='Mèo nhà mình';ST.cfgFromPreset=false});
   showCard();go('card')}
 
 // ===================== SÂN ĐẤU (hình + cảm giác va chạm; không đụng vào luật) =====================
@@ -587,8 +593,10 @@ const CMDS={
  cut_undo:{d:'Bỏ lần chạm gần nhất',a:{},run:async()=>{if(ST.hist&&ST.hist.length){ST.mask=ST.hist.pop();ST.pts.pop();finishCut()}}},
  cut_reset:{d:'Quay về bản cắt tự động',a:{},run:async()=>{if(ST.auto&&ST.mask){ST.hist.push(ST.mask.slice());ST.mask=ST.auto.slice();ST.pts=[];finishCut()}}},
  set_idea:{d:'Đặt ý tưởng bằng chữ, sinh chỉ số và chiêu trong khoảng lực chiến cho phép',a:{text:'string'},run:async({text})=>{ST.idea=text;const r=await fromIdea(text);ST.cfg=r.cfg;ST.name=r.name;showCard();return r}},
- set_stat:{d:'Đổi một chỉ số (hp|dmg|spd); hai chỉ số kia tự co lại để giữ lực chiến',a:{key:'hp|dmg|spd',value:'0..127'},run:async({key,value})=>{const c=ST.cfg;c[key]=clamp(Math.round(value),0,PMAX);await settle(c,key);showCard()}},
- toggle_skill:{d:'Bật hoặc tắt một chiêu',a:{skill:SK.join('|')},run:async({skill})=>{const c=ST.cfg,i=c.skills.indexOf(skill);if(i>=0)c.skills.splice(i,1);else if(c.skills.length<MAXSK)c.skills.push(skill);else return false;await settle(c);showCard();return true}},
+ set_stat:{d:'Đổi một chỉ số (hp|dmg|spd); hai chỉ số kia tự co lại để giữ lực chiến',a:{key:'hp|dmg|spd',value:'0..127'},run:async({key,value})=>{const c=structuredClone(ST.cfg);c[key]=clamp(Math.round(value),0,PMAX);await settle(c,key);ST.cfg=c;showCard()}},
+ set_move:{d:'Chọn chiêu cho một ô (atk = Tấn công, def = Hộ thân); skill rỗng là bỏ trống ô đó',a:{slot:'atk|def',skill:SK.join('|')+'|(rỗng)'},run:async({slot,skill})=>{
+   if(!SLOTS[slot]||(skill&&!SLOTS[slot].o.includes(skill)))return false;const c=structuredClone(ST.cfg);c.skills=c.skills.filter(k=>slotOf(k)!==slot);if(skill)c.skills.push(skill);await settle(c);ST.cfg=c;showCard();return true}},   // sửa trên bản sao: mèo chỉ đổi khi đã cân xong
+ toggle_skill:{d:'Bật hoặc tắt một chiêu; bật thì thay chiêu đang ở cùng ô',a:{skill:SK.join('|')},run:({skill})=>SKILLS[skill]?run('set_move',{slot:slotOf(skill),skill:ST.cfg.skills.includes(skill)?null:skill}):false},
  set_name:{d:'Đặt tên mèo',a:{name:'string'},run:({name})=>{ST.name=name.slice(0,24)||'Mèo';save()}},
  set_look:{d:'Đổi viền sticker (rim) hoặc hào quang (aura); món chưa mở thì trừ xu, thiếu xu thì trả về false',a:{rim:Object.keys(RIMS).join('|'),aura:Object.keys(AURAS).join('|')},run:({rim,aura}={})=>{
    if(rim){if(!RIMS[rim]||!buy('rim',rim))return false;ST.look.rim=rim}if(aura){if(!AURAS[aura]||!buy('aura',aura))return false;ST.look.aura=aura}lookChanged();return true}},
@@ -604,7 +612,7 @@ const CMDS={
  export_card:{d:'Tải thẻ mèo',a:{},run:()=>dl(cardCanvas().toDataURL('image/png'),'the-meo.png')},
  get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
-window.CatCustom={get gl(){return GL},fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
+window.CatCustom={get gl(){return GL},SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s=real(cf),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed},col={hp:'#35b57c',dmg:'#e9503a',spd:'#3a9bd6'};
   x.fillStyle='#14202b';x.beginPath();x.roundRect(0,0,640,900,36);x.fill();x.fillStyle='#f6ecd2';x.beginPath();x.roundRect(8,8,624,884,30);x.fill();
@@ -642,7 +650,7 @@ $('accadj').oninput=e=>{const k=e.target.dataset.a;if(k&&ST.accSel)run('adjust_a
 $('coins').onclick=()=>toast('Mua xu bằng tiền thật chưa nối trong bản thử. Thắng trận được '+WIN_COINS+' xu, thua được '+LOSE_COINS+' xu.');
 $('name').oninput=e=>run('set_name',{name:e.target.value});
 $('sliders').onchange=e=>{const k=e.target.dataset.k;if(k)busyThen('Đang cân lại lực chiến…',()=>run('set_stat',{key:k,value:+e.target.value}))};
-$('skillpick').onclick=e=>{const s=e.target.dataset.s;if(s)busyThen('Đang cân lại lực chiến…',async()=>{if(!await run('toggle_skill',{skill:s}))toast('Tối đa 2 chiêu. Bỏ bớt một chiêu trước.')})};
+$('moves').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)busyThen('Đang cân lại lực chiến…',()=>run('set_move',{slot:b.dataset.slot,skill:b.dataset.skill||null}))};
 $('tofight').onclick=()=>{ST.oppCode=null;run('fight',{})};$('again').onclick=()=>run('fight',{});
 $('speed').onclick=e=>{ST.speed=ST.speed===1?2:ST.speed===2?4:1;e.target.textContent='Tốc độ ×'+ST.speed};
 $('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent);toast('Đã chép mã '+$('code').textContent)};$('card').onclick=()=>ST.cfg&&run('export_card');
