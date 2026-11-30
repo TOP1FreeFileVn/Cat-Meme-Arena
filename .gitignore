@@ -2,3 +2,8 @@ out/
 __pycache__/
 *.pyc
 data/
+
+# AI pictures: originals are large; prompt.txt + log.json (with sha256) stay in git, the packed copies live in assets/
+design/gen/**/source.png
+design/gen/*.out
+design/styles/*.log

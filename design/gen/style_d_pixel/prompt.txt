@@ -1,0 +1,3 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items on a plain cream (#f6ecd2) background, evenly spaced. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a gold crown, a pair of red devil horns, a gold halo ring, round black sunglasses.
+
+STYLE: clean 32x32 pixel art scaled up with hard pixels, 1-pixel dark outline, 3-tone shading per colour, limited 12-colour palette with gold, coral red, mint green, ocean blue, cream and dark navy. Retro handheld game look. No anti-aliasing, no text, no logos.

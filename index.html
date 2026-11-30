@@ -77,7 +77,9 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;z-index:0}.glon>canva
 .traits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .trait{display:flex;align-items:center;gap:10px;text-align:left;text-transform:none;font-size:14px;padding:10px 10px}
 .trait .ic,.skill .ic{flex:none;width:34px;height:34px;padding:6px;border-radius:10px;border:2px solid var(--ink);background:var(--gold);color:var(--ink)}
-.ic{width:20px;height:20px}
+.ic{width:20px;height:20px}img.ic.art{object-fit:contain;display:inline-block;vertical-align:middle}
+.trait img.ic.art,.skill img.ic.art,.move img.ic.art{padding:2px}#bar button.off img.art{filter:grayscale(1)}
+#bar img.art{transition:transform .15s}#bar button.on img.art{transform:scale(1.15) rotate(-6deg)}
 /* thẻ mèo */
 .card{padding:0;overflow:hidden}
 .card .top{position:relative;background:linear-gradient(180deg,var(--court2),var(--court));border-bottom:3px solid var(--ink)}
@@ -103,7 +105,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .card.fixed .tabs,.card.fixed .tabpane{display:none!important}#fixedinfo{display:none;flex-direction:column;gap:8px}.card.fixed #fixedinfo{display:flex}#fixedinfo .big{font:900 24px var(--head)}
 h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
 .chip{display:inline-flex;align-items:center;gap:6px}.chip .ic{width:16px;height:16px}.chip i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
-.chip.lock{background:#e4d8b8;color:#6b6453}.chip .pr{font-weight:900;color:#8a5a00}
+.chip.lock{background:#e4d8b8;color:#6b6453}.chip .accpic{width:30px;height:30px;object-fit:contain;margin:-6px 0 -6px -4px}#accs .chip.lock .accpic{filter:grayscale(.7) opacity(.75)}.chip .pr{font-weight:900;color:#8a5a00}
 .moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .move{appearance:none;display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fffaf0;padding:7px 8px;font:600 11.5px/1.25 system-ui;color:var(--ink);cursor:pointer;min-width:0}
 .move b{display:block;font:900 13.5px var(--head)}.move .ic{flex:none;width:30px;height:30px;padding:5px;border-radius:9px;border:2px solid var(--ink);background:var(--cream2)}
@@ -127,7 +129,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 /* thanh điều hướng: luôn hiện, gom các chức năng chính. Dưới cùng trên điện thoại, cột bên trái trên màn hình rộng */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);z-index:8;display:grid;grid-template-columns:repeat(5,1fr);background:var(--cream);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
 #bar button{appearance:none;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 10.5px var(--head);text-transform:uppercase;color:#5b6b78;cursor:pointer;position:relative}
-#bar button .ic{width:26px;height:26px}#bar button.on{color:var(--ink);background:var(--gold)}#bar button.off{opacity:.45}
+#bar button .ic{width:34px;height:34px}#bar button.on{color:var(--ink);background:var(--gold)}#bar button.off{opacity:.45}
 #bar .badge{position:absolute;top:4px;right:8%;background:var(--ink);color:#fff;border-radius:999px;font:800 10px system-ui;padding:1px 6px;text-transform:none}#bar .badge.approved{background:#1f9d68}#bar .badge.rejected,#bar .badge.changed{background:#d8432e}
 #toast{bottom:86px}
 /* thẻ hai đấu sĩ cạnh sân */
@@ -141,7 +143,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 @media (min-width:920px){
  .app{max-width:1240px;padding-left:96px}
  #bar{left:max(0px,calc(50% - 620px));transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
- #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:30px;height:30px}.screen{padding-bottom:30px}#toast{bottom:22px}
+ #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:44px;height:44px}.screen{padding-bottom:30px}#toast{bottom:22px}
  #scr-online.on,#scr-shop.on{display:flex;max-width:720px}
  .screen{padding:18px 26px 30px}
  .screen.on{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:14px 26px;align-items:start;align-content:start}
@@ -515,7 +517,8 @@ const ICON={claw:'<path d="M6 4l4 16M11 3l3 17M16 4l2 14"/>',dart:'<path d="M12 
  dash:'<path d="M3 8h8M2 12h11M3 16h8M15 6l6 6-6 6"/>',roar:'<path d="M4 9v6h3l5 4V5L7 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',
  nap:'<path d="M5 6h7l-7 8h7M14 12h5l-5 6h5"/>',ghost:'<path d="M5 21V10a7 7 0 0114 0v11l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 10.5v.5M14.5 10.5v.5"/>',
  poison:'<path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/>',none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
-const icon=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const ART=new Set(['claw','dart','dash','roar','nap','ghost','poison','shield']);            // hình vẽ phong cách A (docs/ART_STYLE.md)
+const icon=k=>ART.has(k)?`<img class="ic art" src="assets/ui/sk_${k}.png" alt="" draggable="false">`:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const TRAIT_ICON=['shield','dart','nap','claw','ghost','roar','dash','poison'];           // cùng thứ tự với CHIPS
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
 const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(async()=>{try{res(await fn())}catch(e){console.error(e);toast('Có lỗi: '+e.message);res(null)}finally{$('busy').classList.remove('on')}},70)});
@@ -530,7 +533,7 @@ const NAV=[['home','Trang chính','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['
   ['shop','Cửa hàng','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9 9.5c0-1 1.2-1.8 3-1.8s3 .8 3 1.9c0 2.6-6 1.4-6 4 0 1.1 1.3 1.9 3 1.9s3-.8 3-1.8"/>']];
 const navOf=sc=>sc==='cut'||sc==='card'?'cat':sc==='arena'?'fight':sc;
 function barRender(){const cur=navOf(ST.screen),has=!!(ST.cat&&ST.cfg),os=has?onlineState():'none',ob={pending:'chờ',approved:'được',rejected:'sửa',changed:'sửa'}[os];$('bar').innerHTML=NAV.map(([id,label,path])=>`<button data-nav="${id}" class="${id===cur?'on':''} ${((id==='cat'||id==='fight'||id==='online')&&!has)||(id==='online'&&(ST.isPreset||!ONL.ok))?'off':''}">
-    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label}${id==='shop'?`<span class="badge">${WALLET.coins}</span>`:id==='online'&&has&&ONL.ok&&ob?`<span class="badge ${os}">${ob}</span>`:''}</button>`).join('')}
+    <img class="ic art" src="assets/ui/nav_${id==='cat'?'cat':id==='fight'?'fight':id==='online'?'online':id==='shop'?'shop':'home'}.png" alt="" draggable="false">${label}${id==='shop'?`<span class="badge">${WALLET.coins}</span>`:id==='online'&&has&&ONL.ok&&ob?`<span class="badge ${os}">${ob}</span>`:''}</button>`).join('')}
 function nav(id){const has=!!(ST.cat&&ST.cfg);if(id==='home'||id==='shop')return go(id);
   if(!has){toast('Hãy tạo mèo từ ảnh hoặc chọn một con mèo có sẵn trước.');return go('home')}
   if(id==='cat')return ST.screen==='card'?null:(showCard(),go('card'));if(id==='online')return go('online');
@@ -538,7 +541,7 @@ function nav(id){const has=!!(ST.cat&&ST.cfg);if(id==='home'||id==='shop')return
 // ---- cửa hàng: mọi món có giá ở một chỗ; mua xong thì đeo luôn nếu đang có mèo tự tạo ----
 function shopRender(){$('shopcoins').textContent=WALLET.coins+' xu';const L=ST.look,mine=ST.cat&&!ST.isPreset;
   for(const kind of['rim','aura','acc'])$('shop-'+kind).innerHTML=Object.keys(SHOP[kind]).filter(id=>SHOP[kind][id].p).map(id=>{const it=SHOP[kind][id],own=owns(kind,id),using=mine&&(kind==='acc'?L.acc.some(a=>a.id===id):L[kind]===id);
-    return`<span class="chip ${using?'on':''} ${own?'':'lock'}" data-kind="${kind}" data-id="${id}">${it.n}<b class="pr">${own?(using?'đang dùng':'đã có'):it.p+' xu'}</b></span>`}).join('');
+    return`<span class="chip ${using?'on':''} ${own?'':'lock'}" data-kind="${kind}" data-id="${id}">${kind==='acc'?accPic(id):''}${it.n}<b class="pr">${own?(using?'đang dùng':'đã có'):it.p+' xu'}</b></span>`}).join('');
   $('shopnote').textContent=mine?'Bấm một món để mua; món đã có thì bấm để đeo cho con mèo của bạn.':'Món mua ở đây dùng được cho mọi con mèo bạn tạo từ ảnh. Mèo có sẵn không đeo được.'}
 async function onlineCount(){try{const n=(await jfetch('api/online')).length;$('onlcount').textContent=n?`Đang có ${n} con mèo đã được duyệt.`:'Chưa có con mèo nào được duyệt.'}catch(e){$('onlcount').textContent=''}}
 function label(g,txt,x,y,size,fill,lw=5,stroke='#14202b'){g.font=`900 ${size}px BVP,"Arial Black",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -569,9 +572,12 @@ const ACC_DRAW={
  halo(g,w){g.strokeStyle='#14202b';g.lineWidth=w*.13;g.beginPath();g.ellipse(0,0,w*.42,w*.12,0,0,TAU);g.stroke();g.strokeStyle='#ffd75e';g.lineWidth=w*.075;g.beginPath();g.ellipse(0,0,w*.42,w*.12,0,0,TAU);g.stroke()},
  crown(g,w){g.fillStyle='#ffc93c';g.strokeStyle='#14202b';g.lineWidth=w*.045;g.lineJoin='round';g.beginPath();g.moveTo(-w*.45,w*.22);g.lineTo(-w*.5,-w*.2);g.lineTo(-w*.22,w*.02);g.lineTo(0,-w*.34);g.lineTo(w*.22,w*.02);g.lineTo(w*.5,-w*.2);g.lineTo(w*.45,w*.22);g.closePath();g.fill();g.stroke();
   g.fillStyle='#e9503a';g.beginPath();g.arc(0,w*.08,w*.06,0,TAU);g.fill();g.fillStyle='#5fd6a0';for(const d of[-1,1]){g.beginPath();g.arc(d*w*.26,w*.1,w*.045,0,TAU);g.fill()}}};
+const accPic=id=>`<img class="accpic" src="assets/acc/acc_${id}.png" alt="" draggable="false">`;
+const ACC_IMG={};for(const id of Object.keys(ACCS)){const im=new Image();im.src=`assets/acc/acc_${id}.png`;im.onload=()=>{ACC_IMG[id]=im;if(ST.cat){ST.lookCv=null;ST.lookVer++}}}
+const accDraw=(id,g,w)=>{const im=ACC_IMG[id];if(!im)return ACC_DRAW[id](g,w);const W=w*1.12;g.drawImage(im,-W/2,-W/2,W,W)};   // hình vẽ phong cách A; chưa tải xong thì vẽ bằng code
 function lookCanvas(c,look){            // ảnh mèo đã cắt + phụ kiện; viền sticker thêm sau nên phụ kiện cũng có viền. Dùng cho mèo của mình và mèo online của người khác
   const A=(look.acc||[]).filter(a=>ACCS[a.id]),padT=A.length?Math.round(c.height*.22):0,padX=A.length?Math.round(c.width*.14):0,o=canvasOf(c.width+padX*2,c.height+padT),g=o.getContext('2d');
-  g.drawImage(c,padX,padT);for(const a of A){const d=ACCS[a.id];g.save();g.translate(padX+c.width*(.5+a.dx),padT+c.height*(d.y+a.dy));ACC_DRAW[a.id](g,c.width*d.w*a.s);g.restore()}return o}
+  g.drawImage(c,padX,padT);for(const a of A){const d=ACCS[a.id];g.save();g.translate(padX+c.width*(.5+a.dx),padT+c.height*(d.y+a.dy));accDraw(a.id,g,c.width*d.w*a.s);g.restore()}return o}
 const myImg=()=>ST.lookCv||(ST.cat?ST.lookCv=lookCanvas(ST.cat,ST.look):null);
 const stick=new Map(),myKey=()=>'me'+(ST.catVer||0)+'.'+(ST.lookVer||0),mySticker=(h=240)=>sticker(myImg(),myKey(),h,RIMS[ST.look.rim]);
 function lookChanged(){ST.lookCv=null;ST.lookVer++;for(const k of[...stick.keys()])if(k.startsWith('me'))stick.delete(k);save();if(ST.screen==='card'){mountGL('card');renderLook()}}
@@ -634,7 +640,7 @@ function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dm
 function renderLook(){const L=ST.look,chip=(kind,id,on,pre='')=>{const it=SHOP[kind][id],mine=owns(kind,id);return`<span class="chip ${on?'on':''} ${mine?'':'lock'}" data-kind="${kind}" data-id="${id}">${pre}${it.n}${mine?'':`<b class="pr">${it.p} xu</b>`}</span>`};
   $('rims').innerHTML=Object.keys(RIMS).map(id=>chip('rim',id,L.rim===id,`<i style="background:${RIMS[id].c.length>1?`linear-gradient(135deg,${RIMS[id].c.join(',')})`:RIMS[id].c[0]}"></i>`)).join('');
   $('auras').innerHTML=Object.keys(AURAS).map(id=>chip('aura',id,L.aura===id)).join('');
-  $('accs').innerHTML=Object.keys(ACCS).map(id=>chip('acc',id,L.acc.some(a=>a.id===id))).join('');
+  $('accs').innerHTML=Object.keys(ACCS).map(id=>chip('acc',id,L.acc.some(a=>a.id===id),accPic(id))).join('');
   const a=L.acc.find(a=>a.id===ST.accSel),row=(n,k,lo,hi,v)=>`<div class="stat"><span>${n}</span><input type="range" min="${lo}" max="${hi}" value="${v}" data-a="${k}"><b></b></div>`;
   $('accadj').hidden=!a;if(a&&document.activeElement?.dataset?.a===undefined)$('accadj').innerHTML=`<h4>Chỉnh ${ACCS[a.id].n}</h4>`+row('Ngang','dx',-40,40,Math.round(a.dx*100))+row('Dọc','dy',-30,30,Math.round(a.dy*100))+row('Cỡ','s',50,220,Math.round(a.s*100))}
 async function enterShop(){            // từ màn cắt ảnh vào xưởng: mèo mới thì cho sẵn một bộ cân bằng để chơi được ngay

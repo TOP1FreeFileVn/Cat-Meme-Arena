@@ -1,0 +1,7 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game stickers on a plain cream (#f6ecd2) background, evenly spaced. Top row = four navigation icons seen straight on: a house, a cat head, two crossed paws/claws (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a gold crown, a pair of coral devil horns, a gold halo ring, round black sunglasses.
+
+STYLE: chunky cartoon game sticker. Bold dark ink outline (#14202b), then a thick white sticker border around the whole object.
+Flat colours with simple two-tone cel shading and one small glossy white highlight at the top-left. Rounded, chunky, readable at
+32 px, few details. Palette only: ink #14202b, cream #f6ecd2, gold #ffc93c, court blue #2f7fa6, coral #ff6f59, mint #5fd6a0,
+slate #5b6b78, white. No text, no letters, no logos, no gradients, no photo realism, no 3D render look. Single object centred,
+plain transparent background, nothing else in the picture.

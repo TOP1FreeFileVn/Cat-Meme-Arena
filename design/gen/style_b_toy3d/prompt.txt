@@ -1,0 +1,3 @@
+SUBJECT: A style sheet: a neat 4 by 2 grid of eight separate game items on a plain cream (#f6ecd2) background, evenly spaced. Top row = four navigation icons seen straight on: a house, a cat head, two crossed cat paws with claws out (fight), a globe. Bottom row = four cat accessories seen from the front slightly above: a gold crown, a pair of red devil horns, a gold halo ring, round black sunglasses.
+
+STYLE: glossy chunky 3D toy render, like soft vinyl collectible figures. Rounded inflated shapes, soft studio lighting, subtle ambient occlusion, gentle rim light, saturated but warm colours (gold, coral red, mint green, ocean blue, cream). No outline. Single object centred, plain background, no text, no logos.

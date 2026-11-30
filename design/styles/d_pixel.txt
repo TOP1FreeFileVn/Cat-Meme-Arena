@@ -1,0 +1,1 @@
+STYLE: clean 32x32 pixel art scaled up with hard pixels, 1-pixel dark outline, 3-tone shading per colour, limited 12-colour palette with gold, coral red, mint green, ocean blue, cream and dark navy. Retro handheld game look. No anti-aliasing, no text, no logos.

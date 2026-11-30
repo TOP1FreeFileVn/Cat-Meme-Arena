@@ -232,3 +232,17 @@ Chủ dự án: "ý là mình gắn các chức năng sao cho thông minh", ch�
 - Sửa lỗi lộ ra khi thêm thanh: dòng thông báo lúc ẩn nằm đè đúng chỗ thanh và chặn cú bấm; giờ nó không nhận cú bấm và bám theo khung nhìn.
 - Kiểm tra tự động thêm 6 mục cho thanh (đi tới từng màn, mua món 40 xu và đeo luôn); đạt ở cả hai chế độ. Đã xem ảnh 1366×768 và 390×844.
 - Chưa làm: thanh chưa có phím tắt; trong trận đấu thanh vẫn hiện (chưa có chế độ toàn màn hình).
+
+### Phong cách hình và bộ hình đầu tiên, 2026-11-30
+
+Chủ dự án: "dùng gpt img gen các icon… nhưng trước hết cho tôi 1 style để đồng bộ cả project", xem 6 mẫu (A Sticker, B Đồ chơi 3D,
+C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so sánh `design/gen/style_compare.png`) rồi **chọn A**.
+
+- Luật phong cách và đoạn mô tả dán vào mọi lệnh vẽ: `docs/ART_STYLE.md`.
+- Công cụ: `tools/gen_image.py` (GPT Image `cx/gpt-5.6-sol-image` qua 9router, nền trong suốt) và `tools/pack_art.py` (bỏ quầng mờ quanh
+  viền, cắt sát, đưa về hình vuông, ghi `SOURCES.md`). Lời nhắc và nhật ký từng hình ở `design/gen/<tên>/`; ảnh gốc lớn không đưa vào git.
+- 19 hình: 5 biểu tượng thanh điều hướng, 8 biểu tượng chiêu (`assets/ui/`), 6 phụ kiện (`assets/acc/`, 512 px).
+- Trong game: thanh điều hướng, thẻ chiêu và chip đặc điểm dùng hình mới; phụ kiện đeo lên mèo dùng hình mới (chưa tải xong thì vẽ bằng
+  code như cũ); ô chọn phụ kiện ở xưởng mèo và cửa hàng có hình nhỏ của món.
+- Ghi chú: mô hình không theo cỡ ảnh xin (trả 1536×1024 hoặc 1774×887); không báo tên mô hình thật nên bản ghi nguồn ghi tên tuyến 9router.
+- Chưa vẽ: biểu tượng viền và hào quang, huy hiệu xu, màn chờ, nút. Bộ ba mèo có sẵn giữ nguyên hình gốc.
