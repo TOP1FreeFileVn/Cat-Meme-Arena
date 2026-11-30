@@ -122,7 +122,7 @@ export class Stage3D {
     this.slashes = [...Array(4)].map(() => { const m = mesh(flat(SLASH, { uProg: { value: 0 }, uColor: { value: new THREE.Color(2.2, 1.4, 1.1) } }, ADD), 35, this.gFx); m.visible = false; return m; }); this.slashList = [];
     this.confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(8, 4.5), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false }), 110);
     this.confetti.renderOrder = 36; this.confetti.frustumCulled = false; this.confetti.count = 0; this.gFx.add(this.confetti); this.conf = []; this._m = new THREE.Object3D();
-    this.show = []; this.shake = { x: 0, y: 0 }; this.kick = 0;
+    this.show = []; this.shake = { x: 0, y: 0 }; this.kick = 0; this.view = { x: 180, y: 180, h: 190 };
   }
   _cat(parent, order, ghost) {
     const mat = flat(CAT, { map: { value: null }, uFlash: { value: 0 }, uAlpha: { value: 1 }, uGhost: { value: 0 }, uShine: { value: -1 }, uTint: { value: new THREE.Color(0, 0, 0) } }, ghost ? ADD : { side: THREE.DoubleSide });
@@ -144,7 +144,7 @@ export class Stage3D {
     const el = this.canvas.parentNode; if (!el) return; const w = Math.max(2, el.clientWidth), h = Math.max(2, el.clientHeight);
     if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.renderer.setSize(w, h, false); this.composer.setSize(w, h);
   }
-  get worldH() { return this.mode === 'arena' ? 380 : 300; }
+  get worldH() { return this.mode === 'arena' ? 2 * this.view.h * (1 - this.kick) : 300; }
   // ---- sân đấu ----
   setFighters(stA, stB) { this._set(this.cats[0], stA); this._set(this.cats[1], stB); for (let i = 0; i < 2; i++) for (const g of this.ghosts[i]) this._set(g, i ? stB : stA); }
   arena(o) {            // o: {cats:[{x,y,h,q,rot,flip,alpha,flash,ghost,shield,visible,shadow}], trails:[[{x,y}]], shots:[{x,y,vx,vy}], shake:{x,y}}
@@ -161,7 +161,7 @@ export class Stage3D {
     });
     this.darts.forEach((m, j) => { const s = o.shots[j]; m.visible = !!s; if (!s) return; m.position.set(X(s.x), Y(s.y), 0); m.rotation.z = -this.t * 26;
       if (Math.random() < .9) this.glow.add({ x: X(s.x) + rnd(-3, 3), y: Y(s.y) + rnd(-3, 3), vx: -s.vx * .12, vy: s.vy * .12, ttl: .28, size: rnd(7, 13), r: 1.6, g: 1.2, b: .5, drag: 3 }); });
-    this.shake = o.shake; o.cats.forEach(c => { if (c && c.aura && c.visible && c.alpha >= 1) this.aura(c.aura, c.x - 180, 180 - c.y, c.h, o.dt || .016); });
+    this.shake = o.shake; this.view = o.cam || this.view; o.cats.forEach(c => { if (c && c.aura && c.visible && c.alpha >= 1) this.aura(c.aura, c.x - 180, 180 - c.y, c.h, o.dt || .016); });
   }
   aura(kind, x, y, h, dt) {            // hào quang quanh con mèo (đồ trang trí, không ảnh hưởng trận đấu); x, y theo toạ độ thế giới, h = chiều cao mèo
     if (!kind || kind === 'none') return; const G = this.glow, S = this.soft, k = h / 100, n = rate => { const c = Math.max(0, Math.min(40, rate * dt)), i = Math.floor(c); return i + (Math.random() < c - i ? 1 : 0); };   // không bao giờ âm: số âm làm vòng lặp chạy mãi
@@ -221,7 +221,8 @@ export class Stage3D {
     this.ema += (dt - this.ema) * .05; if (!this.lockQuality && ++this.frames > 45 && this.ema > .042 && this.quality > 0) {            // máy yếu: tự hạ chất lượng để giữ mượt
       this.quality--; this.frames = 0; this.ema = .016; if (this.quality === 1) { this.renderer.setPixelRatio(1); this.composer.setPixelRatio(1); this.w = 0; this.resize(); } else this.bloom.enabled = false; }
     this.kick = Math.max(0, this.kick - dt * .35); this.court.material.uniforms.uTime.value = this.t;
-    if (arena) { const z = 190 * (1 - this.kick), c = this.camA; c.left = -z; c.right = z; c.top = z; c.bottom = -z; c.position.set(-this.shake.x, this.shake.y, 10); c.updateProjectionMatrix(); }
+    if (arena) { const v = this.view, z = v.h * (1 - this.kick), c = this.camA; c.left = -z; c.right = z; c.top = z; c.bottom = -z;            // khung nhìn do index.html tính (camera ngắm), dùng chung với lớp chữ 2D
+      c.position.set(v.x - 180 - this.shake.x, 180 - v.y + this.shake.y, 10); c.updateProjectionMatrix(); }
     this.pass.camera = arena ? this.camA : this.camS;
     const scale = this.h * this.renderer.getPixelRatio() / this.worldH; this.glow.mat.uniforms.uScale.value = this.soft.mat.uniforms.uScale.value = scale;
     this.glow.update(dt); this.soft.update(dt);

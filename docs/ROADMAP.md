@@ -200,3 +200,19 @@ Chủ dự án báo bản web không chạy hình động như bản gốc và y
 - **Vẫn khác bản gốc**: tiếng mèo mất máu của bản gốc là tiếng "hurt" của Minecraft (tài sản Mojang), chưa chép, đang dùng `hit.wav`; chưa vẽ
   hai bàn tay của Clap trên làn báo trước; Giga cấp 4 chưa có cảnh đen trắng; chưa có "form 2" bắt tay; mới có 3 con mèo.
 - Số liệu cân bằng ở mục trước được đo khi chưa có hệ số 1,2, nên mèo có sẵn giờ còn mạnh hơn so với mèo người chơi.
+
+### Bố cục màn hình rộng và camera ngắm, 2026-11-30
+
+Chủ dự án: "bạn đang dùng tiết kiệm diện tích của web, bố trí cho đẹp và hợp lý; sân đấu hình vuông cũng được vì có thể dùng camera aim".
+
+- Từ 920 px bề ngang trở lên (máy tính, máy tính bảng nằm ngang) mọi màn hình chia hai cột: hình lớn bên trái, điều khiển bên phải, khung
+  game rộng tới 1240 px thay vì cột 430 px ở giữa. Điện thoại giữ bố cục một cột như cũ.
+  - Màn chính: ba mèo có sẵn trong khung lớn; nút tạo mèo, mèo có sẵn và ô nhập mã ở bên phải.
+  - Cắt ảnh: ảnh lớn bên trái, hướng dẫn và nút bên phải.
+  - Xưởng mèo: con mèo 3D chiếm nửa trái, ba mục chỉnh ở nửa phải (cuộn riêng).
+  - Sân đấu: sân vuông cao gần hết màn hình; bên phải là thẻ hai đấu sĩ, kết quả và danh sách đối thủ.
+- **Thẻ hai đấu sĩ** (cả điện thoại lẫn máy tính): hình, tên, máu theo trận, và chiêu (mèo có sẵn thì câu mô tả đầu của bản gốc).
+- **Camera ngắm**: sân vẫn vuông; camera bám theo hai con mèo, lại gần khi chúng sát nhau và mở rộng khi chúng tách xa, không ra ngoài sân.
+  Chữ (thanh máu, số, biển chữ) dùng chung khung nhìn với three.js. Nhân tiện sửa lệch cũ: lớp chữ và lớp three.js trước đây dùng hai tỷ lệ
+  khác nhau (lệch tới khoảng 5% ở mép sân).
+- Kiểm tra tự động đạt ở cả hai chế độ; đã xem ảnh chụp ở 1366×768 và 390×844. Chưa thử trên máy tính bảng thật.
