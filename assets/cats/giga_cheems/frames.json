@@ -1,0 +1,38 @@
+{
+ "cell": [
+  429,
+  288
+ ],
+ "cols": 2,
+ "count": 3,
+ "idle": 0,
+ "names": [
+  "sheath",
+  "raised",
+  "cut"
+ ],
+ "blade": [
+  [
+   0.3554,
+   0.7925,
+   0.5445,
+   0.9452
+  ],
+  [
+   0.1757,
+   0.6119,
+   0.0955,
+   0.3147
+  ],
+  [
+   0.2077,
+   0.7042,
+   0.0087,
+   0.5828
+  ]
+ ],
+ "source": [
+  "../catmeme/assets/cats/giga_cheems/rig/*.png",
+  "../catmeme/assets/cats/samurai_cheems/layers/{sheath,blade,grip}.png"
+ ]
+}

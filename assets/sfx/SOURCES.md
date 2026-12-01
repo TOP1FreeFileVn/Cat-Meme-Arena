@@ -34,3 +34,69 @@ khenshom "Cotton clothes rustling" (481075). Không có tiếng tổng hợp b�
   https://commons.wikimedia.org/wiki/File:Gru%C3%B1ido_gato_(Chacha).ogg ) và đoạn tiếng đã sửa này giữ cùng giấy phép.
 - `kimono_wind.wav`: tiếng do chính dự án gốc tạo bằng code (`../catmeme/tools/make_kimono_sfx.py`), chép để giữ đúng tiếng của bản gốc
   (cùng ngoại lệ như các tiếng mèo có sẵn khác); không phải tiếng mới.
+
+## Ninja Cat (`nin_*.wav`), chép 2026-12-01 (theo `../catmeme/sfx/ninja_dart/CREDITS.md`)
+
+13 file từ `../catmeme/sfx/ninja_dart/`, đúng các tiếng `scripts/skills/ninja_dart.gd` phát và đúng mức dB của bản gốc. Tất cả là **bản thu
+CC0 1.0**, cắt và chuẩn hoá bởi `../catmeme/tools/build_ninja_dart_sfx.py`; gói gốc giữ ở `../catmeme/sfx/ninja_dart/raw/`:
+
+| File ở đây | Ghép từ | Gói, tác giả | Phát khi nào |
+|---|---|---|---|
+| `nin_aim.wav` | `drawKnife3.ogg` | RPG Audio, Kenney (kenney.nl) | thủ thế, hiện làn báo hướng (−7 dB) |
+| `nin_throw_1.wav`, `nin_throw_2.wav` | `swish-13.wav`, `swish-10.wav` | Swishes Sound Pack, artisticdude (OpenGameArt) | phóng phi tiêu, xen kẽ (−5 dB) |
+| `nin_dart_hit.wav` | `knifeSlice.ogg` + `impactPunch_medium_000.ogg` | RPG Audio + Impact Sounds, Kenney | phi tiêu trúng (−4 dB) |
+| `nin_dart_wall.wav` | `impactMetal_light_001.ogg` | Impact Sounds, Kenney | phi tiêu cắm tường (−8 dB) |
+| `nin_dash.wav` | `swish-9.wav` + `cloth3.ogg` | artisticdude, Kenney | bắt đầu lao (−6 dB) |
+| `nin_swing.wav` | `swish-3.wav` | artisticdude | nhát chém vung ra (−5 dB) |
+| `nin_slash_hit.wav` | `knifeSlice2.ogg` + `impactPunch_heavy_000.ogg` | Kenney | chém trúng (−3 dB) |
+| `nin_substitute.wav` | `impactWood_heavy_000.ogg` + `impactSoft_heavy_000.ogg` + `cloth1.ogg` | Kenney | thế thân (−4 dB) |
+| `nin_reveal.wav` | `cloth2.ogg` | RPG Audio, Kenney | hiện hình (−8 dB) |
+| `nin_poison.wav` | `bubble_02.ogg` | 40 CC0 water / splash / slime SFX, rubberduck (OpenGameArt) | dính độc (−8 dB) |
+| `nin_erupt.wav` | `slime_15.ogg` + `bubble_01.ogg` | rubberduck | phát độc (−6 dB) |
+| `nin_erupt_tick.wav` | `slime_16.ogg` | rubberduck | mỗi nhịp độc −30 (−9 dB) |
+
+Trang tải: https://kenney.nl/assets/rpg-audio , https://kenney.nl/assets/impact-sounds , https://opengameart.org/content/swishes-sound-pack ,
+https://opengameart.org/content/40-cc0-water-splash-slime-sfx . Bản gốc ghi: chọn theo tên file và phổ, **chưa có ai nghe duyệt**.
+
+KHÔNG chép: `smoke_poof.wav`, `poison_seep.wav`, `poison_end.wav` (tạo bằng ElevenLabs, quyền dùng thương mại theo gói tài khoản **chưa
+kiểm tra**) và tiếng mèo `assets/voices/ninja_cat.ogg` (không có hồ sơ nguồn). Bom khói và độc tan không có tiếng riêng.
+
+## Giga Cheems (`gch_charge_a.wav`), chép 2026-12-01
+
+Giga Cheems phát đúng các tiếng mà `../catmeme/scripts/giga_cheems_view.gd` phát, tất cả nằm trong `../catmeme/sfx/samurai_cheems/`. Các
+tiếng đã chép cho Samurai Cheems (`sam_charge_b/c/d`, `sam_release_fire_01..03`, `sam_contact_01..03`, `sam_finish_hit`, `sam_sheath`,
+`sam_tier_2/3`, `sam_miss`) được dùng chung; chỉ thêm `gch_charge_a.wav` (= `sfx/samurai_cheems/charge_a.wav`, tiếng rút kiếm của thế A).
+Cùng nguồn **CC0** trên Freesound theo `../catmeme/sfx/samurai_cheems/CREDITS.md` (Scottrex05 "Katana unsheathing.wav" 593484, khenshom
+"Cotton clothes rustling" 481075). Không có tiếng tổng hợp bằng code, không bỏ tiếng nào.
+
+## Banana Cat, chép 2026-12-01 (theo `../catmeme/assets/cry_items/audio_sources/README.md`)
+
+- `cry_gather.wav`, `cry_wave.wav`, `cry_splash.wav`: cắt và trộn từ gói "40 CC0 water / splash / slime SFX" của **rubberduck** trên
+  OpenGameArt (https://opengameart.org/content/40-cc0-water-splash-slime-sfx), giấy phép **CC0 1.0**; dự án gốc dựng lại bằng
+  `../catmeme/tools/make_cry_sfx.py` (đoạn ngắn, đảo ngược, lọc, fade). Phát khi: gồng CRY FLOOD và bắt đầu BAWLING (gather, −5 dB),
+  sóng tung ra và hai tia nước bắt đầu phun (wave, −5 dB), sóng trúng đối thủ (splash, −4 dB).
+- KHÔNG chép tiếng khóc của mèo (`../catmeme/assets/cats/banana_cat.ogg`, giọng `voice` trong `fighters/banana_cat.tres`): không có hồ sơ
+  nguồn, nhiều khả năng cắt từ video meme.
+
+(Hồ sơ hình: `assets/cats/banana_cat/SOURCES.md`.)
+
+## Huh Cat (`huh_*.wav`), chép 2026-12-01
+
+11 file, đúng các tiếng `scripts/skills/huh.gd` của bản gốc phát, đổi tên thêm tiền tố `huh_`. Tất cả do **chính code của dự án gốc tạo ra**
+(không phải bản ghi, không có tiếng của bên thứ ba); chép để giữ đúng tiếng của bản gốc, cùng ngoại lệ như các tiếng mèo có sẵn khác, không phải tiếng mới.
+
+| File ở đây | File gốc | Tạo bằng (trong `../catmeme`) | Phát khi nào |
+|---|---|---|---|
+| `huh_flap.wav` | `sfx/kimono_flap.wav` | `tools/make_kimono_sfx.py` | Bò có cánh bay ra (−4 dB), thả đối thủ (−2 dB) |
+| `huh_laser.wav` | `sfx/laser.wav` | `tools/make_sfx.py` | UFO tới (−6), bắt cóc (−2), vào phòng đĩa bay (0), Mèo Ngoài Hành Tinh bắn laser (0), ZEEP hiện ra (−6) |
+| `huh_hum.wav` | `sfx/alien_ufo_hum.wav` | `tools/make_alien_sfx.py` | Tiếng đĩa bay (−9 dB), phát một lần khi UFO tới |
+| `huh_charge.wav` | `sfx/void_charge.wav` | `tools/build_remaining_cats.py` (`sfx/void_charge.SOURCES.md`) | Gồng laser (−6 dB) |
+| `huh_gnarp.wav`, `huh_zeep.wav`, `huh_glorp.wav`, `huh_zeepglorp.wav` | `sfx/alien_gnarp.wav`, `alien_zeep.wav`, `alien_glorp.wav`, `alien_zeep_glorp.wav` | `tools/make_alien_sfx.py` | Gồng laser, ZEEP, GLORP nổ, hoá Mèo Ngoài Hành Tinh |
+| `huh_boing.wav`, `huh_trombone.wav` | `sfx/boing.wav`, `sfx/sad_trombone.wav` | `tools/make_sfx_funny.py` | Bò bổ nhào hụt; UFO bắt nhầm Huh |
+| `huh_tick.wav` | `sfx/tick.wav` | `tools/make_sfx.py` | Laser khoá đường |
+
+KHÔNG chép: tiếng "huh?" (`../catmeme/assets/cats/huh_cat.ogg`, chưa có hồ sơ nguồn) và `sfx/alien_room_loop.wav` (tiếng nền 8 giây trong
+phòng đĩa bay; web chưa có trình phát lặp).
+
+- OIIA Cat (2026-12-01): không chép `../catmeme/assets/cats/oiia_cat.ogg` (bài OIIA mà bản gốc phát từng đoạn khi xoay):
+  không có hồ sơ nguồn hay giấy phép trong dự án gốc (sfx/CREDITS.md, sfx/MEME_AUDIO_CREDITS.md không nhắc tới).

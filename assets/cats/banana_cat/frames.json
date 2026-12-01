@@ -1,0 +1,28 @@
+{
+ "cell": [
+  321,
+  288
+ ],
+ "cols": 4,
+ "count": 15,
+ "idle": 0,
+ "cast0": 1,
+ "fps": 15,
+ "source": [
+  "../catmeme/assets/cats/banana_cat/./000.png",
+  "../catmeme/assets/cats/banana_cat/./001.png",
+  "../catmeme/assets/cats/banana_cat/./002.png",
+  "../catmeme/assets/cats/banana_cat/./003.png",
+  "../catmeme/assets/cats/banana_cat/./004.png",
+  "../catmeme/assets/cats/banana_cat/./005.png",
+  "../catmeme/assets/cats/banana_cat/./006.png",
+  "../catmeme/assets/cats/banana_cat/./007.png",
+  "../catmeme/assets/cats/banana_cat/./008.png",
+  "../catmeme/assets/cats/banana_cat/./009.png",
+  "../catmeme/assets/cats/banana_cat/./010.png",
+  "../catmeme/assets/cats/banana_cat/./011.png",
+  "../catmeme/assets/cats/banana_cat/./012.png",
+  "../catmeme/assets/cats/banana_cat/./013.png",
+  "../catmeme/assets/cats/banana_cat/./014.png"
+ ]
+}

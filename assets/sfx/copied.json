@@ -102,6 +102,174 @@
   "bytes": 34104
  },
  {
+  "file": "nin_aim.wav",
+  "from": "../catmeme/sfx/ninja_dart/aim.wav",
+  "sha256": "f01af52aaaacbdedac896e55ce5a60c755ed5e239470f7bbcdff98558357b919",
+  "bytes": 49180
+ },
+ {
+  "file": "nin_throw_1.wav",
+  "from": "../catmeme/sfx/ninja_dart/throw_1.wav",
+  "sha256": "7219d51df6687c891c5cc952131b0de2c4e7d5949d26a3a1ff3a9fbcb6d9fcaf",
+  "bytes": 11116
+ },
+ {
+  "file": "nin_throw_2.wav",
+  "from": "../catmeme/sfx/ninja_dart/throw_2.wav",
+  "sha256": "9350fa378b44c9ab24a86ff83493cd6980b5e16c3b998d33e07f9ddd7d4f6e5a",
+  "bytes": 18968
+ },
+ {
+  "file": "nin_dart_hit.wav",
+  "from": "../catmeme/sfx/ninja_dart/dart_hit.wav",
+  "sha256": "a15abd635e58f2b8cae2a87554dc7a1f392e0c8a0899ed58ee51918e8e31f366",
+  "bytes": 65792
+ },
+ {
+  "file": "nin_dart_wall.wav",
+  "from": "../catmeme/sfx/ninja_dart/dart_wall.wav",
+  "sha256": "697339dca52cfd0a2546828bede791e8a9779d3c07ba0d8bd98f7e273af7e849",
+  "bytes": 30028
+ },
+ {
+  "file": "nin_dash.wav",
+  "from": "../catmeme/sfx/ninja_dart/dash.wav",
+  "sha256": "e0415b469d6c4dbffb7d6ef3bd679186cd7fe2f9ab0baf2fe856570018d29414",
+  "bytes": 80176
+ },
+ {
+  "file": "nin_swing.wav",
+  "from": "../catmeme/sfx/ninja_dart/swing.wav",
+  "sha256": "627e9acc597d4302dab837b22251c29b9b646fb4110b9d930e0a61d8a4806cc3",
+  "bytes": 20360
+ },
+ {
+  "file": "nin_slash_hit.wav",
+  "from": "../catmeme/sfx/ninja_dart/slash_hit.wav",
+  "sha256": "1a1c0e864ab66e1b32fefb123b5c898ffe38db1cfb81396afc14241cd5454015",
+  "bytes": 79488
+ },
+ {
+  "file": "nin_substitute.wav",
+  "from": "../catmeme/sfx/ninja_dart/substitute.wav",
+  "sha256": "1d044bd3f4757d5b6b4c389fa49f8dd39e02546d1b29f736da8b2a7331d9db13",
+  "bytes": 93872
+ },
+ {
+  "file": "nin_reveal.wav",
+  "from": "../catmeme/sfx/ninja_dart/reveal.wav",
+  "sha256": "8333db93f40df2739f3a8900da3b0d1c77337d320b86f88ea28e5bc89701fac6",
+  "bytes": 59272
+ },
+ {
+  "file": "nin_poison.wav",
+  "from": "../catmeme/sfx/ninja_dart/poison.wav",
+  "sha256": "cd717f167bbe8afc69abfdfc75a4abb60824f012b183bf1217f0980ca01df5ac",
+  "bytes": 43912
+ },
+ {
+  "file": "nin_erupt.wav",
+  "from": "../catmeme/sfx/ninja_dart/erupt.wav",
+  "sha256": "be48f028695fca1021e2e77cfbe20460b789b050fae4d5744efdbe9c14646c0b",
+  "bytes": 103060
+ },
+ {
+  "file": "nin_erupt_tick.wav",
+  "from": "../catmeme/sfx/ninja_dart/erupt_tick.wav",
+  "sha256": "7dac5859a898a278417c682ba1b739fe7865864124502b332bcaf4dce244cc34",
+  "bytes": 55272
+ },
+ {
+  "file": "cry_gather.wav",
+  "from": "../catmeme/sfx/cry_gather.wav",
+  "sha256": "ea068f5ed0af3fccdd61ab8712a0efb9e0fb43d650d7a6cedc2c9a5364cb5ecb",
+  "bytes": 48044
+ },
+ {
+  "file": "cry_wave.wav",
+  "from": "../catmeme/sfx/cry_wave.wav",
+  "sha256": "147a77ba2e959324474e64eb44c05cf71c7e4f3d94cbd65d263dcacabde880a5",
+  "bytes": 76844
+ },
+ {
+  "file": "cry_splash.wav",
+  "from": "../catmeme/sfx/cry_splash.wav",
+  "sha256": "f7c92b40743d5f55abe294b696b0ec51938bcd059a638f5f82ee3bee9a9c45f2",
+  "bytes": 38444
+ },
+ {
+  "file": "huh_flap.wav",
+  "from": "../catmeme/sfx/kimono_flap.wav",
+  "sha256": "89cccb845acdf241c429f82a1848a450b8e8f89b812399bc862b7f506aa53890",
+  "bytes": 48554
+ },
+ {
+  "file": "huh_laser.wav",
+  "from": "../catmeme/sfx/laser.wav",
+  "sha256": "5b6635b065ae03c47202731c0d5be9c15231e591b0a3aae7cd8b1a57bd3e63c1",
+  "bytes": 105884
+ },
+ {
+  "file": "huh_charge.wav",
+  "from": "../catmeme/sfx/void_charge.wav",
+  "sha256": "971028b930a1b48f795af4c8b0371349d0e66539af2fc15bc8259f17c47e1612",
+  "bytes": 49436
+ },
+ {
+  "file": "huh_gnarp.wav",
+  "from": "../catmeme/sfx/alien_gnarp.wav",
+  "sha256": "34171bc5f6a5afcd470905e90123531d871dca9b7f2a688d334859621cdb3f03",
+  "bytes": 35324
+ },
+ {
+  "file": "huh_zeep.wav",
+  "from": "../catmeme/sfx/alien_zeep.wav",
+  "sha256": "cb6eb89e53bc6c256751e70608fa8993260e2c7c3345ff150b4f2092ce24d668",
+  "bytes": 26504
+ },
+ {
+  "file": "huh_glorp.wav",
+  "from": "../catmeme/sfx/alien_glorp.wav",
+  "sha256": "0df235241e6db541007dbac535423a4dac49f594dc93cd8577b255ddad8299c6",
+  "bytes": 37088
+ },
+ {
+  "file": "huh_zeepglorp.wav",
+  "from": "../catmeme/sfx/alien_zeep_glorp.wav",
+  "sha256": "f25c8690961bb6bd8578d2050ea55711c6beec3bcf2d930573188ea3498a595a",
+  "bytes": 68840
+ },
+ {
+  "file": "huh_hum.wav",
+  "from": "../catmeme/sfx/alien_ufo_hum.wav",
+  "sha256": "6d84d5c33f0f0482fa2dfb90232e4e431f834ca578b06639c4bf7298f9ddb376",
+  "bytes": 176444
+ },
+ {
+  "file": "huh_boing.wav",
+  "from": "../catmeme/sfx/boing.wav",
+  "sha256": "f69d081409909404a1109205c22d4ef466ca0f5bb30668bf2a1c79057102baec",
+  "bytes": 30912
+ },
+ {
+  "file": "huh_trombone.wav",
+  "from": "../catmeme/sfx/sad_trombone.wav",
+  "sha256": "aa8dc3bbb7187cdd2995d12aaacc050ec82ef45e6690c45d53bf867618292c40",
+  "bytes": 128816
+ },
+ {
+  "file": "huh_tick.wav",
+  "from": "../catmeme/sfx/tick.wav",
+  "sha256": "b6f51a675b7576cf6d9e8646b3526c8666d627f76772a3bef6dcfbdcbc0f4885",
+  "bytes": 4454
+ },
+ {
+  "file": "gch_charge_a.wav",
+  "from": "../catmeme/sfx/samurai_cheems/charge_a.wav",
+  "sha256": "89c8b06e9c93dc5cf62c1221bb0222f72caa30be20a94ee53576489eab1ea209",
+  "bytes": 136014
+ },
+ {
   "file": "mewing_laser.wav",
   "from": "../catmeme/sfx/mewing_laser.wav",
   "sha256": "1ac95d222a4e8bf45a5318f5993a1657116b9ad751763b09bf64c116f2ea0257",

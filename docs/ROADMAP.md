@@ -373,3 +373,80 @@ Giga Cheems, Banana Cat, Huh Cat, Oiia Cat.
   mắt chạy tới tường trong 1,4 s theo 1 trong 3 kiểu (quét 2,2 rad, lắc, xoay tròn), hướng đầu lệch ngẫu nhiên tới 1,2 rad; chạm đối thủ thì
   600 máu/giây x aura, trả thành cục 25. Mọi sát thương x1,2. Lực chiến đo được 1338. Khác bản gốc: KHÔNG chép đoạn nhạc meme `mewing_voice`
   (không rõ nguồn, nhiều khả năng nhạc có bản quyền); hiệu ứng tường (vết cháy, khói) thay bằng tia lửa three.js.
+- **Ninja Cat** (xong): máu 1000, tốc độ 440, bán kính 84 (`fighters/ninja_dart_cat.tres`). Chép `scripts/skills/ninja_dart.gd` (bộ chiêu của
+  khán giả @DigoMoon): PHI TIÊU ĐỘC 3 s một lần (lần đầu ở 1 s): đứng thủ thế 0,45 s, làn báo hướng rộng 92 khoá vào chỗ đối thủ đang đứng (đối thủ
+  lách ra như các làn báo khác), phóng 3000 px/s; trúng 80, chậm 0,35 s, dính độc. Ném xong 0,16 s thì lao theo làn đó (3000 px/s, tối đa 860, dừng
+  khi cách đối thủ 60 hoặc chạm tường) và TRẢM một nhát 130 (tầm 236 + 0,6 bán kính đối thủ, mở 1,25 rad mỗi bên); trúng thì hất, hụt thì hở sườn
+  0,75 s; thu tay 0,3 s. THẾ THÂN: một đòn trên 100 (tính lúc chạm) thì né hết, để lại khúc gỗ, hiện ở chỗ trống tốt nhất trong 10 điểm ngẫu nhiên
+  (xa đối thủ, xa chỗ cũ), tàng hình 1,6 s (mọi đòn trượt), phi tiêu kế ra sau tối đa 0,7 s thành ÁM KÍCH; 6 s một lần; không né khi đang ra đòn,
+  đang hở sườn hay bị choáng. ĐỘC: 5 s đầu 8 nhịp 5 (tổng 40), rồi PHÁT ĐỘC 30 mỗi 0,75 s trong 3 s; dính phi tiêu thứ hai khi đang độc thì phát
+  ngay. Bản gốc chia mọi sát thương cho DAMAGE_MULT rồi nhân lại, nên số trên màn hình là đúng số trong script (80, 130, 5, 30): không nhân 1,2.
+  Lực chiến đo được 846 (thấp hơn khoảng 950-1050; mèo có sẵn giữ số gốc, không cân lại). Hình: 11 khung gốc gắn băng đô của dự án gốc (vẽ bằng
+  code) theo đúng cách bản gốc đặt mũ. Rủi ro game: vừa. 13 tiếng CC0 chép từ bản gốc.
+  Khác bản gốc: làm chậm dùng luật chậm chung của web (chạy 50% tốc độ) thay cho 35% của bản gốc; hất khi trúng trảm dùng cú hất chung (như Evil
+  Larry); tàng hình dùng trạng thái tàng hình chung của web (mờ đi, đòn trượt) và không ẩn mèo khỏi đối thủ như bản gốc (mèo web không nhắm);
+  KHÔNG chép 3 tiếng ElevenLabs (`smoke_poof`, `poison_seep`, `poison_end`: quyền thương mại chưa kiểm tra) và tiếng mèo `ninja_cat.ogg` (không
+  rõ nguồn); phần nhìn đơn giản hơn `ninja_dart.gd` (không có khăn quàng bay, mắt sáng khi ám kích, đầu lâu khi phát độc, dải chữ HUD).
+- **Giga Cheems** (xong): máu 2200, tốc độ 440, bán kính 85 (x1,15 x 0,4); thân Giga dạng 4 nhận ít hơn 25% sát thương (cả độc). Chép
+  `fighters/giga_cheems.tres` và `scripts/skills/giga_cheems.gd`: tầng II (máu ≤ 70% hoặc 6 s), tầng III (≤ 35% hoặc 12 s); nghỉ 1 s đầu trận,
+  0,25 s giữa các thế. Mỗi thế hiện đường đỏ trước. A Nhất Thiểm (xa hơn 360): đường dài tới 620 rộng 170, 0,5 s, lướt 0,15 s, 280 máu, hất
+  văng 1,6. B Trảm Ngang: đường 440 x 230, 0,45 s, 260 máu, hất 0,8, nứt sàn. E Bánh Xe Lửa (xa hơn 300, 45%): đường tới sau lưng đối thủ 190,
+  0,5 s, bay 0,6 s, trúng ở 45 đến 80% đường bay trong 90 px, 300 máu. C Tam Ảnh (tầng II, cách 200 đến 650, hồi 6 s): biến mất, ba nhát cắt
+  ngang chỗ đối thủ (lệch 0,5 / -0,6 / 0 rad, dài 600, rộng 100/120/170), mỗi nhát đỏ 0,42 s trước, chém ở 0,45 / 0,85 / 1,35 s, 70/80/190 máu,
+  hiện lại ở 1,6 s. D Đoạn Không (tầng III, một lần): hành lang 760 x 200 qua đối thủ, đỏ 1,2 s, 5 vết cắt treo, cạch, 460 máu, nghỉ 1 s.
+  Chạm người ngoài thế: xoay quất kiếm 90 máu, hất 1,4, nghỉ 0,9 s. Hất văng chép theo `Fighter.knock` (đổi hướng chạy, tăng tốc) như Evil Larry.
+  Mọi sát thương x1,2 (336, 312, 84/96/228, 552, 360, 108). Lực chiến đo được 1913 (mạnh nhất nhóm mèo có sẵn: bản gốc là mèo hợp thể, máu
+  bằng tổng máu còn lại của hai con, không phải mèo đấu cân bằng). Khác bản gốc: không có bộ khung xương (rig) vung kiếm theo khớp vai /
+  khuỷu / cổ tay; thay bằng 3 hình ghép từ chính các lớp rig và kiếm gốc (tra kiếm, giơ kiếm, chĩa kiếm), quay mặt theo hướng thế đang chém;
+  Bánh Xe Lửa không nhấc hình lên cao và lộn nhào, thay bằng một vòng xoay hình 0,32 s; lúc biến mất (Tam Ảnh) bán kính tạm về 0 nên không vẽ,
+  không va chạm, nhưng thanh máu vẫn hiện (bản gốc ẩn cả thanh máu). Vệt lửa (đuôi than hồng -> đầu trắng, lửa liếm phía ngoài cung), vết cắt
+  treo và màn đen trắng làm bằng shader three.js (màn đen trắng là một bước hậu kỳ, chỉ bật trong Đoạn Không); bản 2D vẽ bằng canvas
+  (đen trắng bằng `saturation`). Âm thanh: đúng các tiếng `giga_cheems_view.gd` phát, dùng chung các file `sam_*` đã chép, thêm `gch_charge_a`
+  (CC0). Rủi ro bản quyền: cao.
+- **Banana Cat** (xong): máu 1000, tốc độ 440, bán kính 72 (x1,15 x 0,4). Chép `scripts/skills/tears.gd` và `cry_wave.gd`: cứ 0,35 s để lại
+  một vũng nước mắt (bán kính 90, +0,3 mỗi lần trúng, tối đa 110; sống 4 s; tối đa 10 vũng); đối thủ đứng trong vũng (tâm cách vũng ≤ bán kính
+  vũng + nửa bán kính mèo) chậm 30% và mất 10 máu mỗi 0,25 s (cả hai tắt lúc Banana gồng sóng). CRY FLOOD mở ở 3 s rồi cứ 6 s: gồng 0,5 s
+  (đứng yên), ngắm chỗ đối thủ sắp tới (vị trí + vận tốc x (0,5 + thời gian bay) x 0,65), tung bức sóng rộng 350, dài 180, 950 px/s, sống
+  1,35 s, 225 máu, trúng một lần, đẩy 75 dọc hướng sóng; tung xong gom hết vũng. NỖI BUỒN 0..100: +0,25 mỗi máu mất, +20 mỗi lần sóng trượt;
+  buồn hơn thì vũng to hơn (tới +40%) và rơi dày hơn (tới 43%). Đầy thì BAWLING: hai làn đỏ 0,9 s (rộng 64 + 30) rồi hai tia nước mắt từ hai
+  mắt quét ngược chiều nhau 45°/s trong 4,5 s, bắt đầu lệch ±0,45 rad quanh hướng đối thủ, dài tới tường; mỗi 0,2 s tia chạm thì 40 máu và đẩy
+  45 dọc tia, tia làm ướt sàn chỗ nó rơi (330 px từ mắt); trong lúc khóc Banana chỉ nhận nửa sát thương. Khóc xong: nỗi buồn về 0 và tung ngay
+  một CRY FLOOD x2 sát thương, rộng hơn 30%. Bị choáng thì huỷ sóng đang gồng và dừng khóc. Mọi sát thương x1,2 (12 / 270 / 540 / 48). Lực chiến
+  đo được 1656 (cao nhất trong các mèo có sẵn; số chép đúng bản gốc, không chỉnh).
+  Khác bản gốc: KHÔNG chép tiếng khóc (`assets/cats/banana_cat.ogg`, không rõ nguồn); 3 tiếng nước CC0 (rubberduck, OpenGameArt) chép nguyên.
+  Vệt nước nối các vũng (`cry_trail_visual.gd`) và ảnh sóng biển thật (`cry_wave_visual.gd`) không mang sang: vũng, sóng và tia vẽ bằng shader
+  three.js (bản 2D `?gl=0` vẽ bằng canvas, vũng nằm dưới mèo). Lực đẩy chung của bản gốc khi trúng đòn to (Arena.knock) làm giống Evil Larry
+  (đối thủ chạy nhanh 0,4 s theo hướng bị đẩy). Đối thủ thấy làn đỏ thì lách ra (bản gốc: AI tránh vùng cảnh báo).
+- **Huh Cat** (xong): máu 1000, tốc độ 420, bán kính 72. Chép `scripts/skills/huh.gd` (sure_hit bật, tempo 2,5: mọi thời gian của bò và UFO
+  chạy nhanh gấp 2,5; Mèo Ngoài Hành Tinh chạy tốc độ thường). Mở trận ở giây 1 bằng UFO: bay tới 0,875 (giây "huh?" ở 0,75, sau đó chậm còn
+  60%), tia sáng 110 px luôn ở ngay trên đối thủ, đứng trong sáng 0,5 là bị bắt cóc (choáng 3/2,5 + 0,3 s, hút lên 3); nếu 4 không bắt được
+  (chỉ khi đối thủ đang Tàng hình) thì UFO bắt nhầm Huh: -120 máu trừ thẳng, không bao giờ hạ gục. Bắt cóc đối thủ thì vào phòng đĩa bay: hai
+  con mèo được đặt giữa sân cách tâm 225 (x0,4), đối thủ choáng 0,6, Huh hoá Mèo Ngoài Hành Tinh (giữ máu) và luân phiên tới hết trận
+  LASER (ngắm 0,9, khoá đường ở 65%, rộng 70 mỗi bên + nửa bán kính, 220 máu, choáng 0,3, hất; hụt tính là tung chiêu trượt) và ZEEP (chớp 0,35,
+  biến 0,1, hiện ra sau lưng đối thủ 170, vòng GLORP 230 gồng 0,6, 180 máu, văng 900 nảy tường 0,8; hụt thì tự choáng 0,6), nghỉ 1,5 s giữa
+  các chiêu. Bò (khi UFO không bắt được đối thủ: 2 con rồi lại UFO): vòng tím 360 ngay chỗ đối thủ, bay lên 0,8, gồng 1,85, bổ nhào 0,22; trong
+  vòng (+0,3 bán kính) thì bị cắp lên 1,3 (choáng 1,9), thả 0,35, 260 máu, choáng 0,7; hụt thì bò cắm đầu. Mọi đòn x1,2 (bò 312, laser 264,
+  GLORP 216). Lực chiến đo được 1913 (cao nhất các mèo có sẵn: trận nào UFO cũng bắt cóc được đối thủ ở khoảng giây 2,8).
+  Khác bản gốc: "đang có lá chắn va chạm" (`has_contact_guard`) của bản gốc tính là đang Tàng hình; KHÔNG chép tiếng "huh?"
+  (`assets/cats/huh_cat.ogg`, chưa rõ nguồn) và tiếng nền phòng đĩa bay (`alien_room_loop.wav`, web chưa có trình phát lặp); tiếng đĩa bay
+  (`alien_ufo_hum`) phát một lần thay vì lặp. Phần hình: phòng đĩa bay là một shader three.js (bỏ bàn điều khiển và cửa sổ có sao/Trái Đất);
+  cánh bò là một hình vẽ sẵn; bỏ chấm đếm bò dưới chân Huh; vẫn hiện sao choáng khi bị tia kéo giữ. Bản 2D (`?gl=0`): mèo bị cắp / bị hút
+  không bay lên (chỉ có dây nối tới bò), phòng đĩa bay chỉ có viền và vòng đèn (không phủ được sàn dưới mèo), ZEEP không chớp / biến mất.
+  Bò và đĩa bay là emoji 3D Fluent của Microsoft (MIT) chép từ dự án gốc; 11 tiếng tự tạo bằng code của dự án gốc.
+- 2026-12-01: **OIIA Cat** mang từ game Godot sang (`fighters/oiia_cat.tres`, `scripts/skills/oiia.gd`, hình vẽ theo `scripts/oiia_replay_fx.gd`).
+  Số chép nguyên: máu 1000, tốc độ 430, bán kính 100 (x1,15 x KS). Chiêu tự chọn theo đúng thứ tự gốc: Lây xoay (có bản sao ≥ 0,8 s tuổi và địch
+  cách nó < 260) > Xoay gần (địch < 340) > Phân thân. Xoay gần: vòng 230, gồng 0,7 s, xoay 0,32 s, 132 (x1,2 = 158,4). Phân thân: xoay 0,45 s,
+  3 bản sao cách 500, lệch 0,8 rad, trong sân thu vào 103 px, không gây sát thương, nghỉ 3 s. Lây xoay: vòng 230 ở bản sao, gồng 0,95 s, xoay 0,38 s,
+  274 (x1,2 = 328,8), chính OIIA xoay theo (vòng 230). Mỗi lần xoay, mọi bản sao đủ tuổi xoay theo dưới vòng đỏ 160; mỗi chiêu chỉ trúng một lần.
+  Nghỉ giữa chiêu 0,355 s; khoá từng chiêu 0,533 s (Lây xoay x5/3); bắt đầu trận chờ 0,45 s. Bản sao vĩnh viễn, tối đa 4 (echo_limit 4 của bản gốc,
+  câu giới thiệu gốc ghi "không giới hạn" là cũ). Xoay gần xong để lại một bản sao ở chỗ đứng. Hụt không tự choáng (Arena.MISS_STUN tắt ở bản gốc).
+  Địch thấy vòng đỏ thì lách ra như Telegraph.escape gốc (64 điểm quanh vòng, độ bẻ lái 3/s).
+  Lực chiến đo: **1130** (luồng nền = trên trang). Thắng 0-3/10 trước Pop, Clap, Giga, Samurai và một mèo tự tạo trong `design/ports/oiia/check.py`.
+  Khác bản gốc: (1) không có tiếng: bài OIIA (`assets/cats/oiia_cat.ogg`, đoạn 0,39 s và 3,2 s) không có hồ sơ nguồn nên không chép; chỉ dùng
+  `charge` và `wall_tap` đã có; (2) hất văng khi trúng dùng kiểu chung của bản web (kb 0,4 s, hướng ra xa mèo OIIA) thay cho Fighter.knock;
+  (3) đường thoát khi không có điểm thoát quanh vòng (bản gốc dò viền sân) bị bỏ; (4) phần nhìn: ảnh bản sao nhuộm màu bằng canvas, vòng gạch,
+  cung vàng xoay, chấm đầu cung, vệt bay ra, ba bóng quay quanh địch khi Lây xoay trúng: vẽ bằng three.js (`GL.oiiaDraw`, `OIIA_FX`) và bản 2D
+  (`oiiaPaint`) từ cùng một danh sách `oiiaLook`; vòng toả 0,3 s khi xoay (`GL.oiiaRing`). Mèo chạy vòng 24 khung cast, nhanh dần tới x4 khi gồng.
+  Rủi ro bản quyền: medium. Kiểm tra: `python design/ports/oiia/check.py`, ảnh `design/ports/oiia/shots.py`.
+- Cách làm đợt này: 5 bản sao chạy song song, mỗi bản một worktree và một cổng server riêng, giao `design/ports/<mèo>/patch.py` chỉ chèn code trước các mốc `/*@...*/`; gộp lần lượt vào main, chạy lại `build_cat_frames.py`, smoke test desktop + mobile và `check.py` của từng con.
+  Lực chiến đo được (số gốc, không chỉnh): Ninja 846, OIIA 1130, Banana 1656, Huh 1913, Giga Cheems 1913.

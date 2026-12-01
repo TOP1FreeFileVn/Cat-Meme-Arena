@@ -1,0 +1,31 @@
+{
+ "cell": [
+  211,
+  288
+ ],
+ "cols": 5,
+ "count": 18,
+ "idle": 0,
+ "cast0": 1,
+ "fps": 15,
+ "source": [
+  "../catmeme/assets/cats/huh_cat/./000.png",
+  "../catmeme/assets/cats/huh_cat/./001.png",
+  "../catmeme/assets/cats/huh_cat/./002.png",
+  "../catmeme/assets/cats/huh_cat/./003.png",
+  "../catmeme/assets/cats/huh_cat/./004.png",
+  "../catmeme/assets/cats/huh_cat/./005.png",
+  "../catmeme/assets/cats/huh_cat/./006.png",
+  "../catmeme/assets/cats/huh_cat/./007.png",
+  "../catmeme/assets/cats/huh_cat/./008.png",
+  "../catmeme/assets/cats/huh_cat/./009.png",
+  "../catmeme/assets/cats/huh_cat/./010.png",
+  "../catmeme/assets/cats/huh_cat/./011.png",
+  "../catmeme/assets/cats/huh_cat/./012.png",
+  "../catmeme/assets/cats/huh_cat/./013.png",
+  "../catmeme/assets/cats/huh_cat/./014.png",
+  "../catmeme/assets/cats/huh_cat/./015.png",
+  "../catmeme/assets/cats/huh_cat/./016.png",
+  "../catmeme/assets/cats/huh_cat/./017.png"
+ ]
+}

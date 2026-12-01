@@ -1,0 +1,38 @@
+{
+ "cell": [
+  392,
+  288
+ ],
+ "cols": 5,
+ "count": 25,
+ "idle": 0,
+ "cast0": 1,
+ "fps": 15,
+ "source": [
+  "../catmeme/assets/cats/oiia_cat/idle/000.png",
+  "../catmeme/assets/cats/oiia_cat/cast/030.png",
+  "../catmeme/assets/cats/oiia_cat/cast/031.png",
+  "../catmeme/assets/cats/oiia_cat/cast/032.png",
+  "../catmeme/assets/cats/oiia_cat/cast/033.png",
+  "../catmeme/assets/cats/oiia_cat/cast/034.png",
+  "../catmeme/assets/cats/oiia_cat/cast/035.png",
+  "../catmeme/assets/cats/oiia_cat/cast/036.png",
+  "../catmeme/assets/cats/oiia_cat/cast/037.png",
+  "../catmeme/assets/cats/oiia_cat/cast/038.png",
+  "../catmeme/assets/cats/oiia_cat/cast/039.png",
+  "../catmeme/assets/cats/oiia_cat/cast/040.png",
+  "../catmeme/assets/cats/oiia_cat/cast/041.png",
+  "../catmeme/assets/cats/oiia_cat/cast/042.png",
+  "../catmeme/assets/cats/oiia_cat/cast/043.png",
+  "../catmeme/assets/cats/oiia_cat/cast/044.png",
+  "../catmeme/assets/cats/oiia_cat/cast/045.png",
+  "../catmeme/assets/cats/oiia_cat/cast/046.png",
+  "../catmeme/assets/cats/oiia_cat/cast/047.png",
+  "../catmeme/assets/cats/oiia_cat/cast/048.png",
+  "../catmeme/assets/cats/oiia_cat/cast/049.png",
+  "../catmeme/assets/cats/oiia_cat/cast/050.png",
+  "../catmeme/assets/cats/oiia_cat/cast/051.png",
+  "../catmeme/assets/cats/oiia_cat/cast/052.png",
+  "../catmeme/assets/cats/oiia_cat/cast/053.png"
+ ]
+}
