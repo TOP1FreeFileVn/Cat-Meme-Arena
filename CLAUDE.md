@@ -48,7 +48,8 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
 - 2026-11-30: "mấy mèo cố định không được sửa, kĩ năng máu nó phải giống dự án gốc". Mèo có sẵn (Pop Cat, Black Cat Clapping, Giga
   Cat) dùng đúng máu, tốc độ, kích thước và chiêu của `../catmeme` (đọc `fighters/<mèo>.tres` và `scripts/skills/*.gd`, đổi độ dài theo
   tỷ lệ sân 900 → 360). Người chơi không chỉnh được gì ở mèo có sẵn. Thêm hay sửa mèo có sẵn thì chép số từ dự án gốc, không tự đặt.
-  Các chỗ khác bản gốc phải ghi vào `docs/ROADMAP.md`.
+  Các chỗ khác bản gốc phải ghi vào `docs/ROADMAP.md`. 2026-12-01: mang thêm mèo từ game Godot sang, nhưng "những cái gì anime minecraft
+  nyan cat không mang sang" (Sukuna, Gojo, Yuta, Joseph, Minecraft Ocelot, Ender Dragon, Lucky Block, Nyan Cat).
 
 ## Chưa thật trong bản hiện tại
 

@@ -246,7 +246,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
       <button class="tool" data-tool="picker" title="Hút màu (I)"><img src="assets/ui/dt_picker.png" alt="" draggable="false"><span>Hút màu</span></button>
       <i class="sep"></i>
       <button class="tool" data-tog="mirror" title="Vẽ đối xứng (S)"><img src="assets/ui/dt_mirror.png" alt="" draggable="false"><span>Đối xứng</span></button>
-      <button class="tool on" data-tog="guide" title="Hiện khuôn"><img src="assets/ui/dt_guide.png" alt="" draggable="false"><span>Khuôn</span></button>
+      <button class="tool" data-tog="guide" title="Hiện khuôn"><img src="assets/ui/dt_guide.png" alt="" draggable="false"><span>Khuôn</span></button>
       <i class="sep"></i>
       <button class="tool" data-act="undo" title="Hoàn tác (Ctrl+Z)"><img src="assets/ui/dt_undo.png" alt="" draggable="false"><span>Hoàn tác</span></button>
       <button class="tool" data-act="redo" title="Làm lại (Ctrl+Y)"><img src="assets/ui/dt_redo.png" alt="" draggable="false"><span>Làm lại</span></button>
@@ -1052,7 +1052,7 @@ function openMake(){const mine=ST.cat&&ST.cfg&&!ST.cfg.orig;$('makecont').hidden
 // Bản 2 (chủ dự án: "vẽ mèo lỏ quá... cải thiện như mã mở"): bút chì, bút dạ, tô màu, tẩy, hút màu, vẽ đối xứng (ghi nét rồi vẽ lại
 // nét lật ngang bằng chính Atrament), hoàn tác / làm lại, cỡ bút kéo, màu tự chọn, 3 khuôn, phím tắt.
 const DRAW_COLORS=['#14202b','#5b6470','#9aa3ab','#ffffff','#f6ecd2','#ffd59a','#ffb347','#e07a2f','#a0522d','#5a3a26','#ff9ab0','#f0533e','#ffc93c','#5fd6a0','#3a8fc2','#9b6bd6'];
-const DR={pad:null,hist:[],redo:[],tool:'pencil',color:'#14202b',size:12,guide:true,mirror:false,tpl:'sit',replay:false};
+const DR={pad:null,hist:[],redo:[],tool:'pencil',color:'#14202b',size:12,guide:false,mirror:false,tpl:'sit',replay:false};
 const DRAW_HINT={pencil:'Bút chì: nét to nhỏ theo tốc độ tay, như bút thật.',marker:'Bút dạ: nét đều và đậm, hợp để đi viền.',
   bucket:'Tô màu: chạm vào bên trong một vùng đã khép kín nét. Tô ra ngoài thì tự hoàn tác.',eraser:'Tẩy: xoá phần vẽ, chỗ xoá thành trong suốt.',picker:'Hút màu: chạm vào hình để lấy màu đó.'};
 function drawGuide(){const g=$('drawguide').getContext('2d');g.clearRect(0,0,600,600);
