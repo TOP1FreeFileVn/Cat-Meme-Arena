@@ -331,3 +331,10 @@ Fabric.js và miniPaint (MIT, nặng và phức tạp), tldraw (bản miễn ph�
 - Gửi duyệt online mang cờ `drawn`; trang duyệt hiện nhãn "Tranh vẽ" để chủ dự án duyệt nhanh. Vẫn phải duyệt (chưa có tự duyệt).
 - Android sau này: bảng vẽ là canvas + pointer events nên chạy trong WebView/TWA được; Atrament nhận cả lực bấm của bút cảm ứng.
 - Kiểm tra tự động: vẽ nét, tô ra nền (phải bị hoàn tác), Xong, vào xưởng với lực chiến trong khoảng.
+- 2026-12-01, chủ dự án: "tính năng vẽ mèo lỏ quá... cải thiện như mã mở đi... UI hơi đơn sơ", "làm đầy đủ icon cho bảng vẽ nữa". Bảng vẽ bản 2:
+  thanh công cụ có icon (Bút chì nét theo tốc độ tay, Bút dạ nét đều, Tô màu, Tẩy, Hút màu, Đối xứng, Khuôn, Hoàn tác, Làm lại, Xoá hết), cỡ bút
+  kéo 2..60 có chấm xem trước, 16 màu lông mèo + ô tự chọn màu, 3 khuôn (ngồi, mặt, nằm), phím tắt (B M G E I S, Ctrl+Z/Y, [ ]), nút Xong ở trên.
+  Vẽ đối xứng: ghi nét bằng Atrament rồi vẽ lại nét lật ngang khi nhấc tay (điểm ghi lại tính theo khung hiển thị nên lật quanh bề ngang hiển thị).
+  Tô màu tự viết (bỏ `fill.js` của Atrament: nó lấy vị trí bấm theo khung hiển thị nên tô lệch trên điện thoại): loang theo màu, vùng trống chạm
+  mép thì từ chối và nhắc khép nét, màu lan 2 điểm ảnh dưới nét, theo cả đối xứng. Màn Làm mèo: dải 3 bước và 3 thẻ có hình (Ảnh mèo nhà bạn,
+  Chụp ngay, Tự vẽ). 19 icon mới phong cách C (`dt_*`, `mk_*`).

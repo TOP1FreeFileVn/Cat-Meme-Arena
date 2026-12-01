@@ -325,18 +325,23 @@ def main() -> int:
         pg3.evaluate("window.CatCustom.run('draw_tool',{mode:'fill',color:'#ff8a3c'})")
         pg3.mouse.click(*P(40, 40)); pg3.wait_for_timeout(1500)                                                              # fill the empty background: must be undone
         leak = pg3.evaluate("(()=>{const d=document.getElementById('drawcv').getContext('2d').getImageData(0,0,1,1).data;return d[3]})()")
-        stroke([(240, 300), (360, 300)]); stroke([(240, 330), (360, 330)])
+        pg3.evaluate("window.CatCustom.run('draw_tool',{tool:'marker',color:'#e07a2f',size:20})")
         for yy in range(170, 340, 12): stroke([(205, yy), (395, yy)])                                                        # colour the head by hand
         pg3.evaluate("window.CatCustom.run('draw_tool',{mode:'draw',color:'#14202b',size:5})")
-        stroke([(260, 240), (262, 250)]); stroke([(340, 240), (342, 250)])                                                    # eyes
+        pg3.evaluate("window.CatCustom.run('draw_tool',{mirror:true,size:10})")
+        stroke([(90, 90), (110, 120), (130, 95)])                                                                             # a mark on the left: its mirror must appear by itself
+        px = "(x,y)=>document.getElementById('drawcv').getContext('2d').getImageData(x,y,1,1).data[3]"
+        mirrored = pg3.evaluate(f"({px})(600-110,112)")
+        pg3.evaluate("window.CatCustom.run('draw_undo')"); undone = pg3.evaluate(f"({px})(600-110,112)")
+        pg3.evaluate("window.CatCustom.run('draw_redo')"); redone = pg3.evaluate(f"({px})(600-110,112)")
         pg3.screenshot(path=str(out / "9_draw.png"))
         pg3.click("#drawdone")
         pg3.wait_for_function("window.CatCustom.run('get_state').screen==='card'", timeout=180000)
         pg3.wait_for_timeout(800)
         pg3.screenshot(path=str(out / "9b_drawn_workshop.png"))
         dr = pg3.evaluate("(()=>{const s=window.CatCustom.run('get_state');return [s.power, s.hasCat]})()")
-        draw_bad = not (950 <= dr[0] <= 1050 and dr[1]) or leak != 0
-        dr.append(f"background fill undone: {leak == 0}")
+        draw_bad = not (950 <= dr[0] <= 1050 and dr[1]) or leak != 0 or not (mirrored > 0 and redone > 0)
+        dr.append(f"background fill undone: {leak == 0}, mirror {mirrored}, after undo {undone}, after redo {redone}")
         print("draw a cat:", dr, "WRONG" if draw_bad else "ok")
         pg3.close()
         b.close()

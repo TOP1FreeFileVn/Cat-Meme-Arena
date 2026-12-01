@@ -64,13 +64,13 @@ Chép ngày 2026-12-01. Chủ dự án đồng ý: "ok dùng atrament làm đi" 
 | | |
 |---|---|
 | Nguồn | Gói npm `atrament` bản 5.1.0, https://www.npmjs.com/package/atrament , https://github.com/jakubfiala/atrament |
-| Tải từ | `https://registry.npmjs.org/atrament/-/atrament-5.1.0.tgz`: `dist/esm/index.js` (đổi tên thành `atrament.js`), `dist/esm/fill.js`, `LICENSE.md` |
+| Tải từ | `https://registry.npmjs.org/atrament/-/atrament-5.1.0.tgz`: `dist/esm/index.js` (đổi tên thành `atrament.js`), `LICENSE.md` |
 | Tác giả | Jakub Fiala |
 | Giấy phép | MIT (file `atrament/LICENSE.md`) |
 
-Không gọi ra mạng. Bộ tô màu (`fill.js`) chạy trong một luồng nền tạo từ Blob ngay trong trang.
+Không gọi ra mạng. Chỉ dùng phần bút và tẩy; bộ tô màu `fill.js` của Atrament đã bỏ (2026-12-01) vì nó lấy vị trí bấm theo khung hiển thị
+nên tô lệch chỗ trên điện thoại; game tự viết tô màu loang (`drawFill` trong `index.html`).
 
 | File | SHA-256 |
 |---|---|
 | `atrament.js` | `108605534714fefd09d3d065fe446057eae57df7bebdec5326181a12d9282d8d` |
-| `fill.js` | `a31347c3469eaa56d73474c967e1293dbf0acc7778d2555ccb59d9dbba064b42` |

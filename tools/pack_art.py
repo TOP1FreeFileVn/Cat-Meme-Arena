@@ -16,7 +16,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / "design" / "gen"
-OUT = {"nav_": ("ui", 192), "sk_": ("ui", 192), "aura_": ("ui", 192), "ui_": ("ui", 192), "acc_": ("acc", 512)}
+OUT = {"nav_": ("ui", 192), "sk_": ("ui", 192), "aura_": ("ui", 192), "ui_": ("ui", 192), "dt_": ("ui", 128), "mk_": ("ui", 256), "acc_": ("acc", 512)}
 
 
 def pack(name: str) -> Path:

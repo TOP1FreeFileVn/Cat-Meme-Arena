@@ -132,9 +132,17 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 #minecard{width:100%;max-width:420px;align-self:center;border-radius:22px;box-shadow:0 6px 0 var(--ink)}
 .minemoves{display:flex;flex-direction:column;gap:8px}.minemoves div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3}.minemoves img{width:42px;height:42px;flex:none}.minemoves b{display:block;font:900 15px var(--head)}
 .chal{background:#ffe9a8;display:flex;flex-direction:column;gap:6px}.chal b.t{font:900 22px var(--head)}.chal .kit{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.chal .kit span{display:inline-flex;gap:5px;align-items:center}.chal .kit img{width:30px;height:30px}
-.makestart{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.makestart .makeicon{width:120px;height:120px}.makestart .btn{width:100%}
+.steps3{display:flex;align-items:center;gap:6px;color:#cfe3ee;font:800 13px var(--head)}.steps3 span{display:flex;align-items:center;gap:6px}.steps3 b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ink);border:2px solid var(--ink)}.steps3 i{flex:1;height:3px;border-radius:3px;background:#2f6f8f;min-width:12px}
+.makecards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.makecard{appearance:none;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:14px 10px 16px;border:3px solid var(--ink);border-radius:18px;background:var(--cream);box-shadow:0 5px 0 var(--ink);cursor:pointer;color:var(--ink);font:600 13px system-ui;transition:transform .12s}
+.makecard:hover{transform:translateY(-2px)}.makecard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}.makecard img{width:96px;height:96px}.makecard b{font:900 18px var(--head)}.makecard span{color:var(--mut)}
+.makecard.main{grid-column:1/-1;background:linear-gradient(180deg,#ffe58a,#ffc93c)}.makecard.main img{width:120px;height:120px}.makecard.main span{color:#5b4a10}
+.tbar{display:flex;flex-wrap:wrap;gap:6px}.tool{appearance:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:60px;padding:5px 4px 4px;border:2px solid var(--ink);border-radius:12px;background:#fffaf0;font:900 10.5px var(--head);color:var(--ink);cursor:pointer}
+.tool img{width:34px;height:34px}.tool.on{background:#ffe9a8;box-shadow:0 3px 0 var(--ink)}.tbar .sep{width:2px;align-self:stretch;background:#d9c99f;margin:0 2px}
+.szbox{width:64px;height:64px;display:grid;place-items:center;border:2px dashed #c9b88f;border-radius:12px;background:#fffaf0}#szdot{display:block;border-radius:50%;background:var(--ink)}#drawsize{flex:1}
+.tpls .tool{min-width:72px}.drawdone2{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.drawdone2 img{width:24px;height:24px}
+.swatch.custom{display:grid;place-items:center;background:#fffaf0;position:relative;overflow:hidden}.swatch.custom img{width:26px;height:26px}.swatch.custom input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .drawwrap{position:relative;width:100%;max-width:560px;aspect-ratio:1;align-self:center;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--ink);
-  background:#fffaf0;touch-action:none}.drawwrap canvas{position:absolute;inset:0;width:100%;height:100%}#drawguide{pointer-events:none}#drawcv{cursor:crosshair}
+  background:#fffaf0;touch-action:none}.drawwrap canvas{position:absolute;inset:0;width:100%;height:100%}#drawguide{pointer-events:none}#drawcv{cursor:crosshair}#drawcv.pick{cursor:copy}
 .drawtools{display:flex;flex-direction:column;gap:8px}.drawact .btn{font-size:14px;padding:10px 6px;white-space:nowrap}.drawrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .swatch{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}.swatch.on{outline:3px solid var(--gold);outline-offset:2px}
 /* thanh điều hướng: luôn hiện, gom các chức năng chính. Dưới cùng trên điện thoại, cột bên trái trên màn hình rộng */
@@ -156,7 +164,8 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
  .screen{max-width:1640px;margin-inline:auto;box-sizing:border-box}
  #bar{left:0;transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
  #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:44px;height:44px}.screen{padding-bottom:30px}#toast{bottom:22px}
- #scr-online.on,#scr-shop.on,#scr-make.on{display:flex;max-width:720px;margin-inline:auto}
+ #scr-online.on,#scr-shop.on,#scr-make.on{display:flex;max-width:820px;margin-inline:auto}
+ .makecards{grid-template-columns:1.3fr 1fr 1fr}.makecard.main{grid-column:auto}
  #scr-draw.on{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);align-items:start}#scr-draw .drawwrap{grid-column:1;grid-row:2/span 3;max-width:min(640px,calc(100svh - 120px))}
  #minecard{grid-column:1;grid-row:2/span 12;max-width:480px;justify-self:center}
  .screen{padding:18px 26px 30px}
@@ -193,27 +202,42 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 
 <section class="screen" id="scr-make">
   <h2>Làm mèo</h2>
-  <div class="panel makestart">
-    <img src="assets/ui/nav_make.png" alt="" class="makeicon">
-    <b class="title">Làm mèo từ ảnh mèo nhà bạn</b>
-    <p class="note">Game tự cắt nền ảnh. Sau đó bạn chọn chỉ số, chiêu, dáng vẻ và đặt tên. Mọi con mèo đều được cân về cùng một khoảng lực chiến.</p>
-    <button class="btn primary xl" id="makepick">Chọn ảnh mèo</button>
-    <button class="btn" id="makecam">Chụp ảnh</button><input type="file" id="filecam" accept="image/*" capture="environment" hidden>
-    <button class="btn" id="makedraw">Không có ảnh? Vẽ mèo</button>
-    <p class="hint" style="color:var(--mut)">Kéo thả hoặc dán ảnh vào đây cũng được.</p>
+  <div class="steps3"><span><b>1</b>Chọn mèo</span><i></i><span><b>2</b>Chỉnh chiêu và dáng</span><i></i><span><b>3</b>Vào trận</span></div>
+  <div class="makecards">
+    <button class="makecard main" id="makepick"><img src="assets/ui/mk_photo.png" alt="" draggable="false"><b>Ảnh mèo nhà bạn</b><span>Chọn ảnh có sẵn, game tự cắt nền</span></button>
+    <button class="makecard" id="makecam"><img src="assets/ui/mk_camera.png" alt="" draggable="false"><b>Chụp ngay</b><span>Mở máy ảnh, chụp bé mèo</span></button>
+    <button class="makecard" id="makedraw"><img src="assets/ui/mk_draw.png" alt="" draggable="false"><b>Tự vẽ</b><span>Không có ảnh? Vẽ mèo theo ý bạn</span></button>
   </div>
+  <input type="file" id="filecam" accept="image/*" capture="environment" hidden>
+  <p class="hint">Kéo thả hoặc dán ảnh vào đây cũng được. Mọi con mèo đều được cân về cùng một khoảng lực chiến.</p>
   <button class="btn ghost" id="makecont" hidden></button>
 </section>
 
 <section class="screen" id="scr-draw">
-  <div class="topbar"><button class="btn" id="drawback">Quay lại</button><b class="title" style="font-size:20px">Vẽ mèo</b></div>
+  <div class="topbar"><button class="btn" id="drawback">Quay lại</button><b class="title" style="font-size:20px">Vẽ mèo</b><button class="btn primary drawdone2" id="drawdone2"><img src="assets/ui/dt_done.png" alt="" draggable="false">Xong</button></div>
   <div class="drawwrap" id="drawwrap"><canvas id="drawguide" width="600" height="600"></canvas><canvas id="drawcv" width="600" height="600"></canvas></div>
   <div class="panel drawtools">
-    <div class="drawrow" id="drawmodes"><button class="chip on" data-mode="draw">Bút</button><button class="chip" data-mode="fill">Tô màu</button><button class="chip" data-mode="erase">Tẩy</button>
-      <span class="grow"></span><button class="chip" data-size="5">Nhỏ</button><button class="chip on" data-size="12">Vừa</button><button class="chip" data-size="26">To</button></div>
+    <div class="tbar" id="drawtools">
+      <button class="tool on" data-tool="pencil" title="Bút chì (B)"><img src="assets/ui/dt_pencil.png" alt="" draggable="false"><span>Bút chì</span></button>
+      <button class="tool" data-tool="marker" title="Bút dạ (M)"><img src="assets/ui/dt_marker.png" alt="" draggable="false"><span>Bút dạ</span></button>
+      <button class="tool" data-tool="bucket" title="Tô màu (G)"><img src="assets/ui/dt_bucket.png" alt="" draggable="false"><span>Tô màu</span></button>
+      <button class="tool" data-tool="eraser" title="Tẩy (E)"><img src="assets/ui/dt_eraser.png" alt="" draggable="false"><span>Tẩy</span></button>
+      <button class="tool" data-tool="picker" title="Hút màu (I)"><img src="assets/ui/dt_picker.png" alt="" draggable="false"><span>Hút màu</span></button>
+      <i class="sep"></i>
+      <button class="tool" data-tog="mirror" title="Vẽ đối xứng (S)"><img src="assets/ui/dt_mirror.png" alt="" draggable="false"><span>Đối xứng</span></button>
+      <button class="tool on" data-tog="guide" title="Hiện khuôn"><img src="assets/ui/dt_guide.png" alt="" draggable="false"><span>Khuôn</span></button>
+      <i class="sep"></i>
+      <button class="tool" data-act="undo" title="Hoàn tác (Ctrl+Z)"><img src="assets/ui/dt_undo.png" alt="" draggable="false"><span>Hoàn tác</span></button>
+      <button class="tool" data-act="redo" title="Làm lại (Ctrl+Y)"><img src="assets/ui/dt_redo.png" alt="" draggable="false"><span>Làm lại</span></button>
+      <button class="tool" data-act="clear" title="Xoá hết"><img src="assets/ui/dt_clear.png" alt="" draggable="false"><span>Xoá hết</span></button>
+    </div>
+    <div class="drawrow"><span class="szbox"><i id="szdot"></i></span><input type="range" id="drawsize" min="2" max="60" value="12" aria-label="Cỡ bút"><b id="szval">12</b></div>
     <div class="drawrow" id="drawcolors"></div>
-    <div class="drawrow drawact"><button class="btn grow" id="drawundo">Hoàn tác</button><button class="btn grow" id="drawclear">Xoá hết</button><button class="btn grow" id="drawguidebtn">Ẩn khuôn</button></div>
-    <p class="note" style="margin:0">Vẽ con mèo của bạn lên khuôn mờ (khuôn không được lưu). Tô kín các mảng để mèo trông đầy đặn; phần để trống sẽ trong suốt.</p>
+    <div class="drawrow tpls" id="drawtpl"><span class="note">Khuôn:</span>
+      <button class="tool on" data-tpl="sit"><img src="assets/ui/dt_tsit.png" alt="" draggable="false"><span>Mèo ngồi</span></button>
+      <button class="tool" data-tpl="face"><img src="assets/ui/dt_tface.png" alt="" draggable="false"><span>Mặt mèo</span></button>
+      <button class="tool" data-tpl="lie"><img src="assets/ui/dt_tlie.png" alt="" draggable="false"><span>Mèo nằm</span></button></div>
+    <p class="note" id="drawhint" style="margin:0"></p>
   </div>
   <button class="btn primary xl" id="drawdone">Xong, làm mèo này</button>
 </section>
@@ -955,9 +979,14 @@ const CMDS={
  challenge_link:{d:'Link thách đấu bằng mèo hiện tại (mèo có sẵn thì không có)',a:{},run:()=>chalLink()},
  accept_challenge:{d:'Nhận một lời thách: lần tới có mèo sẵn sàng thì vào trận ngay',a:{code:'CAT-XXX-XXXX'},run:({code})=>{if(!showChallenge(code))return false;if(ST.cat&&ST.cfg&&ST.screen!=='home')return run('fight',{code:ST.challenge});return true}},
  open_draw:{d:'Mở bảng vẽ mèo (cho người không có ảnh mèo)',a:{},run:()=>openDraw()},
- draw_tool:{d:'Chọn công cụ vẽ',a:{mode:'draw|fill|erase',color:'#rrggbb',size:'5|12|26'},run:({mode,color,size}={})=>{if(mode)DR.mode=mode;if(color)DR.color=color;if(size)DR.size=+size;drawSet()}},
- draw_undo:{d:'Bỏ nét vẽ gần nhất',a:{},run:()=>{const h=DR.hist.pop();if(h)$('drawcv').getContext('2d').putImageData(h,0,0)}},
- draw_clear:{d:'Xoá hết bảng vẽ',a:{},run:()=>{drawSnap();$('drawcv').getContext('2d').clearRect(0,0,600,600)}},
+ draw_fill:{d:'Tô màu loang tại một điểm của bảng vẽ (x, y từ 0 đến 599)',a:{x:'0..599',y:'0..599'},run:({x,y})=>drawFill(clamp(x|0,0,599),clamp(y|0,0,599),true)},
+ draw_tool:{d:'Chọn công cụ vẽ, màu, cỡ, đối xứng, khuôn',a:{tool:'pencil|marker|bucket|eraser|picker',color:'#rrggbb',size:'2..60',mirror:'true|false',guide:'true|false',template:'sit|face|lie'},
+   run:({tool,mode,color,size,mirror,guide,template}={})=>{if(mode)tool={draw:'pencil',fill:'bucket',erase:'eraser'}[mode]||tool;if(tool){if(tool==='picker'&&DR.tool!=='picker')DR.prevTool=DR.tool;DR.tool=tool}
+     if(color){DR.color=color;if(DR.tool==='eraser'||DR.tool==='picker')DR.tool=DR.prevTool&&DR.prevTool!=='picker'?DR.prevTool:'pencil'}if(size)DR.size=clamp(+size,2,60);if(mirror!=null)DR.mirror=!!mirror;if(guide!=null)DR.guide=!!guide;
+     if(template){DR.tpl=template;DR.guide=true}drawSet()}},
+ draw_undo:{d:'Bỏ nét vẽ gần nhất',a:{},run:()=>drawUndo()},
+ draw_redo:{d:'Làm lại nét vừa bỏ',a:{},run:()=>drawRedo()},
+ draw_clear:{d:'Xoá hết bảng vẽ',a:{},run:()=>{drawSnap();drawCtx().clearRect(0,0,600,600)}},
  draw_done:{d:'Dùng hình vừa vẽ làm mèo, vào xưởng',a:{},run:()=>finishDraw()},
  get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,online:{state:onlineState(),id:ST.online&&ST.online.id},hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t,states:ST.sim.f.map(f=>f.o?(f.o.st||(f.o.blow?'blow':f.o.lv?'lv'+f.o.lv:'rest')):null)}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
@@ -994,27 +1023,68 @@ function showChallenge(code){const c=decode(code);if(!c){toast('Link thách đ�
 function openMake(){const mine=ST.cat&&ST.cfg&&!ST.cfg.orig;$('makecont').hidden=!mine;if(mine)$('makecont').textContent='Tiếp tục chỉnh '+ST.name;preloadCutter();go('make')}
 // ---- VẼ MÈO (chủ dự án 2026-12-01: người không có ảnh mèo thì tự vẽ; thư viện Atrament, MIT, vendor/atrament/) ----
 // Vẽ trên nền trong suốt nên không cần cắt nền. Xong thì cắt sát hình rồi vào xưởng như mèo từ ảnh (cùng khoảng lực chiến).
-const DRAW_COLORS=['#14202b','#ffffff','#f6ecd2','#c98a4b','#7a4a2a','#ffc93c','#ff8a3c','#f0533e','#ff9ab0','#9b6bd6','#3a8fc2','#5fd6a0','#7a8894'];
-const DR={pad:null,hist:[],mode:'draw',color:'#14202b',size:12,guide:true};
-function drawGuide(){const g=$('drawguide').getContext('2d');g.clearRect(0,0,600,600);if(!DR.guide)return;
-  g.save();g.strokeStyle='rgba(20,32,43,.22)';g.lineWidth=5;g.setLineDash([14,12]);g.lineJoin='round';
-  g.beginPath();g.moveTo(205,250);g.lineTo(190,120);g.lineTo(265,180);g.moveTo(395,250);g.lineTo(410,120);g.lineTo(335,180);g.stroke();            // tai
-  g.beginPath();g.ellipse(300,250,125,105,0,0,TAU);g.stroke();                                                                                       // đầu
-  g.beginPath();g.ellipse(300,450,135,115,0,Math.PI*1.12,Math.PI*1.88+TAU);g.stroke();                                                              // thân
-  g.beginPath();g.moveTo(430,480);g.quadraticCurveTo(540,470,520,360);g.stroke();g.restore()}                                                        // đuôi
-const drawSnap=()=>{DR.hist.push($('drawcv').getContext('2d').getImageData(0,0,600,600));if(DR.hist.length>30)DR.hist.shift()};
-function drawSet(){if(!DR.pad)return;const P=DR.pad;P.mode=DR.mode==='fill'?DR.M.MODE_FILL:DR.mode==='erase'?DR.M.MODE_ERASE:DR.M.MODE_DRAW;P.color=DR.color;P.weight=DR.size;
-  document.querySelectorAll('#drawmodes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===DR.mode));
-  document.querySelectorAll('#drawmodes [data-size]').forEach(b=>b.classList.toggle('on',+b.dataset.size===DR.size));
-  document.querySelectorAll('#drawcolors .swatch').forEach(b=>b.classList.toggle('on',b.dataset.c===DR.color))}
-async function openDraw(){go('draw');drawGuide();if(DR.pad)return drawSet();
-  const[M,F]=await Promise.all([import('./vendor/atrament/atrament.js'),import('./vendor/atrament/fill.js')]);DR.M=M;
-  DR.pad=new M.default($('drawcv'),{width:600,height:600,color:DR.color,weight:DR.size,fill:F.default});DR.pad.smoothing=1.1;DR.pad.adaptiveStroke=true;
-  DR.pad.addEventListener('strokestart',drawSnap);DR.pad.addEventListener('fillstart',()=>{drawSnap();DR.edge=drawEdge()});
-  DR.pad.addEventListener('fillend',()=>setTimeout(()=>{if(drawEdge()>DR.edge){const h=DR.hist.pop();if(h)$('drawcv').getContext('2d').putImageData(h,0,0);toast('Màu tràn ra ngoài: nét vẽ còn hở. Khép kín nét rồi tô lại.')}},0));drawSet()}
-function drawEdge(){const d=$('drawcv').getContext('2d').getImageData(0,0,600,600).data;let n=0;            // số điểm có màu trên mép khung: tô xong mà tăng là màu đã tràn ra nền
+// Bản 2 (chủ dự án: "vẽ mèo lỏ quá... cải thiện như mã mở"): bút chì, bút dạ, tô màu, tẩy, hút màu, vẽ đối xứng (ghi nét rồi vẽ lại
+// nét lật ngang bằng chính Atrament), hoàn tác / làm lại, cỡ bút kéo, màu tự chọn, 3 khuôn, phím tắt.
+const DRAW_COLORS=['#14202b','#5b6470','#9aa3ab','#ffffff','#f6ecd2','#ffd59a','#ffb347','#e07a2f','#a0522d','#5a3a26','#ff9ab0','#f0533e','#ffc93c','#5fd6a0','#3a8fc2','#9b6bd6'];
+const DR={pad:null,hist:[],redo:[],tool:'pencil',color:'#14202b',size:12,guide:true,mirror:false,tpl:'sit',replay:false};
+const DRAW_HINT={pencil:'Bút chì: nét to nhỏ theo tốc độ tay, như bút thật.',marker:'Bút dạ: nét đều và đậm, hợp để đi viền.',
+  bucket:'Tô màu: chạm vào bên trong một vùng đã khép kín nét. Tô ra ngoài thì tự hoàn tác.',eraser:'Tẩy: xoá phần vẽ, chỗ xoá thành trong suốt.',picker:'Hút màu: chạm vào hình để lấy màu đó.'};
+function drawGuide(){const g=$('drawguide').getContext('2d');g.clearRect(0,0,600,600);
+  if(DR.guide){g.save();g.strokeStyle='rgba(20,32,43,.22)';g.lineWidth=5;g.setLineDash([14,12]);g.lineJoin=g.lineCap='round';const T=DR.tpl;g.beginPath();
+    if(T==='face'){g.moveTo(140,300);g.lineTo(150,120);g.lineTo(250,190);g.moveTo(460,300);g.lineTo(450,120);g.lineTo(350,190);g.moveTo(470,330);g.ellipse(300,330,170,145,0,0,TAU)}
+    else if(T==='lie'){g.moveTo(190,250);g.lineTo(185,170);g.lineTo(240,215);g.moveTo(300,235);g.lineTo(310,165);g.lineTo(265,205);g.moveTo(330,280);g.ellipse(245,285,85,75,0,0,TAU);
+      g.moveTo(170,330);g.bezierCurveTo(150,470,520,480,520,380);g.bezierCurveTo(520,300,380,280,320,300);g.moveTo(515,400);g.quadraticCurveTo(570,420,545,470)}
+    else{g.moveTo(205,250);g.lineTo(190,120);g.lineTo(265,180);g.moveTo(395,250);g.lineTo(410,120);g.lineTo(335,180);g.moveTo(425,250);g.ellipse(300,250,125,105,0,0,TAU);
+      g.moveTo(172,480);g.ellipse(300,450,135,115,0,Math.PI*1.12,Math.PI*1.88+TAU);g.moveTo(430,480);g.quadraticCurveTo(540,470,520,360)}
+    g.stroke();g.restore()}
+  if(DR.mirror){g.save();g.strokeStyle='rgba(58,143,194,.55)';g.lineWidth=3;g.setLineDash([8,8]);g.beginPath();g.moveTo(300,0);g.lineTo(300,600);g.stroke();g.restore()}}
+const drawCtx=()=>$('drawcv').getContext('2d',{willReadFrequently:true}),drawImg=()=>drawCtx().getImageData(0,0,600,600);
+const drawSnap=()=>{if(DR.replay)return;DR.hist.push(drawImg());if(DR.hist.length>40)DR.hist.shift();DR.redo.length=0};
+function drawSet(){const P=DR.pad;if(P){const M=DR.M,t=DR.tool;P.mode=t==='eraser'?M.MODE_ERASE:t==='picker'||t==='bucket'?M.MODE_DISABLED:M.MODE_DRAW;            // tô màu: tự làm (xem drawFill)
+    P.color=DR.color;P.weight=t==='marker'?DR.size*1.25:DR.size;P.adaptiveStroke=t==='pencil';P.smoothing=t==='marker'?.7:1.1}
+  document.querySelectorAll('#drawtools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===DR.tool));
+  document.querySelector('#drawtools [data-tog=mirror]').classList.toggle('on',DR.mirror);document.querySelector('#drawtools [data-tog=guide]').classList.toggle('on',DR.guide);
+  document.querySelectorAll('#drawtpl [data-tpl]').forEach(b=>b.classList.toggle('on',b.dataset.tpl===DR.tpl));
+  document.querySelectorAll('#drawcolors .swatch[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===DR.color));
+  const d=Math.max(3,Math.min(58,DR.tool==='marker'?DR.size*1.25:DR.size));$('szdot').style.width=$('szdot').style.height=d+'px';$('szdot').style.background=DR.tool==='eraser'?'#c9b88f':DR.color;
+  $('drawsize').value=DR.size;$('szval').textContent=DR.size;$('drawcv').classList.toggle('pick',DR.tool==='picker');$('drawhint').textContent=DRAW_HINT[DR.tool]+(DR.mirror?' Đang bật đối xứng: vẽ một bên, bên kia tự vẽ theo khi nhấc tay.':'');drawGuide()}
+// đối xứng: chép các điểm của nét ra trước, vì vẽ lại sẽ ghi thêm điểm vào chính mảng đó
+function drawMirror(stroke){if(!DR.mirror||DR.replay||!stroke||stroke.segments.length<2)return;const P=DR.pad,keep={mode:P.mode,weight:P.weight,color:P.color,smoothing:P.smoothing,adaptiveStroke:P.adaptiveStroke};
+  DR.replay=true;try{P.mode=stroke.mode??keep.mode;P.weight=stroke.weight;P.color=stroke.color;P.smoothing=.25;P.adaptiveStroke=stroke.adaptiveStroke;
+    const seg=stroke.segments.map(q=>({point:{x:q.point.x,y:q.point.y},pressure:q.pressure})),f=seg[0].point,W=$('drawcv').offsetWidth;P.beginStroke(W-f.x,f.y);let prev={x:W-f.x,y:f.y};            // điểm ghi lại tính theo khung đang hiển thị (CSS), không theo 600 điểm ảnh
+    for(let i=1;i<seg.length;i++){const q=seg[i];prev=P.draw(W-q.point.x,q.point.y,prev.x,prev.y,q.pressure)}P.endStroke(prev.x,prev.y)}finally{Object.assign(P,keep);DR.replay=false}}
+// Tô màu loang (tự viết: công cụ tô của Atrament 5.1 lấy vị trí bấm theo khung hiển thị nên lệch khi khung co nhỏ trên điện thoại).
+// Vùng trống chạm mép khung = nét còn hở: không tô, báo người vẽ. Màu tô lan thêm 2 điểm ảnh xuống dưới nét để không hở viền trắng.
+function drawFill(x,y,user){const ctx=drawCtx(),img=ctx.getImageData(0,0,600,600),d=img.data,N=600,i0=(y*N+x)*4,empty=d[i0+3]<60,
+    tr=d[i0],tg=d[i0+1],tb=d[i0+2],same=i=>empty?d[i+3]<60:d[i+3]>=60&&Math.abs(d[i]-tr)+Math.abs(d[i+1]-tg)+Math.abs(d[i+2]-tb)<70;
+  const m=new Uint8Array(N*N),st=new Int32Array(N*N);let sp=0,edge=false;st[sp++]=y*N+x;m[y*N+x]=1;
+  while(sp){const p=st[--sp],px=p%N,py=(p/N)|0;if(px===0||py===0||px===N-1||py===N-1)edge=true;
+    for(const q of[px>0?p-1:-1,px<N-1?p+1:-1,py>0?p-N:-1,py<N-1?p+N:-1])if(q>=0&&!m[q]&&same(q*4)){m[q]=1;st[sp++]=q}}
+  if(empty&&edge){if(user)toast('Chỗ này chưa khép kín nét: màu sẽ tràn ra ngoài. Khép kín nét rồi tô lại.');return false}
+  if(user)drawSnap();
+  for(let k=0;k<2;k++){const n=m.slice();for(let p=0;p<N*N;p++)if(!m[p]){const px=p%N;if((px>0&&n[p-1])||(px<N-1&&n[p+1])||(p>=N&&n[p-N])||(p<N*N-N&&n[p+N]))m[p]=2}}
+  const f=ctx.createImageData(N,N),c=DR.color,R=parseInt(c.slice(1,3),16),G=parseInt(c.slice(3,5),16),B=parseInt(c.slice(5,7),16);
+  for(let p=0;p<N*N;p++)if(m[p]){const o=p*4;f.data[o]=R;f.data[o+1]=G;f.data[o+2]=B;f.data[o+3]=255}
+  const t=canvasOf(N,N);t.getContext('2d').putImageData(f,0,0);ctx.save();ctx.globalCompositeOperation=empty?'destination-over':'source-over';ctx.drawImage(t,0,0);ctx.restore();
+  if(user&&DR.mirror&&Math.abs(599-x-x)>4){const mx=599-x,q=(y*N+mx)*4;if(d[q+3]<60===empty&&!m[y*N+mx])drawFill(mx,y,false)}            // đối xứng: tô luôn vùng bên kia
+  return true}
+function drawEdge(){const d=drawImg().data;let n=0;            // số điểm có màu trên mép khung: tô xong mà tăng là màu đã tràn ra nền
   for(let i=0;i<600;i+=6){for(const[x,y]of[[i,0],[i,599],[0,i],[599,i]])if(d[(y*600+x)*4+3]>20)n++}return n}
-function drawnCat(){const c=$('drawcv'),d=c.getContext('2d').getImageData(0,0,600,600).data;let x0=600,y0=600,x1=-1,y1=-1;
+async function openDraw(){go('draw');if(DR.pad)return drawSet();
+  const M=await import('./vendor/atrament/atrament.js');DR.M=M;
+  DR.pad=new M.default($('drawcv'),{width:600,height:600,color:DR.color,weight:DR.size});DR.pad.recordStrokes=true;
+  DR.pad.addEventListener('strokestart',drawSnap);DR.pad.addEventListener('strokerecorded',({stroke})=>drawMirror(stroke));
+  $('drawcv').addEventListener('pointerdown',e=>{if(DR.tool!=='picker'&&DR.tool!=='bucket')return;const r=$('drawcv').getBoundingClientRect(),x=clamp(Math.floor((e.clientX-r.left)/r.width*600),0,599),y=clamp(Math.floor((e.clientY-r.top)/r.height*600),0,599);
+    if(DR.tool==='bucket'){drawFill(x,y,true);return}const d=drawCtx().getImageData(x,y,1,1).data;if(d[3]<20){toast('Chỗ này chưa có màu.');return}
+    DR.color='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');DR.tool=DR.prevTool||'pencil';drawSet()});
+  drawSet()}
+function drawUndo(){const h=DR.hist.pop();if(!h)return;DR.redo.push(drawImg());drawCtx().putImageData(h,0,0)}
+function drawRedo(){const h=DR.redo.pop();if(!h)return;DR.hist.push(drawImg());drawCtx().putImageData(h,0,0)}
+addEventListener('keydown',e=>{if(ST.screen!=='draw'||e.target.closest('input,textarea'))return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(c&&k==='z'){e.preventDefault();run(e.shiftKey?'draw_redo':'draw_undo');return}if(c&&k==='y'){e.preventDefault();run('draw_redo');return}if(c)return;
+  const t={b:'pencil',m:'marker',g:'bucket',e:'eraser',i:'picker'}[k];if(t)run('draw_tool',{tool:t});else if(k==='s')run('draw_tool',{mirror:!DR.mirror});
+  else if(k==='['||k===']')run('draw_tool',{size:clamp(DR.size+(k===']'?3:-3),2,60)})});
+function drawnCat(){const c=$('drawcv'),d=drawImg().data;let x0=600,y0=600,x1=-1,y1=-1;
   for(let y=0;y<600;y++)for(let x=0;x<600;x++)if(d[(y*600+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0||(x1-x0)*(y1-y0)<900)return null;const w=x1-x0+5,h=y1-y0+5,k=Math.min(1,520/h),o=canvasOf(Math.round(w*k),Math.round(h*k));
   o.getContext('2d').drawImage(c,x0-2,y0-2,w,h,0,0,o.width,o.height);return o}
@@ -1031,11 +1101,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 const fromFile=f=>f&&busy(async()=>{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});await setImage(bmp)});
 $('pick').onclick=()=>{openMake();$('file').click()};$('makepick').onclick=()=>$('file').click();$('makecam').onclick=()=>$('filecam').click();
 $('filecam').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};$('makecont').onclick=()=>{showCard();go('card')};$('makedraw').onclick=()=>run('open_draw');$('drawback').onclick=()=>openMake();
-$('drawcolors').innerHTML=DRAW_COLORS.map(c=>`<button class="swatch" data-c="${c}" style="background:${c}" aria-label="màu ${c}"></button>`).join('');
-$('drawcolors').onclick=e=>{const b=e.target.closest('[data-c]');if(b)run('draw_tool',{color:b.dataset.c,mode:DR.mode==='erase'?'draw':DR.mode})};
-$('drawmodes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode)run('draw_tool',{mode:b.dataset.mode});if(b.dataset.size)run('draw_tool',{size:b.dataset.size})};
-$('drawundo').onclick=()=>run('draw_undo');$('drawclear').onclick=()=>run('draw_clear');
-$('drawguidebtn').onclick=()=>{DR.guide=!DR.guide;$('drawguidebtn').textContent=DR.guide?'Ẩn khuôn':'Hiện khuôn';drawGuide()};
+$('drawcolors').innerHTML=DRAW_COLORS.map(c=>`<button class="swatch" data-c="${c}" style="background:${c}" aria-label="màu ${c}"></button>`).join('')
+  +`<label class="swatch custom" title="Tự chọn màu"><img src="assets/ui/dt_custom.png" alt=""><input type="color" id="drawcustom" value="#ff8a3c"></label>`;
+$('drawcolors').onclick=e=>{const b=e.target.closest('[data-c]');if(b)run('draw_tool',{color:b.dataset.c})};$('drawcustom').oninput=e=>run('draw_tool',{color:e.target.value});
+$('drawtools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tool)run('draw_tool',{tool:b.dataset.tool});
+  if(b.dataset.tog==='mirror')run('draw_tool',{mirror:!DR.mirror});if(b.dataset.tog==='guide')run('draw_tool',{guide:!DR.guide});
+  if(b.dataset.act)run('draw_'+b.dataset.act)};
+$('drawtpl').onclick=e=>{const b=e.target.closest('[data-tpl]');if(b)run('draw_tool',{template:b.dataset.tpl})};
+$('drawsize').oninput=e=>run('draw_tool',{size:e.target.value});$('drawdone2').onclick=()=>busy(()=>run('draw_done'));
 $('drawdone').onclick=()=>busy(()=>run('draw_done'));$('newcat').onclick=()=>openMake();$('file').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)fromFile(f)});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();fromFile(e.dataTransfer.files[0])});
