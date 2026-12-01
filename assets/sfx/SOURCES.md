@@ -19,3 +19,10 @@ Hồ sơ nguồn gốc đầy đủ nằm ở dự án gốc; bảng dưới ch�
 
 Khác bản gốc: khi mèo mất máu, bản gốc phát tiếng "hurt" của Minecraft (tài sản của Mojang). Các file đó KHÔNG được chép sang đây; game
 dùng `hit.wav` thay thế cho tới khi chủ dự án quyết định.
+
+## Samurai Cheems (`sam_*.wav`), chép 2026-12-01
+
+18 file từ `../catmeme/sfx/samurai_cheems/` (đúng các tiếng mà `samurai_cheems_audio.gd` của bản gốc phát). Là bản ghi thật, giấy phép
+**CC0** trên Freesound, theo `../catmeme/sfx/samurai_cheems/CREDITS.md`:
+Scottrex05 "Katana unsheathing.wav" (593484) và "Katana sheath.wav" (593485), PorkMuncher "swoosh.wav" (263595),
+khenshom "Cotton clothes rustling" (481075). Không có tiếng tổng hợp bằng code.

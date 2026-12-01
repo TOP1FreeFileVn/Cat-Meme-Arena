@@ -100,5 +100,113 @@
   "from": "../catmeme/assets/cats/clap_cat.ogg",
   "sha256": "475a910eb99cd9d512b357c870b34be33875eb38cff91312248544a34098aac2",
   "bytes": 34104
+ },
+ {
+  "file": "sam_tier_2.wav",
+  "from": "../catmeme/sfx/samurai_cheems/tier_2.wav",
+  "sha256": "d34a6609c92c8b4bb7af49de0a12ea3ddc3d5de1823cf611dd43bc107a880d4f",
+  "bytes": 105644
+ },
+ {
+  "file": "sam_tier_3.wav",
+  "from": "../catmeme/sfx/samurai_cheems/tier_3.wav",
+  "sha256": "354b37a6a82ee01420c56bb983288729f3546ccccd6122d315d4de44baad7b70",
+  "bytes": 136364
+ },
+ {
+  "file": "sam_charge_b.wav",
+  "from": "../catmeme/sfx/samurai_cheems/charge_b.wav",
+  "sha256": "221f1c0ccc67c989b0dba3069f33c0df3f0714e1b74fda587c58a1ce1afbc71d",
+  "bytes": 131214
+ },
+ {
+  "file": "sam_charge_c.wav",
+  "from": "../catmeme/sfx/samurai_cheems/charge_c.wav",
+  "sha256": "1de36b73e84c7001392f657a171bfa7f62cf95c2aa61d69b0fbf4779a633ad9d",
+  "bytes": 131214
+ },
+ {
+  "file": "sam_charge_d.wav",
+  "from": "../catmeme/sfx/samurai_cheems/charge_d.wav",
+  "sha256": "769d8088ccd3ea05856b6438cdb612b82211a49938d358376dae1a9fd56dc0ec",
+  "bytes": 172494
+ },
+ {
+  "file": "sam_release_01.wav",
+  "from": "../catmeme/sfx/samurai_cheems/release_01.wav",
+  "sha256": "61fb996da892af5a782cfb327a5a80ba74c593ee08f7be2fb65516c2cb5041c5",
+  "bytes": 109518
+ },
+ {
+  "file": "sam_release_02.wav",
+  "from": "../catmeme/sfx/samurai_cheems/release_02.wav",
+  "sha256": "048c7339a5a68292a994ca341dab406115b68ffa3e11524058fe7d3456d2ffd9",
+  "bytes": 109518
+ },
+ {
+  "file": "sam_release_03.wav",
+  "from": "../catmeme/sfx/samurai_cheems/release_03.wav",
+  "sha256": "ae9ae699fb1af6958ff2ac239655c56a4d3bc5cbdc31813d24314dc0fcf11605",
+  "bytes": 109518
+ },
+ {
+  "file": "sam_contact_01.wav",
+  "from": "../catmeme/sfx/samurai_cheems/contact_01.wav",
+  "sha256": "27b99bccee893718e45231b90a5251fc8be2552fa425f180bc1b9072b7e0ac98",
+  "bytes": 121038
+ },
+ {
+  "file": "sam_contact_02.wav",
+  "from": "../catmeme/sfx/samurai_cheems/contact_02.wav",
+  "sha256": "70fde7c8b4c209688265b5c08651688129aa389d82804c4546b66db13707d07d",
+  "bytes": 121038
+ },
+ {
+  "file": "sam_contact_03.wav",
+  "from": "../catmeme/sfx/samurai_cheems/contact_03.wav",
+  "sha256": "ac2807f13aa7506f6407fcea810c49bd396287b4b980b4b56dbf71b196b3d6ba",
+  "bytes": 121038
+ },
+ {
+  "file": "sam_sheath.wav",
+  "from": "../catmeme/sfx/samurai_cheems/sheath.wav",
+  "sha256": "4a4588ae101987d3599cc0b4f0b6ebaf4cb1f5e263cfc5df7e54371a1b5cd0d0",
+  "bytes": 70952
+ },
+ {
+  "file": "sam_finish_hit.wav",
+  "from": "../catmeme/sfx/samurai_cheems/finish_hit.wav",
+  "sha256": "6881d9a46ff4a81c7e40dc5109762e46c9db71153a97140c6f030ba2ab034cc9",
+  "bytes": 199758
+ },
+ {
+  "file": "sam_miss.wav",
+  "from": "../catmeme/sfx/samurai_cheems/miss.wav",
+  "sha256": "728949ec74d3d1c8a24f86aa71a0f2b13973812da642f6ebb21bbb73366c45eb",
+  "bytes": 63404
+ },
+ {
+  "file": "sam_release_fire_01.wav",
+  "from": "../catmeme/sfx/samurai_cheems/release_fire_01.wav",
+  "sha256": "be019729aeeaf7e7ad9aa856a7ff475cdd708b6ba7db38d4dbb69fe3efb71f89",
+  "bytes": 182478
+ },
+ {
+  "file": "sam_release_fire_02.wav",
+  "from": "../catmeme/sfx/samurai_cheems/release_fire_02.wav",
+  "sha256": "c7fd7af6e1c3c28eb635b52d1b1c86dfe4181c34e21c7ecddf8c80c1c697ed1d",
+  "bytes": 153678
+ },
+ {
+  "file": "sam_release_fire_03.wav",
+  "from": "../catmeme/sfx/samurai_cheems/release_fire_03.wav",
+  "sha256": "e700426b13e0f610ea903b27a811a280db2aa1c0d33ae58496da9c6d33fce655",
+  "bytes": 144078
+ },
+ {
+  "file": "sam_burn.wav",
+  "from": "../catmeme/sfx/samurai_cheems/burn.wav",
+  "sha256": "251689827b50bb70be636191a0e3d64eb790ffdee66449a7edca7afb28e6184e",
+  "bytes": 163278
  }
 ]

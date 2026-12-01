@@ -1,0 +1,21 @@
+{
+ "cell": [
+  301,
+  288
+ ],
+ "cols": 2,
+ "count": 4,
+ "idle": 0,
+ "names": [
+  "sheath_hat",
+  "drawn_hat",
+  "sheath",
+  "drawn"
+ ],
+ "source": [
+  "../catmeme/assets/cats/samurai_cheems/idle/000.png",
+  "../catmeme/assets/cats/samurai_cheems/body+blade+grip+paw+hat",
+  "../catmeme/assets/cats/samurai_cheems/body+sheath+grip",
+  "../catmeme/assets/cats/samurai_cheems/body+blade+grip+paw"
+ ]
+}

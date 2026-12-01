@@ -346,3 +346,17 @@ Fabric.js và miniPaint (MIT, nặng và phức tạp), tldraw (bản miễn ph�
   Sửa lỗi: chọn mèo có sẵn trước đây lưu đè lên mèo tự làm của người chơi (mất mèo khi tải lại trang); giờ chỉ lưu mèo tự làm.
 - 2026-12-01: Cửa hàng kiểu game: băng rôn xu (icon xu, số dư, nút Mua xu), tiêu đề nhóm trên dải ruy băng vàng, mỗi món là thẻ có hình lớn trên nền xanh, tên và nhãn giá có đồng xu; món đã có ghi "Đã có", món đang đeo có viền vàng.
 - 2026-12-01, chủ dự án: "bỏ mấy cái khuôn gợi ý làm mặc định khi vào". Bảng vẽ mở ra không có khuôn; muốn dùng thì bấm Khuôn hoặc chọn một trong ba mẫu.
+
+### Mang mèo từ game Godot sang, đợt 1, 2026-12-01
+
+Chủ dự án: "bổ sung mèo từ game vào", "những cái gì anime minecraft nyan cat không mang sang", loại cả Ricardo và Rich Cat; chấp nhận tạm rủi
+ro bản quyền với các con khác ("khi có tiền rồi xóa sau"). Mỗi mèo có sẵn có nhãn `risk` (cột Game của `../catmeme/docs/risk_assessment.md`);
+`HIDE_RISK` trong `index.html` ẩn cả nhóm theo mức. Đợt 1 (mèo hot nhất kênh): Samurai Cheems, Evil Larry, Mewing Cat, Ninja Dart Cat,
+Giga Cheems, Banana Cat, Huh Cat, Oiia Cat.
+- **Samurai Cheems** (xong): máu 1000, tốc độ 430, bán kính 83 (x1,15 x 0,4). Chép `scripts/skills/samurai_cheems.gd`: tầng II (máu ≤ 70% hoặc
+  6 s), tầng III (≤ 35% hoặc 12 s); quạt kiếm B 456 px 200° gồng 58 tick 280 máu; Tam Ảnh C 3 đường 620 px (0°, ±22°) rộng 150/165/190, gồng
+  42/36/48, 55/65/160 máu, hồi 6 s; Đoạn Không D 740 x 240, gồng 72, 600 máu, hồi 9 s; ≤ 75% máu thì quạt kiếm thành đòn chính; ≤ 400 máu hoá
+  lửa (vùng to 10%, quạt gồng x1,2, lửa sàn 64 px 12 máu / 0,25 s sống 2,5 s, đốt người 9 máu / 0,3 s trong 2,4 s); kiểm tra đường thoát của
+  đối thủ trước khi chém; bị đẩy lệch khỏi chỗ đứng thì huỷ chiêu; trúng thì văng 1750 x hệ số, nảy tường 0,8. Nhất Thiểm (A) tắt như bản gốc.
+  Mọi sát thương x1,2. Lực chiến đo được 1182. Khác bản gốc: không có bộ khung xương (rig) xoay kiếm, thay bằng 4 hình ghép từ các lớp gốc
+  (đội nón / rơi nón x tra kiếm / cầm kiếm); vệt kiếm và lửa vẽ đơn giản hơn `samurai_cheems_fx.gd`. 18 tiếng CC0 chép từ bản gốc.
