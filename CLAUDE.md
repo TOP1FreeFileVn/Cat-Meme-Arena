@@ -14,7 +14,8 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
 - Game là việc kinh doanh; kênh Shorts chỉ là nơi kéo người chơi. Thứ được bán là ý tưởng của người chơi (lượt AI dựng
   ý tưởng thành mèo...), không phải hình meme. Chi tiết: `docs/game_business_proposal.md`, `docs/monetization_research.md`,
   `docs/platform_business_eval.md`.
-- Mèo người chơi = ảnh chụp mèo thật của họ, tách nền ngay trong game, thành hình 2D như mèo trong video. Vẫn có vài
+- Mèo người chơi = ảnh chụp mèo thật của họ, tách nền ngay trong game, thành hình 2D như mèo trong video. 2026-12-01: ai không có ảnh mèo thì tự
+  vẽ trong game (Atrament, `vendor/atrament/`); mèo vẽ vẫn phải duyệt mới lên online, trang duyệt gắn nhãn "Tranh vẽ". Vẫn có vài
   mèo meme nổi tiếng để chọn sẵn; chủ dự án chấp nhận rủi ro bị gỡ. Hình mèo phải thay được mà không sửa code.
 - Hệ thống custom phải tiện nhất: ít thao tác nhất từ ảnh đến trận đấu.
 - Mọi mèo tạo ra nằm trong một khoảng lực chiến (950 đến 1050): công thức + đo lại bằng trận thật (`settle()` trong

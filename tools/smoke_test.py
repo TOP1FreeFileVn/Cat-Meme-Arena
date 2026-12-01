@@ -304,6 +304,41 @@ def main() -> int:
         chal.append("make tab -> " + make_screen)
         print("challenge link:", link, "->", chal, "WRONG" if chal_bad else "ok")
         pg2.close()
+
+        # drawing a cat (Atrament): pen strokes + a fill, then "done" must lead to the workshop with power in range
+        pg3 = ctx.new_page()
+        pg3.goto(BASE, wait_until="load")
+        pg3.wait_for_function("window.CatCustom && window.CatCustom.presets")
+        pg3.click("#bar [data-nav=make]"); pg3.click("#makedraw")
+        pg3.wait_for_function("window.CatCustom.run('get_state').screen==='draw'", timeout=30000)
+        pg3.wait_for_timeout(800)
+        box = pg3.locator("#drawcv").bounding_box()
+        P = lambda x, y: (box["x"] + box["width"] * x / 600, box["y"] + box["height"] * y / 600)
+        def stroke(pts):
+            pg3.mouse.move(*P(*pts[0])); pg3.mouse.down()
+            for q in pts[1:]: pg3.mouse.move(*P(*q), steps=6)
+            pg3.mouse.up()
+        import math
+        stroke([(300 + 125 * math.cos(a / 24 * math.tau), 250 + 105 * math.sin(a / 24 * math.tau)) for a in range(25)])      # head
+        stroke([(205, 250), (190, 120), (265, 180)]); stroke([(395, 250), (410, 120), (335, 180)])                          # ears
+        stroke([(180, 520), (200, 380), (400, 380), (420, 520), (180, 520)])                                                 # body
+        pg3.evaluate("window.CatCustom.run('draw_tool',{mode:'fill',color:'#ff8a3c'})")
+        pg3.mouse.click(*P(40, 40)); pg3.wait_for_timeout(1500)                                                              # fill the empty background: must be undone
+        leak = pg3.evaluate("(()=>{const d=document.getElementById('drawcv').getContext('2d').getImageData(0,0,1,1).data;return d[3]})()")
+        stroke([(240, 300), (360, 300)]); stroke([(240, 330), (360, 330)])
+        for yy in range(170, 340, 12): stroke([(205, yy), (395, yy)])                                                        # colour the head by hand
+        pg3.evaluate("window.CatCustom.run('draw_tool',{mode:'draw',color:'#14202b',size:5})")
+        stroke([(260, 240), (262, 250)]); stroke([(340, 240), (342, 250)])                                                    # eyes
+        pg3.screenshot(path=str(out / "9_draw.png"))
+        pg3.click("#drawdone")
+        pg3.wait_for_function("window.CatCustom.run('get_state').screen==='card'", timeout=180000)
+        pg3.wait_for_timeout(800)
+        pg3.screenshot(path=str(out / "9b_drawn_workshop.png"))
+        dr = pg3.evaluate("(()=>{const s=window.CatCustom.run('get_state');return [s.power, s.hasCat]})()")
+        draw_bad = not (950 <= dr[0] <= 1050 and dr[1]) or leak != 0
+        dr.append(f"background fill undone: {leak == 0}")
+        print("draw a cat:", dr, "WRONG" if draw_bad else "ok")
+        pg3.close()
         b.close()
     problems = []
     if fails:
@@ -320,6 +355,8 @@ def main() -> int:
         problems.append("a garbage code was accepted")
     if orig_bad:
         problems.append(f"fixed cats: {orig_bad}")
+    if draw_bad:
+        problems.append(f"drawn cat: got {dr}")
     if chal_bad:
         problems.append(f"challenge link: got {chal}")
     if new_bad:

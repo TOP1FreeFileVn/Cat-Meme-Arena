@@ -148,7 +148,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply({"error": "forbidden"}, 403)
             recs = all_records()
             return self.reply({"reasons": REASONS, "counts": {s: sum(r["state"] == s for r in recs) for s in ("pending", "approved", "rejected")},
-                               "items": [{k: r.get(k) for k in ("id", "name", "say", "code", "look", "state", "reason", "time")} for r in recs if r["state"] == q.get("state", ["pending"])[0]]})
+                               "items": [{k: r.get(k) for k in ("id", "name", "say", "code", "look", "state", "reason", "time", "drawn")} for r in recs if r["state"] == q.get("state", ["pending"])[0]]})
         m = re.match(r"^/api/img/([0-9a-f]{10})\.png$", p)
         if m:
             r = load(m.group(1))
@@ -186,7 +186,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) > MAX_IMAGE:
                 return self.reply({"error": "Ảnh phải là PNG và nhỏ hơn 450 KB."}, 400)
             rec = {"id": secrets.token_hex(5), "key": secrets.token_hex(8), "state": "pending", "reason": "", "name": name, "say": say, "code": code,
-                   "look": clean_look(d.get("look")), "time": int(now)}
+                   "look": clean_look(d.get("look")), "time": int(now), "drawn": d.get("drawn") is True}
             (DATA / f"{rec['id']}.png").write_bytes(png)
             store(rec)
             recent[ip].append(now)

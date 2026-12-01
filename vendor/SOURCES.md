@@ -56,3 +56,21 @@ trong `index.html` (`three` và `three/addons/`).
 | `addons/shaders/CopyShader.js` | `a33057d5ac91c43304c186ac0e8816e62bb2ed471d3a00ff3018dfd5c0389718` |
 | `addons/shaders/LuminosityHighPassShader.js` | `5044f780b6e6cf863947f64c36fe1587132f7fbe395ada863cd1e5f0388dcf1e` |
 | `addons/shaders/OutputShader.js` | `353479f77a8d7e2629d49ccac9fc2f5dbfdda5442e0adf867b00377a2fcb0cb2` |
+
+## atrament/ (Atrament 5.1.0)
+
+Chép ngày 2026-12-01. Chủ dự án đồng ý: "ok dùng atrament làm đi" (tính năng vẽ mèo cho người không có ảnh mèo). Không sửa nội dung file nào.
+
+| | |
+|---|---|
+| Nguồn | Gói npm `atrament` bản 5.1.0, https://www.npmjs.com/package/atrament , https://github.com/jakubfiala/atrament |
+| Tải từ | `https://registry.npmjs.org/atrament/-/atrament-5.1.0.tgz`: `dist/esm/index.js` (đổi tên thành `atrament.js`), `dist/esm/fill.js`, `LICENSE.md` |
+| Tác giả | Jakub Fiala |
+| Giấy phép | MIT (file `atrament/LICENSE.md`) |
+
+Không gọi ra mạng. Bộ tô màu (`fill.js`) chạy trong một luồng nền tạo từ Blob ngay trong trang.
+
+| File | SHA-256 |
+|---|---|
+| `atrament.js` | `108605534714fefd09d3d065fe446057eae57df7bebdec5326181a12d9282d8d` |
+| `fill.js` | `a31347c3469eaa56d73474c967e1293dbf0acc7778d2555ccb59d9dbba064b42` |

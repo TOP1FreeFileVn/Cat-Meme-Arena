@@ -33,7 +33,7 @@ async function load(){const d=await api('/api/admin/pending?state='+state);if(d.
   reasons=d.reasons;$('tabs').innerHTML=Object.keys(LABEL).map(k=>`<button class="${k===state?'on':''}" data-state="${k}">${LABEL[k]} (${d.counts[k]})</button>`).join('')+'<button data-state="">Tải lại</button>';
   $('empty').textContent=d.items.length?'':'Không có con mèo nào ở mục này.';
   $('grid').innerHTML=d.items.map(it=>`<div class="card" data-id="${it.id}"><div class="pic"><img src="/api/img/${it.id}.png?token=${encodeURIComponent(token)}" alt=""></div><div class="body">
-    <div class="name">${esc(it.name)}</div><div class="say">${it.say?'“'+esc(it.say)+'”':'(không có câu gáy)'}</div>
+    <div class="name">${esc(it.name)}${it.drawn?' <span style="background:#5fd6a0;border:2px solid #14202b;border-radius:8px;padding:1px 6px;font-size:12px">Tranh vẽ</span>':''}</div><div class="say">${it.say?'“'+esc(it.say)+'”':'(không có câu gáy)'}</div>
     <div class="meta">${esc(it.code)} · viền ${esc(it.look.rim)} · hào quang ${esc(it.look.aura)} · ${it.look.acc.map(a=>esc(a.id)).join(', ')||'không phụ kiện'} · ${new Date(it.time*1000).toLocaleString('vi-VN')}</div>
     ${it.state==='rejected'?`<div class="meta">Lý do: ${esc(it.reason)}</div>`:''}
     ${it.state!=='approved'?'<button class="ok" data-act="ok">Duyệt</button>':''}

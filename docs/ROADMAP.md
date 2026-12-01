@@ -317,3 +317,17 @@ Khi có xếp hạng online: server chạy lại trận (mô phỏng tất đị
   Tải thẻ; chữ trên thanh điều hướng một dòng; ô xu ở cửa hàng không bị ép; màn Làm mèo, Online, Cửa hàng canh giữa trên máy tính; nút Mèo
   mới đứng cạnh Quay lại; xưởng trên máy tính cao theo màn hình.
 - 2026-12-01, chủ dự án (ảnh màn 1920px): "có web nào làm phần dư 2 bên không". Bỏ giới hạn 1240px: trên màn rộng game phủ kín bề ngang, thanh điều hướng sát mép trái, mỗi màn tối đa 1640px canh giữa trên cùng nền.
+
+### Vẽ mèo (Atrament), 2026-12-01
+
+Chủ dự án: "nếu họ không có mèo thì họ có thể vẽ mèo và khi vẽ mèo thì duyệt khá nhanh"; chọn Atrament ("ok dùng atrament làm đi ok vì sau còn
+phải tích hợp trên android nữa"). So sánh đã làm: Atrament (MIT, 15 KB, có tô màu và tẩy) được chọn; perfect-freehand (MIT, chỉ có nét),
+Fabric.js và miniPaint (MIT, nặng và phức tạp), tldraw (bản miễn phí bắt hiện chữ "Made with tldraw") bị loại.
+- `vendor/atrament/` (5.1.0, ghi nguồn và SHA-256 trong `vendor/SOURCES.md`), nạp khi mở bảng vẽ.
+- Màn Làm mèo có nút "Không có ảnh? Vẽ mèo". Bảng vẽ 600×600 nền trong suốt: Bút, Tô màu, Tẩy, 3 cỡ, 13 màu, Hoàn tác (30 bước), Xoá hết,
+  khuôn mèo mờ (không lưu). Tô màu tràn ra mép khung thì tự hoàn tác và nhắc khép kín nét. "Xong" cắt sát hình rồi vào xưởng như mèo từ ảnh
+  (cùng khoảng lực chiến). Quay lại từ xưởng thì về bảng vẽ.
+- Lệnh mới: `open_draw`, `draw_tool`, `draw_undo`, `draw_clear`, `draw_done`.
+- Gửi duyệt online mang cờ `drawn`; trang duyệt hiện nhãn "Tranh vẽ" để chủ dự án duyệt nhanh. Vẫn phải duyệt (chưa có tự duyệt).
+- Android sau này: bảng vẽ là canvas + pointer events nên chạy trong WebView/TWA được; Atrament nhận cả lực bấm của bút cảm ứng.
+- Kiểm tra tự động: vẽ nét, tô ra nền (phải bị hoàn tác), Xong, vào xưởng với lực chiến trong khoảng.
