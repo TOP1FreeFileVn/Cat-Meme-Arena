@@ -1753,7 +1753,7 @@ function render(S){            // gl: three.js vẽ sân, mèo và hiệu ứng;
     else if(e.k==='banner'){const s=e.t<.22?back(e.t/.22):1+u*.06;g.globalAlpha=clamp((1-u)*4,0,1);g.save();g.translate(180,150);g.rotate(-.06);g.scale(s,s);label(g,e.txt,0,0,Math.min(64,470/e.txt.length),e.c,12);g.restore();g.globalAlpha=1}}
   if(V.phase==='play'){const left=Math.max(0,Math.ceil(K.maxT-S.t));label(g,String(left),180,24,left<=10?20:16,left<=10?'#ff7a63':'#f6ecd2',4)}
   if(!gl)for(const p of V.parts){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=clamp(p.ttl*2,0,1);g.fillStyle=p.c;g.fillRect(-5,-3,10,6);g.restore()}
-  if(V.white>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,255,255,${V.white})`;g.fillRect(0,0,796,796)}}
+  if(V.white>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,248,230,${V.white*.35})`;g.fillRect(0,0,796,796)}}
 function showResult(S){const me=S.over===0,w=S.f[S.over];$('rtitle').textContent=me?'THẮNG!':'THUA RỒI';
   const l=S.f[1-S.over],a=me?ST.name:ST.oppName,b=me?ST.oppName:ST.name;
   $('rtext').textContent=l.hp>0?`Hết giờ. ${a} còn nhiều máu hơn ${b}.`:`${a} hạ ${b}, còn ${Math.max(1,Math.ceil(w.hp))} máu sau ${S.t.toFixed(1)} giây.`;$('result').className='panel on '+(me?'win':'lose');
