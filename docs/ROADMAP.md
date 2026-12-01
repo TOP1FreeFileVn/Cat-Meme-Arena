@@ -29,7 +29,7 @@ Ba con số (ngưỡng do Gemini đề xuất, chưa kiểm chứng; xem `game_b
 | 2c | **Xưởng mèo** (chủ dự án 2026-11-30: 90% công sức cho phần tự tạo mèo, thu tiền ở vài chỗ ngay trong đó) | Một màn hình tạo mèo với ba mục Sức mạnh, Dáng vẻ, Danh tính; món có giá mở bằng xu; kiểm tra tự động đạt | Xem và góp ý; chốt giá và cách mua xu | Bản đầu xong 2026-11-30 |
 | 2d | **Duyệt trước khi đấu online** (chủ dự án 2026-11-30) | Mèo chưa duyệt không đấu online được và ảnh không lộ ra; duyệt xong thì đấu được với mèo đã duyệt của người khác; đổi ảnh, tên, câu gáy thì phải duyệt lại | Duyệt thử trên trang `/admin`; chọn nơi đặt máy chủ thật | Bản thử một máy xong 2026-11-30 |
 | 3 | **AI chấm ý tưởng** (phần phụ): server nhỏ giữ key, AI cho điểm và một câu nhận xét, từ chối ý tưởng mượn nhân vật có chủ; quá tải thì bỏ qua, game vẫn chạy | Gõ ý tưởng thì có điểm và nhận xét; key không nằm trong trang; có trần chi tiêu mỗi ngày | Chọn AI nào, cấp key | |
-| 4 | **Vòng lặp với Shorts**: link `?c=CAT-...` mở thẳng trận thách đấu Boss, bảng "mèo của tuần", gửi mèo (ảnh + mã) cho kênh | Mở link từ điện thoại vào trận trong 2 chạm | Cách nhận mèo người chơi gửi | |
+| 4 | **Vòng lặp với Shorts**: link `?c=CAT-...` mở thẳng trận thách đấu Boss, bảng "mèo của tuần", gửi mèo (ảnh + mã) cho kênh | Mở link từ điện thoại vào trận trong 2 chạm | Cách nhận mèo người chơi gửi | Link thách đấu xong 2026-12-01; còn bảng "mèo của tuần" và gửi mèo cho kênh |
 | 5 | **Âm thanh**: tiếng va chạm, chiêu, thắng thua, bằng bản ghi CC0 có ghi nguồn | Mỗi tiếng có `SOURCES.md`; có nút tắt tiếng | Nghe và duyệt | |
 | 6 | **Đo lường**: đếm ẩn danh số người mở game, tạo mèo, đấu, quay lại hôm sau | Xem được ba con số ở trên | Chọn công cụ đếm | |
 | 7 | **Đưa lên mạng**: hosting tĩnh miễn phí, tên miền, điều khoản sử dụng và chính sách quyền riêng tư (quyền dùng ý tưởng và ảnh của người chơi) | Mở được bằng link công khai trên điện thoại | Tài khoản hosting, tên game, tên miền | |
@@ -298,3 +298,12 @@ Chủ dự án hỏi về chống dịch ngược và tấn công mạng. Đã k
 Nguyên tắc chống gian lận (code web không giấu được): việc gì có giá trị thì server quyết. Bắt buộc trước khi có tiền thật: ví xu lên server.
 Khi có xếp hạng online: server chạy lại trận (mô phỏng tất định) để kiểm kết quả. Khi đưa lên mạng: HTTPS, Cloudflare chống DDoS,
 đóng gói làm rối code, giới hạn lượt gọi API (đã có cho gửi duyệt), khoá AI chỉ ở server.
+
+### Bước 4, phần link thách đấu, 2026-12-01
+
+- `?c=CAT-XXX-XXXX` mở trang chính với bảng "Bạn bị thách đấu!" (mã, lực chiến, chiêu của mèo đối thủ). Lần đầu có mèo sẵn sàng (bấm mèo có
+  sẵn, "Chơi tiếp" mèo đã lưu, hoặc làm xong mèo từ ảnh) là vào trận với mèo đó ngay: 1 chạm với mèo có sẵn hoặc mèo đã lưu.
+- Tab Mèo của tôi có nút "Gửi lời thách cho bạn bè": điện thoại mở bảng chia sẻ, máy tính chép link. Lệnh mới `challenge_link`, `accept_challenge`.
+- Link chỉ mang chỉ số và chiêu (như mã), chưa mang ảnh mèo: mèo đối thủ trong trận vẫn dùng hình mặc định. Mang ảnh cần máy chủ lưu ảnh
+  (giống phần duyệt online), để sau.
+- Kiểm tra tự động: mở link, bấm Black Cat Clapping, phải vào trận với đúng mã đối thủ.

@@ -285,6 +285,20 @@ def main() -> int:
         pg.wait_for_timeout(300)
         pg.screenshot(path=str(out / "7_cut_hard.png"))
         print(f"hard photo cut-out {time.time() - t4:.1f} s, keeps {hard_share:.0%} of the picture (normal photo kept {share:.0%})")
+
+        # challenge link (?c=CODE): the home screen shows the challenge, one tap on a fixed cat starts that very fight
+        link = pg.evaluate("window.CatCustom.run('challenge_link')")
+        ccode = link.split("?c=")[1]
+        pg2 = ctx.new_page()
+        pg2.goto(BASE + "?c=" + ccode, wait_until="load")
+        pg2.wait_for_function("!document.getElementById('chal').hidden", timeout=60000)
+        pg2.screenshot(path=str(out / "8_challenge.png"))
+        pg2.click("#presets [data-id=clap]")
+        pg2.wait_for_function("window.CatCustom.run('get_state').screen==='arena'", timeout=120000)
+        chal = pg2.evaluate("(()=>{const s=window.CatCustom.run('get_state');return [s.screen, document.getElementById('pb').textContent, s.name]})()")
+        chal_bad = chal[:2] != ["arena", ccode] or chal[2] != "Black Cat Clapping"
+        print("challenge link:", link, "->", chal, "WRONG" if chal_bad else "ok")
+        pg2.close()
         b.close()
     problems = []
     if fails:
@@ -301,6 +315,8 @@ def main() -> int:
         problems.append("a garbage code was accepted")
     if orig_bad:
         problems.append(f"fixed cats: {orig_bad}")
+    if chal_bad:
+        problems.append(f"challenge link: got {chal}")
     if new_bad:
         problems.append(f"new moves: {new_bad}")
     if not moves_ok:
