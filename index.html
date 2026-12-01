@@ -130,6 +130,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 #minecard{width:100%;max-width:420px;align-self:center;border-radius:22px;box-shadow:0 6px 0 var(--ink)}
 .minemoves{display:flex;flex-direction:column;gap:8px}.minemoves div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3}.minemoves img{width:42px;height:42px;flex:none}.minemoves b{display:block;font:900 15px var(--head)}
 .chal{background:#ffe9a8;display:flex;flex-direction:column;gap:6px}.chal b.t{font:900 22px var(--head)}.chal .kit{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.chal .kit span{display:inline-flex;gap:5px;align-items:center}.chal .kit img{width:30px;height:30px}
+.makestart{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.makestart .makeicon{width:120px;height:120px}.makestart .btn{width:100%}
 /* thanh điều hướng: luôn hiện, gom các chức năng chính. Dưới cùng trên điện thoại, cột bên trái trên màn hình rộng */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);z-index:8;display:grid;grid-template-columns:repeat(6,1fr);background:var(--cream);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
 #bar button{appearance:none;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 10.5px var(--head);text-transform:uppercase;color:#5b6b78;cursor:pointer;position:relative}
@@ -148,7 +149,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
  .app{max-width:1240px;padding-left:96px}
  #bar{left:max(0px,calc(50% - 620px));transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
  #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:44px;height:44px}.screen{padding-bottom:30px}#toast{bottom:22px}
- #scr-online.on,#scr-shop.on{display:flex;max-width:720px}
+ #scr-online.on,#scr-shop.on,#scr-make.on{display:flex;max-width:720px}
  #minecard{grid-column:1;grid-row:2/span 12;max-width:480px;justify-self:center}
  .screen{padding:18px 26px 30px}
  .screen.on{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:14px 26px;align-items:start;align-content:start}
@@ -182,6 +183,19 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
   <div class="row"><input class="field" id="incode" placeholder="CAT-XXX-XXXX" autocomplete="off"><button class="btn" id="usecode">Đấu</button></div>
 </section>
 
+<section class="screen" id="scr-make">
+  <h2>Làm mèo</h2>
+  <div class="panel makestart">
+    <img src="assets/ui/nav_make.png" alt="" class="makeicon">
+    <b class="title">Làm mèo từ ảnh mèo nhà bạn</b>
+    <p class="note">Game tự cắt nền ảnh. Sau đó bạn chọn chỉ số, chiêu, dáng vẻ và đặt tên. Mọi con mèo đều được cân về cùng một khoảng lực chiến.</p>
+    <button class="btn primary xl" id="makepick">Chọn ảnh mèo</button>
+    <button class="btn" id="makecam">Chụp ảnh</button><input type="file" id="filecam" accept="image/*" capture="environment" hidden>
+    <p class="hint" style="color:var(--mut)">Kéo thả hoặc dán ảnh vào đây cũng được.</p>
+  </div>
+  <button class="btn ghost" id="makecont" hidden></button>
+</section>
+
 <section class="screen" id="scr-cut">
   <div class="topbar"><button class="btn" data-go="home">Quay lại</button><div class="steps"><i class="on"></i><i></i><i></i></div></div>
   <h2>Cắt mèo khỏi nền</h2>
@@ -193,7 +207,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 </section>
 
 <section class="screen" id="scr-card">
-  <div class="topbar"><button class="btn" data-go="cut" id="cardback">Quay lại</button><button class="btn coins" id="coins">0 xu</button></div>
+  <div class="topbar"><button class="btn" data-go="cut" id="cardback">Quay lại</button><button class="btn" id="newcat" style="margin-left:auto">Mèo mới</button><button class="btn coins" id="coins">0 xu</button></div>
   <div class="panel card" id="cardpanel">
     <div class="top" id="cardslot"><canvas id="cardcat" width="796" height="420"></canvas><div class="lc"><small>Lực chiến</small><b id="lc">0</b></div></div>
     <div class="tabs" id="tabs"><button class="tab on" data-tab="power">Sức mạnh</button><button class="tab" data-tab="look">Dáng vẻ</button><button class="tab" data-tab="id">Danh tính</button></div>
@@ -581,16 +595,18 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const busyThen=(text,fn)=>new Promise(res=>{$('busytxt').textContent=text;$('busy').classList.add('on');setTimeout(async()=>{try{res(await fn())}catch(e){console.error(e);toast('Có lỗi: '+e.message);res(null)}finally{$('busy').classList.remove('on')}},70)});
 const back=u=>{const c=1.70158;u=clamp(u,0,1)-1;return 1+(c+1)*u*u*u+c*u*u},out=u=>1-(1-clamp(u,0,1))**3;
 function go(name){if(name==='card'&&ST.challenge&&ST.cat&&ST.cfg){const c=ST.challenge;ST.challenge=null;$('chal').hidden=true;if(run('fight',{code:c}))return}
+  if(name==='card'&&ST.cfg&&ST.cfg.orig)name='mine';            // mèo có sẵn không chỉnh được: xem ở Mèo của tôi
   ST.screen=name;barRender();if(name==='mine')renderMine();if(name==='shop')shopRender();if(name==='online'){renderOnline();onlineCount()}
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+name));scrollTo(0,0);
   if(name!=='arena')stopFight();if(name==='card')setTimeout(fillBars,60);mountGL(name)}
 const onCutDone=()=>{$('cutnext').disabled=false};
 // ---- thanh điều hướng ----
 const NAV=[['home','Trang chính'],['make','Làm mèo'],['cat','Mèo của tôi'],['fight','Đấu'],['online','Online'],['shop','Cửa hàng']];
-const navOf=sc=>sc==='cut'||sc==='card'?'make':sc==='mine'?'cat':sc==='arena'?'fight':sc;
+const navOf=sc=>sc==='cut'||sc==='card'||sc==='make'?'make':sc==='mine'?'cat':sc==='arena'?'fight':sc;
 function barRender(){const cur=navOf(ST.screen),has=!!(ST.cat&&ST.cfg),os=has?onlineState():'none',ob={pending:'chờ',approved:'được',rejected:'sửa',changed:'sửa'}[os];$('bar').innerHTML=NAV.map(([id,label])=>`<button data-nav="${id}" class="${id===cur?'on':''} ${((id==='cat'||id==='fight'||id==='online')&&!has)||(id==='online'&&(ST.isPreset||!ONL.ok))?'off':''}">
     <img class="ic art" src="assets/ui/nav_${id}.png" alt="" draggable="false">${label}${id==='shop'?`<span class="badge">${WALLET.coins}</span>`:id==='online'&&has&&ONL.ok&&ob?`<span class="badge ${os}">${ob}</span>`:''}</button>`).join('')}
 function nav(id){const has=!!(ST.cat&&ST.cfg);if(id==='home'||id==='shop')return go(id);
+  if(id==='make'){if(has&&!ST.cfg.orig)return ST.screen==='card'?null:(showCard(),go('card'));return openMake()}
   if(!has){toast(id==='make'?'Chọn ảnh mèo của bạn hoặc một mèo có sẵn để bắt đầu.':'Hãy tạo mèo từ ảnh hoặc chọn một con mèo có sẵn trước.');return go('home')}
   if(id==='make')return ST.screen==='card'?null:(showCard(),go('card'));if(id==='cat')return go('mine');if(id==='online')return go('online');
   if(id==='fight')return ST.screen==='arena'?null:run('fight',{})}
@@ -926,12 +942,14 @@ function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s
   x.save();x.translate(520,84);x.rotate(.06);x.fillStyle='#14202b';x.beginPath();x.roundRect(-76,-40,152,86,16);x.fill();x.fillStyle='#ffc93c';x.beginPath();x.roundRect(-71,-40,142,76,13);x.fill();
   x.fillStyle='#14202b';x.font='800 14px system-ui';x.textAlign='center';x.fillText('LỰC CHIẾN',0,-16);x.font='900 38px BVP,"Arial Black"';x.fillText(ST.lc,0,22);x.restore();
   x.fillStyle='#14202b';x.textAlign='left';x.font='900 44px BVP,"Arial Black"';x.fillText(ST.name,36,492,568);
-  Object.keys(STATS).forEach((k,i)=>{const y=540+i*50;x.font='700 22px system-ui';x.fillStyle='#14202b';x.fillText(STATS[k],36,y+20);x.fillStyle='#14202b';x.beginPath();x.roundRect(186,y,330,26,10);x.fill();
-    x.fillStyle='#d9c99f';x.beginPath();x.roundRect(190,y+4,322,18,7);x.fill();x.fillStyle=col[k];x.beginPath();x.roundRect(190,y+4,clamp(322*cf[k]/60,14,322),18,7);x.fill();
+  const pre=cf.orig&&PRE.find(p=>p.cfg.orig===cf.orig);            // mèo có sẵn: chỉ có máu là số thật, chiêu là chiêu riêng theo video
+  (pre?['hp']:Object.keys(STATS)).forEach((k,i)=>{const y=540+i*50;x.font='700 22px system-ui';x.fillStyle='#14202b';x.fillText(STATS[k],36,y+20);x.fillStyle='#14202b';x.beginPath();x.roundRect(186,y,330,26,10);x.fill();
+    x.fillStyle='#d9c99f';x.beginPath();x.roundRect(190,y+4,322,18,7);x.fill();x.fillStyle=col[k];x.beginPath();x.roundRect(190,y+4,clamp(pre?322*s.maxhp/1200:322*cf[k]/60,14,322),18,7);x.fill();
     x.fillStyle='#14202b';x.font='900 24px BVP,"Arial Black"';x.textAlign='right';x.fillText(val[k],604,y+22);x.textAlign='left'});
-  x.font='900 26px BVP,"Arial Black"';x.fillStyle='#14202b';x.fillText(cf.skills.map(k=>SKILLS[k].n).join('   ·   ')||'Không chiêu',36,728);
-  x.fillStyle='#14202b';x.beginPath();x.roundRect(28,772,584,96,20);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='700 16px system-ui';x.fillText('MÃ THÁCH ĐẤU',320,802);
-  x.font='900 40px ui-monospace,Consolas,monospace';x.fillStyle='#ffc93c';x.fillText(encode(cf),320,848);return c}
+  x.fillStyle='#14202b';if(pre){x.font='700 21px system-ui';let line='',y=610;for(const w of pre.blurb.split(' ')){if(x.measureText(line+w).width>568){x.fillText(line,36,y);line='';y+=29;if(y>730)break}line+=w+' '}if(y<=730)x.fillText(line,36,y)}
+  else{x.font='900 26px BVP,"Arial Black"';x.fillText(cf.skills.map(k=>SKILLS[k].n).join('   ·   ')||'Không chiêu',36,728)}
+  x.fillStyle='#14202b';x.beginPath();x.roundRect(28,772,584,96,20);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='700 16px system-ui';x.fillText(pre?'MÈO CÓ SẴN':'MÃ THÁCH ĐẤU',320,802);
+  x.font='900 40px ui-monospace,Consolas,monospace';x.fillStyle='#ffc93c';if(pre){x.font='900 30px BVP,"Arial Black"';x.fillText('Giữ đúng như video của kênh',320,846)}else x.fillText(encode(cf),320,848);return c}
 
 // ---- Mèo của tôi: thẻ mèo, chiêu, mã; chỉnh sửa nằm ở tab Làm mèo ----
 function renderMine(){const c=ST.cfg;if(!c)return;try{$('minecard').src=cardCanvas().toDataURL('image/png')}catch(e){}
@@ -945,6 +963,7 @@ function showChallenge(code){const c=decode(code);if(!c){toast('Link thách đ�
   ST.challenge=code.toUpperCase().trim();$('incode').value=ST.challenge;const lc=Math.round(measured(c));
   $('chal').innerHTML=`<b class="t">Bạn bị thách đấu!</b><span>Mèo ${ST.challenge} · lực chiến ${lc}</span><div class="kit">${c.skills.length?c.skills.map(k=>`<span>${ART.has(k)?`<img src="assets/ui/sk_${k}.png" alt="">`:''}${SKILLS[k].n}</span>`).join(''):'<span>Không chiêu</span>'}</div>`
     +`<span class="note">Chọn một con mèo để nhận lời: mèo có sẵn bên dưới${$('mine').style.display==='block'?', mèo của bạn':''}, hoặc tạo mèo từ ảnh.</span>`;$('chal').hidden=false;return true}
+function openMake(){const mine=ST.cat&&ST.cfg&&!ST.cfg.orig;$('makecont').hidden=!mine;if(mine)$('makecont').textContent='Tiếp tục chỉnh '+ST.name;preloadCutter();go('make')}
 // ===================== Nối nút =====================
 const busy=async fn=>{try{await fn()}catch(e){console.error(e);$('frame').classList.remove('busy');toast('Có lỗi: '+e.message)}};
 const pcards=(el,cur)=>{el.innerHTML=PRE.map(p=>`<div class="pcard" data-id="${p.id}" style="${p===cur?'outline:4px solid var(--gold);outline-offset:2px':''}"><img src="${p.src}" alt=""><b>${p.name}</b></div>`).join('')};
@@ -953,7 +972,8 @@ $('presets').onclick=e=>{const b=e.target.closest('[data-id]');if(b)busy(()=>bus
 $('opps').onclick=e=>{const b=e.target.closest('[data-id]');if(b)run('fight',{id:b.dataset.id})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;let to=b.dataset.go;if(to==='cut'&&(ST.preset||!ST.src))to='home';go(to)});
 const fromFile=f=>f&&busy(async()=>{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});await setImage(bmp)});
-$('pick').onclick=()=>{preloadCutter();$('file').click()};$('file').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
+$('pick').onclick=()=>{openMake();$('file').click()};$('makepick').onclick=()=>$('file').click();$('makecam').onclick=()=>$('filecam').click();
+$('filecam').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};$('makecont').onclick=()=>{showCard();go('card')};$('newcat').onclick=()=>openMake();$('file').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)fromFile(f)});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();fromFile(e.dataTransfer.files[0])});
 $('edit').onclick=e=>{const r=e.target.getBoundingClientRect();busy(()=>run('cut_tap',{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}))};

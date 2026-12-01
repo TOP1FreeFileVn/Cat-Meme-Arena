@@ -307,3 +307,7 @@ Khi có xếp hạng online: server chạy lại trận (mô phỏng tất đị
 - Link chỉ mang chỉ số và chiêu (như mã), chưa mang ảnh mèo: mèo đối thủ trong trận vẫn dùng hình mặc định. Mang ảnh cần máy chủ lưu ảnh
   (giống phần duyệt online), để sau.
 - Kiểm tra tự động: mở link, bấm Black Cat Clapping, phải vào trận với đúng mã đối thủ.
+- 2026-12-01, chủ dự án: "tab làm mèo sao không ấn vào luôn làm mèo... ấn tạo mèo nó phải ra tab làm mèo". Tab Làm mèo luôn mở được: chưa có
+  mèo tự làm thì ra màn bắt đầu (Chọn ảnh mèo, Chụp ảnh, kéo thả); có rồi thì vào xưởng (màn bắt đầu có nút "Tiếp tục chỉnh"). Nút "Tạo mèo
+  từ ảnh" ở trang chính chuyển sang tab Làm mèo và mở chọn ảnh. Xưởng có nút "Mèo mới". Chọn mèo có sẵn thì mở tab Mèo của tôi (mèo có sẵn
+  không chỉnh được); thẻ của mèo có sẵn chỉ ghi máu, mô tả chiêu thật và "Giữ đúng như video của kênh" thay cho mã.
