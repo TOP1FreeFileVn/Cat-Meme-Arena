@@ -344,3 +344,4 @@ Fabric.js và miniPaint (MIT, nặng và phức tạp), tldraw (bản miễn ph�
   đang chọn + nút Vào trận / Chỉnh mèo / Thách bạn / Chép mã / Tải thẻ; lưới "Mèo của bạn" (mèo đã lưu + ô Làm mèo) và "Mèo có sẵn", chạm là
   chọn. Bảng thách đấu có sẵn lưới mèo, bấm là vào trận. Thanh điều hướng: "Trang chính" thành "Sảnh".
   Sửa lỗi: chọn mèo có sẵn trước đây lưu đè lên mèo tự làm của người chơi (mất mèo khi tải lại trang); giờ chỉ lưu mèo tự làm.
+- 2026-12-01: Cửa hàng kiểu game: băng rôn xu (icon xu, số dư, nút Mua xu), tiêu đề nhóm trên dải ruy băng vàng, mỗi món là thẻ có hình lớn trên nền xanh, tên và nhãn giá có đồng xu; món đã có ghi "Đã có", món đang đeo có viền vàng.

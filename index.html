@@ -158,6 +158,16 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 .rcard.new{background:var(--cream);border-style:dashed}.rcard.new img{height:70px}.rcard small{font:800 11px var(--head);color:#e9f6ff}.rosterh{margin:4px 0 -4px;color:#cfe3ee}
 .chal .roster{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.chal .rcard img{height:58px}
 .mineact{display:flex;flex-direction:column;gap:8px}
+.coinbar{display:flex;align-items:center;gap:12px;padding:10px 14px;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(180deg,#ffe58a,#ffc93c);box-shadow:0 5px 0 var(--ink)}
+.coinbar img{width:58px;height:58px}.coinbar b{display:block;font:900 28px var(--head);color:var(--ink)}.coinbar b .coinpic{display:none}.coinbar span{font:700 12.5px system-ui;color:#5b4a10}
+.ribbon{align-self:flex-start;margin:8px 0 0;padding:5px 22px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:10px;font:900 15px var(--head);box-shadow:0 3px 0 var(--ink);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;width:100%;align-self:stretch}.coinbar{align-self:stretch}
+.scard{appearance:none;display:flex;flex-direction:column;align-items:stretch;padding:0;border:3px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 5px 0 var(--ink);overflow:hidden;cursor:pointer;color:var(--ink);transition:transform .12s}
+.scard:hover{transform:translateY(-2px)}.scard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}.scard.on{outline:4px solid var(--gold);outline-offset:2px}
+.sart{height:96px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#5aaedc,#2a6f99);border-bottom:3px solid var(--ink)}.sart img{max-width:78%;max-height:78px;object-fit:contain}
+.rimpic{width:62px;height:62px;border-radius:50%;background:#f6ecd2;box-shadow:inset 0 0 0 9px var(--rc),0 0 0 3px var(--ink)}
+.scard b{font:900 14px var(--head);padding:7px 6px 2px;text-align:center}.price{margin:4px 8px 8px;padding:3px 8px;border-radius:10px;background:var(--ink);color:var(--gold);font:900 14px var(--head);display:flex;align-items:center;justify-content:center;gap:5px}
+.price img{width:20px;height:20px}.scard.own .price{background:#5fd6a0;color:var(--ink)}.scard.on .price{background:var(--gold);color:var(--ink)}
 /* thanh điều hướng: luôn hiện, gom các chức năng chính. Dưới cùng trên điện thoại, cột bên trái trên màn hình rộng */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);z-index:8;display:grid;grid-template-columns:repeat(6,1fr);background:var(--cream);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
 #bar button{appearance:none;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 11px var(--head);white-space:nowrap;color:#5b6b78;cursor:pointer;position:relative}
@@ -336,13 +346,11 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 
 <section class="screen" id="scr-shop">
   <h2>Cửa hàng</h2>
-  <div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px"><b class="title grow" style="font-size:26px" id="shopcoins">0 xu</b><button class="btn primary" id="buycoins">Mua xu</button><span class="note" style="flex-basis:100%">Thắng trận được 20 xu, thua được 5 xu.</span></div>
-  <div class="panel" style="display:flex;flex-direction:column;gap:8px">
-    <h4>Viền sticker</h4><div class="pick" id="shop-rim"></div>
-    <h4>Hào quang</h4><div class="pick" id="shop-aura"></div>
-    <h4>Phụ kiện</h4><div class="pick" id="shop-acc"></div>
-    <p class="note" id="shopnote"></p>
-  </div>
+  <div class="coinbar"><img src="assets/ui/ui_coin.png" alt=""><div class="grow"><b id="shopcoins">0 xu</b><span>Thắng trận được 20 xu, thua được 5 xu.</span></div><button class="btn primary" id="buycoins">Mua xu</button></div>
+  <h4 class="ribbon">Phụ kiện</h4><div class="sgrid" id="shop-acc"></div>
+  <h4 class="ribbon">Hào quang</h4><div class="sgrid" id="shop-aura"></div>
+  <h4 class="ribbon">Viền sticker</h4><div class="sgrid" id="shop-rim"></div>
+  <p class="note" id="shopnote" style="color:#cfe3ee"></p>
 </section>
 
 <nav id="bar"></nav>
@@ -672,10 +680,11 @@ function nav(id){const has=!!(ST.cat&&ST.cfg);if(id==='home'||id==='shop')return
   if(id==='make')return ST.screen==='card'?null:(showCard(),go('card'));if(id==='cat')return go('mine');if(id==='online')return go('online');
   if(id==='fight')return ST.screen==='arena'?null:run('fight',{})}
 // ---- cửa hàng: mọi món có giá ở một chỗ; mua xong thì đeo luôn nếu đang có mèo tự tạo ----
-function shopRender(){$('shopcoins').innerHTML=COIN+WALLET.coins+' xu';const L=ST.look,mine=ST.cat&&!ST.isPreset;
+function shopRender(){$('shopcoins').textContent=WALLET.coins+' xu';const L=ST.look,mine=ST.cat&&!ST.isPreset;            // cửa hàng kiểu game: thẻ món, hình lớn, nhãn giá
+  const art=(kind,id)=>kind==='acc'?accPic(id):kind==='aura'?auraPic(id):`<i class="rimpic" style="--rc:${RIMS[id].c.length>1?`conic-gradient(${RIMS[id].c.join(',')},${RIMS[id].c[0]})`:RIMS[id].c[0]}${RIMS[id].c.length>1?`;box-shadow:0 0 0 3px var(--ink);background:conic-gradient(${RIMS[id].c.join(',')},${RIMS[id].c[0]})`:''}"></i>`;
   for(const kind of['rim','aura','acc'])$('shop-'+kind).innerHTML=Object.keys(SHOP[kind]).filter(id=>SHOP[kind][id].p).map(id=>{const it=SHOP[kind][id],own=owns(kind,id),using=mine&&(kind==='acc'?L.acc.some(a=>a.id===id):L[kind]===id);
-    return`<span class="chip ${using?'on':''} ${own?'':'lock'}" data-kind="${kind}" data-id="${id}">${kind==='acc'?accPic(id):kind==='aura'?auraPic(id):''}${it.n}<b class="pr">${own?(using?'đang dùng':'đã có'):it.p+' xu'}</b></span>`}).join('');
-  $('shopnote').textContent=mine?'Bấm một món để mua; món đã có thì bấm để đeo cho con mèo của bạn.':'Món mua ở đây dùng được cho mọi con mèo bạn tạo từ ảnh. Mèo có sẵn không đeo được.'}
+    return`<button class="scard ${using?'on':''} ${own?'own':''}" data-kind="${kind}" data-id="${id}"><div class="sart">${art(kind,id)}</div><b>${it.n}</b><span class="price">${own?(using?'Đang dùng':'Đã có'):`<img src="assets/ui/ui_coin.png" alt="">${it.p}`}</span></button>`}).join('');
+  $('shopnote').textContent=mine?'Bấm một món để mua; món đã có thì bấm để đeo cho con mèo của bạn. Đồ trang trí không làm mèo mạnh hay yếu đi.':'Món mua ở đây dùng được cho mọi con mèo bạn tự làm. Mèo có sẵn không đeo được.'}
 async function onlineCount(){try{const n=(await jfetch('api/online')).length;$('onlcount').textContent=n?`Đang có ${n} con mèo đã được duyệt.`:'Chưa có con mèo nào được duyệt.'}catch(e){$('onlcount').textContent=''}}
 function label(g,txt,x,y,size,fill,lw=5,stroke='#14202b'){g.font=`900 ${size}px BVP,"Arial Black",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   g.lineWidth=lw;g.strokeStyle=stroke;g.strokeText(txt,x,y);g.fillStyle=fill;g.fillText(txt,x,y)}
