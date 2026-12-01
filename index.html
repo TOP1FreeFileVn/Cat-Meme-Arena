@@ -230,7 +230,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
     <button class="makecard" id="makedraw"><img src="assets/ui/mk_draw.png" alt="" draggable="false"><b>Tự vẽ</b><span>Không có ảnh? Vẽ mèo theo ý bạn</span></button>
   </div>
   <input type="file" id="filecam" accept="image/*" capture="environment" hidden>
-  <p class="hint">Kéo thả hoặc dán ảnh vào đây cũng được. Mọi con mèo đều được cân về cùng một khoảng lực chiến.</p>
+  <p class="hint">Kéo thả hoặc dán ảnh vào đây cũng được.</p>
   <button class="btn ghost" id="makecont" hidden></button>
 </section>
 
@@ -292,13 +292,11 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
         <h4>Hào quang</h4><div class="pick" id="auras"></div>
         <h4>Phụ kiện (tối đa 2)</h4><div class="pick" id="accs"></div>
         <div id="accadj" hidden></div>
-        <p class="note">Dáng vẻ không làm mèo mạnh hay yếu đi. Món có giá thì mở bằng xu; thắng trận được 20 xu.</p>
       </div>
       <div class="tabpane" id="tab-id">
         <h4>Tên</h4><input id="name" maxlength="24" aria-label="Tên mèo">
         <h4>Câu gáy khi ra sân</h4><input class="field" id="say" maxlength="40" placeholder="Ví dụ: Tới công chuyện!">
         <h4>Ý tưởng của bạn về con mèo này</h4><input class="field" id="idea" maxlength="120" placeholder="Mèo béo hay ngủ, cào rất đau…">
-        <p class="note">Sắp có: AI chấm điểm ý tưởng. Hiện tại ý tưởng chỉ được lưu lại.</p>
       </div>
     </div>
   </div>
@@ -1129,7 +1127,7 @@ function shopRender(){$('shopcoins').textContent=WALLET.coins+' xu';const L=ST.l
   const art=(kind,id)=>kind==='acc'?accPic(id):kind==='aura'?auraPic(id):`<i class="rimpic" style="--rc:${RIMS[id].c.length>1?`conic-gradient(${RIMS[id].c.join(',')},${RIMS[id].c[0]})`:RIMS[id].c[0]}${RIMS[id].c.length>1?`;box-shadow:0 0 0 3px var(--ink);background:conic-gradient(${RIMS[id].c.join(',')},${RIMS[id].c[0]})`:''}"></i>`;
   for(const kind of['rim','aura','acc'])$('shop-'+kind).innerHTML=Object.keys(SHOP[kind]).filter(id=>SHOP[kind][id].p).map(id=>{const it=SHOP[kind][id],own=owns(kind,id),using=mine&&(kind==='acc'?L.acc.some(a=>a.id===id):L[kind]===id);
     return`<button class="scard ${using?'on':''} ${own?'own':''}" data-kind="${kind}" data-id="${id}"><div class="sart">${art(kind,id)}</div><b>${it.n}</b><span class="price">${own?(using?'Đang dùng':'Đã có'):`<img src="assets/ui/ui_coin.png" alt="">${it.p}`}</span></button>`}).join('');
-  $('shopnote').textContent=mine?'Bấm một món để mua; món đã có thì bấm để đeo cho con mèo của bạn. Đồ trang trí không làm mèo mạnh hay yếu đi.':'Món mua ở đây dùng được cho mọi con mèo bạn tự làm. Mèo có sẵn không đeo được.'}
+  $('shopnote').textContent=mine?'Bấm một món để mua; món đã có thì bấm để đeo cho con mèo của bạn.':'Món mua ở đây dùng được cho mọi con mèo bạn tự làm.'}
 async function onlineCount(){try{const n=(await jfetch('api/online')).length;$('onlcount').textContent=n?`Đang có ${n} con mèo đã được duyệt.`:'Chưa có con mèo nào được duyệt.'}catch(e){$('onlcount').textContent=''}}
 function label(g,txt,x,y,size,fill,lw=5,stroke='#14202b'){g.font=`900 ${size}px BVP,"Arial Black",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   g.lineWidth=lw;g.strokeStyle=stroke;g.strokeText(txt,x,y);g.fillStyle=fill;g.fillText(txt,x,y)}
@@ -1216,7 +1214,7 @@ const fillBars=()=>document.querySelectorAll('#stats .bar i').forEach(i=>i.style
 function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dmg),spd:s.speed};$('cardpanel').classList.toggle('fixed',!!c.orig);
   if(c.orig){const p=PRE.find(p=>p.cfg.orig===c.orig);            // mèo có sẵn: chỉ xem, không chỉnh; chỉ số và chiêu theo dự án gốc
     $('fixedinfo').innerHTML=`<div class="big">${p.name}</div><div class="stat"><span>Máu</span><span class="bar"><i style="width:${s.maxhp/1200*100}%"></i></span><b>${s.maxhp}</b></div>
-      <p style="margin:0">${p.blurb}</p><p class="note">Mèo có sẵn giữ đúng máu và chiêu như trong video của kênh, không chỉnh được. Muốn tự chỉnh thì tạo mèo từ ảnh của bạn.</p>`;
+      <p style="margin:0">${p.blurb}</p>`;
     ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;$('code').textContent='—';save();renderOnline();return}
   if(document.activeElement!==$('name'))$('name').value=ST.name;if(document.activeElement!==$('say'))$('say').value=ST.look.say||'';if(document.activeElement!==$('idea'))$('idea').value=ST.note||'';
   $('moves').innerHTML=Object.entries(SLOTS).map(([sl,S])=>`<h4>Ô ${S.n}: chọn một</h4><div class="moves">`+S.o.map(k=>`<button class="move ${c.skills.includes(k)?'on':''}" data-slot="${sl}" data-skill="${k}" title="${SKILLS[k].d}">${icon(k)}<b>${SKILLS[k].n}</b></button>`).join('')
@@ -1224,7 +1222,7 @@ function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dm
     +(k=>`<p class="movedesc">${k?`<b>${SKILLS[k].n}:</b> ${SKILLS[k].d}`:'<b>Bỏ trống:</b> dồn sức vào chỉ số.'}</p>`)(c.skills.find(k=>slotOf(k)===sl))).join('');
   $('sliders').innerHTML=Object.keys(STATS).map(k=>`<div class="stat"><span>${STATS[k]}</span><input type="range" min="0" max="${PMAX}" value="${c[k]}" data-k="${k}"><b>${val[k]}</b></div>`).join('');
   ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;
-  const note=w=>`Mọi con mèo đều được chỉnh về lực chiến ${LC.min} đến ${LC.max}.`+(w==null?'':` Con này thắng ${Math.round(w*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`);
+  const note=w=>(w==null?'':`Con này thắng ${Math.round(w*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`);
   $('lcnote').textContent=note();clearTimeout(showCard.t);showCard.t=setTimeout(()=>{if(ST.cfg===c){ST.win=winRate(c);$('lcnote').textContent=note(ST.win)}},500);
   $('code').textContent=encode(c);save();renderLook();renderOnline()}
 function renderLook(){const L=ST.look,chip=(kind,id,on,pre='')=>{const it=SHOP[kind][id],mine=owns(kind,id);return`<span class="chip ${on?'on':''} ${mine?'':'lock'}" data-kind="${kind}" data-id="${id}">${pre}${it.n}${mine?'':`<b class="pr">${it.p} xu</b>`}</span>`};
@@ -1844,15 +1842,16 @@ function cardCanvas(){const c=canvasOf(640,900),x=c.getContext('2d'),cf=ST.cfg,s
     x.fillStyle='#14202b';x.font='900 24px BVP,"Arial Black"';x.textAlign='right';x.fillText(val[k],604,y+22);x.textAlign='left'});
   x.fillStyle='#14202b';if(pre){x.font='700 21px system-ui';let line='',y=610;for(const w of pre.blurb.split(' ')){if(x.measureText(line+w).width>568){x.fillText(line,36,y);line='';y+=29;if(y>730)break}line+=w+' '}if(y<=730)x.fillText(line,36,y)}
   else{x.font='900 26px BVP,"Arial Black"';x.fillText(cf.skills.map(k=>SKILLS[k].n).join('   ·   ')||'Không chiêu',36,728)}
-  x.fillStyle='#14202b';x.beginPath();x.roundRect(28,772,584,96,20);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='700 16px system-ui';x.fillText(pre?'MÈO CÓ SẴN':'MÃ THÁCH ĐẤU',320,802);
-  x.font='900 40px ui-monospace,Consolas,monospace';x.fillStyle='#ffc93c';if(pre){x.font='900 30px BVP,"Arial Black"';x.fillText('Giữ đúng như video của kênh',320,846)}else x.fillText(encode(cf),320,848);return c}
+  if(pre)return c;                                               // mèo có sẵn: không có mã, không cần ô ghi chú
+  x.fillStyle='#14202b';x.beginPath();x.roundRect(28,772,584,96,20);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='700 16px system-ui';x.fillText('MÃ THÁCH ĐẤU',320,802);
+  x.font='900 40px ui-monospace,Consolas,monospace';x.fillStyle='#ffc93c';x.fillText(encode(cf),320,848);return c}
 
 // ---- Mèo của tôi: thẻ mèo, chiêu, mã; chỉnh sửa nằm ở tab Làm mèo ----
 function renderMine(){rosterRender();const c=ST.cfg;$('minecard').hidden=$('minefight').hidden=!c;if(!c){$('minecode').hidden=true;$('minenote').textContent='Chọn một con mèo bên dưới, hoặc làm mèo của riêng bạn.';return}
   try{$('minecard').src=cardCanvas().toDataURL('image/png')}catch(e){}
   const p=c.orig&&PRE.find(p=>p.cfg.orig===c.orig);
   $('minemoves').innerHTML=p?`<div><span>${p.blurb}</span></div>`:c.skills.length?c.skills.map(k=>`<div>${ART.has(k)?`<img src="assets/ui/sk_${k}.png" alt="">`:''}<span><b>${SKILLS[k].n}</b>${SKILLS[k].d}</span></div>`).join(''):'<div><span>Không chiêu: dồn hết sức vào chỉ số.</span></div>';
-  $('minenote').textContent=p?'Mèo có sẵn giữ đúng như video của kênh: không chỉnh được, không gửi đấu online được.':'Bấm Chỉnh mèo để đổi chiêu, chỉ số hay dáng vẻ.';
+  $('minenote').textContent=p?'':'Bấm Chỉnh mèo để đổi chiêu, chỉ số hay dáng vẻ.';
   $('minecode').hidden=!!p;$('mineonline').hidden=!!p}
 // ---- link thách đấu: ?c=CAT-XXX-XXXX (bước 4: Shorts và bạn bè gửi link, người mở vào trận trong 1-2 chạm) ----
 const chalLink=()=>ST.cfg&&!ST.cfg.orig?location.origin+location.pathname+'?c='+encode(ST.cfg):null;
