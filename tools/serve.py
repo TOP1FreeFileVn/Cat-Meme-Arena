@@ -224,6 +224,9 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     lan = "--lan" in sys.argv
+    global PORT
+    if "--port" in sys.argv:
+        PORT = int(sys.argv[sys.argv.index("--port") + 1])
     DATA.mkdir(parents=True, exist_ok=True)
     srv = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", PORT), partial(Handler, directory=str(ROOT)))
     print(f"game:   http://127.0.0.1:{PORT}/")

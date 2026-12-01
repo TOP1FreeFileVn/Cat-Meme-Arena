@@ -90,6 +90,7 @@ void main(){vec2 p=(vUv-.5)*2.;p.y+=.15;float r=length(p*vec2(1.,.82));
   float shape=smoothstep(.95,.45,r+n*.35-(p.y+1.)*.10)*smoothstep(.08,.35,r);
   float k=clamp(uK,0.,1.);vec3 col=mix(lin(vec3(.62,.45,1.)),lin(vec3(1.,.78,.3)),k);
   gl_FragColor=vec4(col*(1.3+n)*shape*(.25+.95*k),1.);}`;
+/*@SHADERS*/
 const POINTS_V = `attribute vec3 aColor;attribute float aSize,aAlpha;uniform float uScale;varying vec3 vC;varying float vA;
 void main(){vC=aColor;vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uScale;}`;
 const POINTS_GLOW = 'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(smoothstep(1.,0.,d),1.6);gl_FragColor=vec4((vC+vec3(1.5)*smoothstep(.35,0.,d))*a*vA,1.);}';
@@ -160,6 +161,7 @@ export class Stage3D {
     this.skelTex = { calm: skelTex('calm'), rage: skelTex('rage'), crack: skelTex('crack') };
     this.skels = [...Array(10)].map(() => { const m = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map: this.skelTex.calm, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 19; m.frustumCulled = false; m.visible = false; this.gA.add(m);
       const sh = mesh(flat(BLOB, { uAlpha: { value: .3 } }), 10, this.gA); sh.visible = false; m.sh = sh; return m; });
+    /*@CTOR*/
     // ---- khung trưng bày ----
     this.backdrop = mesh(flat(BACKDROP, { uTime: { value: 0 }, uAspect: { value: 2 } }, { transparent: false }), 0, this.gS);
     this.rays = mesh(flat(RAYS, { uTime: { value: 0 } }, ADD), 5, this.gS);
@@ -236,6 +238,7 @@ export class Stage3D {
     // sét: dải gấp khúc phát sáng, tự tắt sau ttl
     this.boltList = this.boltList.filter(b => { b.t += o.dt || .016; const k = 1 - b.t / b.ttl; if (k <= 0) { this.gA.remove(b.m); b.m.geometry.dispose(); return false; }
       b.m.material.opacity = k * (.6 + .4 * Math.sin(b.t * 110)); return true; });
+    /*@ARENA*/
     const zs = o.zones || [];
     this.zoneM.forEach((g, j) => { const z = zs[j]; g.visible = !!z; if (!z) return; g.position.set(X(z.x), Y(z.y), 0); const f = g.fill.material, e = g.edge.material;
       if (z.ty !== 'mine' && f.map) { f.map = null; f.needsUpdate = true; f._fish = false; }
@@ -274,6 +277,7 @@ export class Stage3D {
     const m = new THREE.Mesh(g, this.boltMat.clone()); m.renderOrder = 37; m.frustumCulled = false; this.gA.add(m); this.boltList.push({ m, t: 0, ttl });
     for (let i = 0; i < 14; i++) this.glow.add({ x: X(x2) + rnd(-6, 6), y: Y(y2) + rnd(-6, 6), vx: rnd(-160, 160), vy: rnd(-60, 200), ttl: rnd(.2, .45), size: rnd(5, 11), r: col[0] * 1.4, g: col[1] * 1.4, b: col[2] * 1.4, drag: 3, grav: 200 });
   }
+  /*@METHODS*/
   emit(k, o = {}) {            // o.x, o.y theo toạ độ mô phỏng
     const x = (o.x ?? 180) - 180, y = 180 - (o.y ?? 180), G = this.glow, S = this.soft;
     const burst = (n, sp, col, size, ttl, extra = {}) => { for (let i = 0; i < n; i++) { const a = rnd(TAU), v = sp * rnd(.35, 1); G.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ttl: ttl * rnd(.6, 1), size: size * rnd(.6, 1.2), r: col[0], g: col[1], b: col[2], drag: 4, ...extra }); } };

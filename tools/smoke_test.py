@@ -12,6 +12,7 @@ The test photos are built here from a project cat picture pasted on a drawn back
 import base64
 import io
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -22,7 +23,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "http://127.0.0.1:8778/"
+BASE = os.environ.get("CATARENA_BASE", "http://127.0.0.1:8778/")            # another port when several copies test at once
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 
 
@@ -76,7 +77,8 @@ def main() -> int:
             out[id] = {n, lv, grew: R1 > R0, dmg} }
           return out }""")
         orig_bad = []
-        if pre != [["pop", 1000], ["clap", 1000], ["sam", 1000], ["larry", 1100], ["mew", 1200], ["giga", 1200]]: orig_bad.append(f"HP {pre}")
+        want_hp = {"pop": 1000, "clap": 1000, "sam": 1000, "larry": 1100, "mew": 1200, "giga": 1200}            # more fixed cats may follow; these must stay exact
+        if any(dict(pre).get(k) != v for k, v in want_hp.items()): orig_bad.append(f"HP {pre}")
         if not fired["pop"]["n"].get("popburst"): orig_bad.append("Pop Cat never burst a bubble")
         if not fired["clap"]["n"].get("clap") or not fired["clap"]["n"].get("mock"): orig_bad.append(f"Clap Cat: claps {fired['clap']['n'].get('clap')}, mocks {fired['clap']['n'].get('mock')}")
         if fired["giga"]["lv"] < 4 or not fired["giga"]["grew"] or not fired["giga"]["n"].get("whip"): orig_bad.append(f"Giga Cat: level {fired['giga']['lv']}, grew {fired['giga']['grew']}, whips {fired['giga']['n'].get('whip')}")
@@ -97,12 +99,12 @@ def main() -> int:
         same = pg.evaluate("(async()=>{const C=window.CatCustom,c=C.presets[2].cfg;return [Math.round(await C.measuredA({...c,skills:[]})), Math.round(1000*Math.exp(Math.log((p=>p/(1-p))(Math.min(.98,Math.max(.02,C.poolWin(c)))))/6))]})()")
         if same[0] != same[1]: orig_bad.append(f"background workers simulate a fixed cat differently from the page: {same}")
         try:
-            pg.wait_for_function("window.CatCustom.sounds===42", timeout=45000)   # decoding is slower while many pictures load
+            pg.wait_for_function(f"window.CatCustom.sounds==={len(json.loads((ROOT / "assets" / "sfx" / "copied.json").read_text(encoding="utf-8")))}", timeout=45000)   # decoding is slower while many pictures load
         except Exception:
             pass
         media = pg.evaluate("[window.CatCustom.frames, window.CatCustom.sounds]")
-        if media[0] != {"pop": 7, "clap": 45, "sam": 4, "mew": 36}: orig_bad.append(f"animation sheets not loaded: {media[0]}")
-        if media[1] != 42: orig_bad.append(f"sounds decoded: {media[1]} of 42")
+        if any(media[0].get(k) != v for k, v in {"pop": 7, "clap": 45, "sam": 4, "mew": 36}.items()) or not all(media[0].values()): orig_bad.append(f"animation sheets not loaded: {media[0]}")
+        if media[1] != len(json.loads((ROOT / "assets" / "sfx" / "copied.json").read_text(encoding="utf-8"))): orig_bad.append(f"sounds decoded: {media[1]} of {len(json.loads((ROOT / "assets" / "sfx" / "copied.json").read_text(encoding="utf-8")))}")
         print("media: frames", media[0], "| sounds", media[1])
         pg.evaluate("window.CatCustom.run('fight',{id:'pop',seed:5})")
         pg.click("#speed")
