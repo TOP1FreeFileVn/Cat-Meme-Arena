@@ -110,6 +110,12 @@ export class Stage3D {
     const star = new THREE.Shape(); for (let q = 0; q < 8; q++) { const rr = q % 2 ? 4 : 12, a = q / 8 * TAU; q ? star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     const starGeo = new THREE.ShapeGeometry(star), starMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.1, 1.3), depthTest: false, depthWrite: false });
     this.darts = [...Array(8)].map(() => { const m = new THREE.Mesh(starGeo, starMat); m.renderOrder = 32; m.visible = false; this.gA.add(m); return m; });
+    // cuộn len, búi lông (đạn tròn) và vũng dính, bẫy cá, dấu vồ (vẽ trên mặt sân, dưới mèo)
+    const disc = new THREE.CircleGeometry(1, 40), edge = new THREE.RingGeometry(.8, 1, 40), bm = o => new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, ...o });
+    this.balls = [...Array(8)].map(() => { const m = new THREE.Mesh(disc, bm({})); m.renderOrder = 32; m.visible = false; this.gA.add(m); return m; });
+    this.zoneM = [...Array(12)].map(() => { const g = new THREE.Group(); g.fill = new THREE.Mesh(disc, bm({})); g.edge = new THREE.Mesh(edge, bm({})); g.fill.renderOrder = 8; g.edge.renderOrder = 9;
+      g.add(g.fill, g.edge); g.visible = false; this.gA.add(g); return g; });
+    this.fishTex = new THREE.TextureLoader().load('assets/ui/sk_mine.png'); this.fishTex.colorSpace = THREE.SRGBColorSpace;            // bẫy cá vẽ bằng chính icon của chiêu
     // ---- khung trưng bày ----
     this.backdrop = mesh(flat(BACKDROP, { uTime: { value: 0 }, uAspect: { value: 2 } }, { transparent: false }), 0, this.gS);
     this.rays = mesh(flat(RAYS, { uTime: { value: 0 } }, ADD), 5, this.gS);
@@ -159,7 +165,17 @@ export class Stage3D {
       const tr = o.trails[i]; this.ghosts[i].forEach((g, j) => { const p = tr[j]; g.m.visible = !!p && !!st; if (!p) return;
         g.m.position.set(X(p.x), Y(p.y), 0); g.m.scale.set((c.flip ? -1 : 1) * w, c.h, 1); const gu = g.m.material.uniforms; gu.uAlpha.value = .045 * (j + 1); gu.uGhost.value = c.ghost ? 1 : 0; gu.uTint.value.setRGB(c.ghost ? .1 : .5, c.ghost ? .25 : .32, c.ghost ? .6 : .1); });
     });
-    this.darts.forEach((m, j) => { const s = o.shots[j]; m.visible = !!s; if (!s) return; m.position.set(X(s.x), Y(s.y), 0); m.rotation.z = -this.t * 26;
+    const bs = o.shots.filter(s => s.ty);
+    this.balls.forEach((m, j) => { const s = bs[j]; m.visible = !!s; if (!s) return; const yarn = s.ty === 'yarn'; m.position.set(X(s.x), Y(s.y), 0); m.scale.setScalar(yarn ? 8 : 7);
+      m.material.color.setRGB(...(yarn ? [2, .55, .45] : [.6, 1.5, .5])); if (Math.random() < .5) this.soft.add({ x: X(s.x), y: Y(s.y), vx: 0, vy: 6, ttl: .3, size: rnd(5, 9), r: yarn ? 1 : .5, g: yarn ? .45 : .9, b: .4, a: .5 }); });
+    const zs = o.zones || [];
+    this.zoneM.forEach((g, j) => { const z = zs[j]; g.visible = !!z; if (!z) return; g.position.set(X(z.x), Y(z.y), 0); const f = g.fill.material, e = g.edge.material;
+      if (z.ty !== 'mine' && f.map) { f.map = null; f.needsUpdate = true; f._fish = false; }
+      if (z.ty === 'goo') { g.scale.set(z.r, z.r * .8, 1); f.color.setRGB(.35, .95, .45); f.opacity = Math.min(1, z.life * 2) * .45; e.color.setRGB(.5, 1.5, .5); e.opacity = f.opacity; }
+      else if (z.ty === 'mine') { const k = 1.7 * (z.arm <= 0 ? 1 + .08 * Math.sin(this.t * 10) : .85); g.scale.set(z.r * k, z.r * k, 1); f.map = this.fishTex; f.color.setRGB(1, 1, 1); f.opacity = z.arm > 0 ? .55 : 1; e.opacity = 0; f.needsUpdate = !f._fish; f._fish = true; }
+      else { const k = 1 + .15 * Math.sin(this.t * 18); g.scale.set(z.r * k, z.r * k, 1); f.color.setRGB(1.6, .4, .3); f.opacity = .15; e.color.setRGB(2, .5, .35); e.opacity = .9; } });
+    const ds = o.shots.filter(s => !s.ty);
+    this.darts.forEach((m, j) => { const s = ds[j]; m.visible = !!s; if (!s) return; m.position.set(X(s.x), Y(s.y), 0); m.rotation.z = -this.t * 26;
       if (Math.random() < .9) this.glow.add({ x: X(s.x) + rnd(-3, 3), y: Y(s.y) + rnd(-3, 3), vx: -s.vx * .12, vy: s.vy * .12, ttl: .28, size: rnd(7, 13), r: 1.6, g: 1.2, b: .5, drag: 3 }); });
     this.shake = o.shake; this.view = o.cam || this.view; o.cats.forEach(c => { if (c && c.aura && c.visible && c.alpha >= 1) this.aura(c.aura, c.x - 180, 180 - c.y, c.h, o.dt || .016); });
   }

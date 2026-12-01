@@ -32,7 +32,11 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
 
 - 2026-11-30: lấy từ Mii Fighter của Super Smash Bros đúng một điểm: "chiêu chia theo ô". Mèo người chơi tạo có hai ô (Tấn công:
   Cào, Phi tiêu, Húc, Gầm, Độc; Hộ thân: Khiên, Ngủ hồi máu, Tàng hình), mỗi ô chọn một chiêu hoặc bỏ trống. Tám chiêu và luật của
-  chúng không đổi. Chủ dự án KHÔNG chọn: loại võ sĩ, mũ và trang phục tách ô, đội mèo đã lưu. Chỉ học cách làm, không chép hình hay
+  chúng không đổi. 2026-12-01 chủ dự án: "thêm nhiều lựa chọn kĩ năng cho mèo" → thêm 9 chiêu (Tấn công: Cuộn len, Vồ, Búi lông, Bẫy cá,
+  Liên hoàn; Hộ thân: Gai, Chín mạng, Nhanh nhẹn, Liều mạng). Nhóm mèo chuẩn đo lực chiến vẫn là 8 chiêu đầu (`BASE8`) để thang lực chiến
+  giữ nguyên nghĩa. Mã chia sẻ kiểu mới ghi chiêu theo ô; mã cũ vẫn đọc được.
+- 2026-12-01: "nên làm tab làm mèo riêng vì tab đó sẽ đầy đủ công cụ hơn". Thanh điều hướng có 6 mục: Trang chính, Làm mèo (xưởng: ảnh,
+  chỉ số, chiêu, dáng vẻ, danh tính), Mèo của tôi (thẻ mèo, chiêu, mã, tải thẻ, vào trận), Đấu, Online, Cửa hàng. Chủ dự án KHÔNG chọn: loại võ sĩ, mũ và trang phục tách ô, đội mèo đã lưu. Chỉ học cách làm, không chép hình hay
   giao diện của Nintendo.
 
 - 2026-11-30: "muốn vác mèo đánh online phải duyệt". Đấu trên máy mình thì tự do và không gửi gì đi. Đấu online (đấu với mèo của

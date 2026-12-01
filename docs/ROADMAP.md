@@ -265,3 +265,26 @@ C Truyện tranh, D Pixel, E Vẽ tay fantasy, F Phẳng tối giản; ảnh so 
   9router đã được chủ dự án đăng nhập lại; mô hình `cx/gpt-image-2.6-sunburst`.
 - 2026-12-01: thêm 6 hình phong cách C: 5 hào quang (`aura_*`) hiện trong ô chọn ở xưởng mèo và cửa hàng, đồng xu (`ui_coin`) cạnh số xu.
   Viền sticker vẫn là chấm màu (bản thân nó là màu nên không cần hình).
+
+### Thêm chiêu và tách tab Làm mèo, 2026-12-01
+
+Chủ dự án: "thêm nhiều lựa chọn kĩ năng cho mèo đi nhỉ nên làm tab làm mèo riêng vì tab đó sẽ đầy đủ công cụ hơn".
+
+- **9 chiêu mới** (luật trong khối SIM, hiệu ứng ở cả three.js và bản 2D):
+  - Tấn công: Cuộn len (3,5 s ném len lệch hướng ngẫu nhiên, nảy tường 3 lần, 55% sát thương), Vồ (4 s: đứng thu mình 0,5 s, đánh dấu
+    chỗ đối thủ đang đứng, bay tới trong 0,3 s; trúng thì 150% và choáng 0,4 s; né được), Búi lông (4,5 s khạc chậm, rơi thành vũng dính
+    3,5 s làm chậm 50%), Bẫy cá (4 s thả cá tại chỗ, tối đa 3 con, sống 7 s; dẫm phải thì nổ 170% và hất văng), Liên hoàn (va chạm thứ 3
+    đau 220% và hất văng).
+  - Hộ thân: Gai (dội lại 30% đòn va chạm), Chín mạng (một lần mỗi trận sống lại với 30% máu), Nhanh nhẹn (22% né hẳn đòn), Liều mạng
+    (dưới 45% máu: sát thương 145%, tốc độ 120%).
+- **Lực chiến**: khớp lại công thức với 17 chiêu (`tools/fit_cat_power.py 1000 12`: R^2 0,80, lệch trung bình 6,7 điểm %). Nhóm mèo chuẩn
+  vẫn là 8 chiêu đầu (`BASE8`). Hệ số chiêu mới (nhân vào lực chiến): Cuộn len 1,21, Vồ 1,03, Búi lông 1,13, Bẫy cá 1,26, Liên hoàn 1,25,
+  Gai 1,28, Chín mạng 1,22, Nhanh nhẹn 1,31, Liều mạng 1,21. Vồ gần như không làm mạnh lên nên mèo chọn Vồ được bù chỉ số cao hơn.
+  Bảng bù `PSET` chưa có bộ chiêu mới (dùng 1,0); `settle()` vẫn đo lại nên vẫn vào khoảng, chỉ có thể đo nhiều lần hơn.
+- **Mã chia sẻ** kiểu mới (bit 29 bật): chỉ số + số thứ tự chiêu của từng ô. Mã cũ (mặt nạ 8 chiêu) vẫn đọc được.
+- **Icon** 9 chiêu mới + icon tab Làm mèo, phong cách C. Icon Liên hoàn vẽ lại sau khi chủ dự án chê bản đầu "vô lý" (trông như cái bánh).
+- **Tab**: thanh có 6 mục. Làm mèo = xưởng cũ. Mèo của tôi = thẻ mèo (hình như bản tải về), danh sách chiêu, mã, tải thẻ, vào trận,
+  đấu online. Mã chia sẻ chuyển từ xưởng sang Mèo của tôi.
+- Kiểm tra tự động thêm: mỗi chiêu mới phải xảy ra trong trận, mèo Bẫy cá + Chín mạng vẫn trong khoảng lực chiến và mã mang đúng hai chiêu,
+  thanh có 7 mục kiểm tra.
+- Bẫy cá ở bản three.js vẽ bằng chính icon Bẫy cá (bản 2D vẽ con cá đơn giản). Chưa làm: tiếng riêng cho chiêu mới (phải là bản ghi CC0).

@@ -154,6 +154,27 @@ def main() -> int:
         print(f"move slots: {mv1['cfg']['skills']} (power {mv1['power']}) -> {mv2['cfg']['skills']} (power {mv2['power']})")
         st = mv2
 
+        # the 9 moves added 2026-12-01: each one acts in a match; a cat with new moves keeps its power and its share code carries them
+        newmv = pg.evaluate("""() => { const {newSim, step} = window.CatCustom.sim, want = {yarn: 'hit:yarn', pounce: 'land', hairball: 'cast:hairball', mine: 'boom', combo: 'combo',
+            thorns: 'hit:thorns', lives: 'revive', dodge: 'dodge', rage: 'rage'}, out = {};
+          for (const [k, ev] of Object.entries(want)) { let n = 0; for (let q = 0; q < 4; q++) { const S = newSim({hp: 40, dmg: 40, spd: 40, skills: [k]}, {hp: 40, dmg: 40, spd: 40, skills: []}, 77 + q);
+              while (S.over < 0) { step(S); for (const e of S.ev) { const key = e.dodge ? 'dodge' : e.k + (e.s ? ':' + e.s : '') + (e.kind ? ':' + e.kind : ''); if (key === ev) n++ } S.ev.length = 0 } }
+            out[k] = n } return out }""")
+        pg.click("#moves [data-slot=atk][data-skill=mine]")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('mine')", timeout=60000)
+        pg.click("#moves [data-slot=def][data-skill=lives]")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('lives')", timeout=60000)
+        mv3 = pg.evaluate("(()=>{const s=window.CatCustom.run('get_state'),d=window.CatCustom.decode(s.code);return {s, back: d && d.skills.slice().sort()}})()")
+        new_bad = [k for k, v in newmv.items() if v == 0]
+        if not (950 <= mv3["s"]["power"] <= 1050): new_bad.append(f"power {mv3['s']['power']}")
+        if mv3["back"] != ["lives", "mine"]: new_bad.append(f"share code gave {mv3['back']}")
+        print("new moves:", newmv, "| mine+lives power", mv3["s"]["power"], "code", mv3["s"]["code"], "->", mv3["back"])
+        pg.click("#moves [data-slot=atk][data-skill=roar]")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('roar')", timeout=60000)
+        pg.click("#moves [data-slot=def][data-skill='']")
+        pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.length===1", timeout=60000)
+        st = pg.evaluate("window.CatCustom.run('get_state')")
+
         # look tab: free items apply, a locked item needs coins, buying takes coins
         pg.click("#tabs [data-tab=look]")
         pg.click("#rims [data-id=gold]")
@@ -192,12 +213,14 @@ def main() -> int:
         pg.screenshot(path=str(out / "6f_shop.png"))
         pg.click("#bar [data-nav=online]"); pg.wait_for_timeout(250); bar["online"] = pg.evaluate("window.CatCustom.run('get_state').screen")
         pg.screenshot(path=str(out / "6g_online.png"))
-        pg.click("#bar [data-nav=cat]"); pg.wait_for_timeout(250); bar["cat"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.click("#bar [data-nav=cat]"); pg.wait_for_timeout(400); bar["cat"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.screenshot(path=str(out / "6h_mine.png"))
+        pg.click("#bar [data-nav=make]"); pg.wait_for_timeout(250); bar["make"] = pg.evaluate("window.CatCustom.run('get_state').screen")
         pg.click("#bar [data-nav=fight]"); pg.wait_for_timeout(600); bar["fight"] = pg.evaluate("window.CatCustom.run('get_state').screen")
         pg.click("#bar [data-nav=home]"); pg.wait_for_timeout(250); bar["home"] = pg.evaluate("window.CatCustom.run('get_state').screen")
-        bar_want = {"shop": "shop", "bought": (40, "toxic"), "online": "online", "cat": "card", "fight": "arena", "home": "home"}
+        bar_want = {"shop": "shop", "bought": (40, "toxic"), "online": "online", "cat": "mine", "make": "card", "fight": "arena", "home": "home"}
         bar_bad = {k: (bar[k], v) for k, v in bar_want.items() if bar[k] != v}
-        print("bar:", "all 6 checks ok" if not bar_bad else f"WRONG {bar_bad}")
+        print("bar:", "all 7 checks ok" if not bar_bad else f"WRONG {bar_bad}")
 
         # online needs approval: not before the owner approves, yes after, and again not after the name changes
         onl = {}
@@ -278,6 +301,8 @@ def main() -> int:
         problems.append("a garbage code was accepted")
     if orig_bad:
         problems.append(f"fixed cats: {orig_bad}")
+    if new_bad:
+        problems.append(f"new moves: {new_bad}")
     if not moves_ok:
         problems.append(f"move slots: got {mv1['cfg']['skills']} power {mv1['power']}, then {mv2['cfg']['skills']} power {mv2['power']}")
     if bar_bad:

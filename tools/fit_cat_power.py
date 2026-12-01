@@ -20,10 +20,11 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
-URL = "http://127.0.0.1:8778/index.html"
-JS = """([n, seeds]) => { const {newSim, step, real, SK} = window.CatCustom.sim;
+URL = "http://127.0.0.1:8778/"
+JS = """([n, seeds]) => { const {newSim, step, real, SK, BASE8} = window.CatCustom.sim;
   let s = 12345; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
-  const pool = SK.map(k => ({hp: 27, dmg: 27, spd: 26, skills: [k]})).concat([{hp: 34, dmg: 33, spd: 33, skills: []}]);
+  const pool = BASE8.map(k =>   // reference pool stays the first 8 moves so LC keeps its meaning
+ ({hp: 27, dmg: 27, spd: 26, skills: [k]})).concat([{hp: 34, dmg: 33, spd: 33, skills: []}]);
   const rows = [];
   for (let i = 0; i < n; i++) {
     const nsk = Math.floor(r() * 3), skills = [];
@@ -44,6 +45,8 @@ def main():
         b = p.chromium.launch(executable_path=CHROME, headless=True)
         pg = b.new_page()
         pg.goto(URL, wait_until="load")
+        pg.wait_for_function("window.CatCustom && window.CatCustom.sim", timeout=60000)
+        pg.set_default_timeout(0)
         data = pg.evaluate(JS, [n, seeds])
         b.close()
     rows, sk = data["rows"], data["SK"]
