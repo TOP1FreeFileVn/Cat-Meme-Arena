@@ -288,3 +288,13 @@ Chủ dự án: "thêm nhiều lựa chọn kĩ năng cho mèo đi nhỉ nên l�
 - Kiểm tra tự động thêm: mỗi chiêu mới phải xảy ra trong trận, mèo Bẫy cá + Chín mạng vẫn trong khoảng lực chiến và mã mang đúng hai chiêu,
   thanh có 7 mục kiểm tra.
 - Bẫy cá ở bản three.js vẽ bằng chính icon Bẫy cá (bản 2D vẽ con cá đơn giản). Chưa làm: tiếng riêng cho chiêu mới (phải là bản ghi CC0).
+
+### Bảo mật, 2026-12-01
+
+Chủ dự án hỏi về chống dịch ngược và tấn công mạng. Đã kiểm tra và làm:
+- Chèn mã qua chữ người chơi (XSS): tên và câu gáy của người khác hiện bằng `textContent` hoặc đã lọc `< > &`; trang duyệt lọc đủ. Không thấy lỗ.
+- Thêm header `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` (server thử và `_headers`).
+- Server thử không phục vụ `.py`, `.md`, `.tsv`, `data/`, `.git`, `out/`, `design/refs/` (đã thử: 404).
+Nguyên tắc chống gian lận (code web không giấu được): việc gì có giá trị thì server quyết. Bắt buộc trước khi có tiền thật: ví xu lên server.
+Khi có xếp hạng online: server chạy lại trận (mô phỏng tất định) để kiểm kết quả. Khi đưa lên mạng: HTTPS, Cloudflare chống DDoS,
+đóng gói làm rối code, giới hạn lượt gọi API (đã có cho gửi duyệt), khoá AI chỉ ở server.

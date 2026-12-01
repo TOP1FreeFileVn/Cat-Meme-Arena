@@ -90,6 +90,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("X-Content-Type-Options", "nosniff")          # a file is only ever treated as the type the server says (an uploaded PNG never runs as script)
+        self.send_header("X-Frame-Options", "DENY")                     # no other site can frame the game or the review page (click-jacking)
+        self.send_header("Referrer-Policy", "no-referrer")              # the review token in /admin?token= never leaks in a Referer header
         path = self.path.split("?")[0]
         big = path.endswith((".wasm", ".onnx", ".ttf", ".min.js", ".mjs")) or path.startswith("/vendor/three/")
         self.send_header("Cache-Control", "public, max-age=86400" if big else "no-store" if path.startswith(("/api/", "/admin")) else "no-cache")
@@ -126,7 +129,7 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         p = u.path
-        if p.startswith(("/data", "/.git", "/out")):
+        if p.startswith(("/data", "/.git", "/out", "/design/refs")) or p.endswith((".py", ".md", ".tsv")):    # players' photos, git, test output, other people's reference art, source and notes
             return self.send_error(404)
         if p == "/admin":
             if not self.is_admin(q):
