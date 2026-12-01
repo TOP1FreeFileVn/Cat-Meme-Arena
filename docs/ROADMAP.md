@@ -365,3 +365,11 @@ Giga Cheems, Banana Cat, Huh Cat, Oiia Cat.
   quay 0,55 s, vòng 90 px khoá 0,15 s trước khi ném, bay 0,45 s, 110 máu; trượt thì xương nứt -75); xương 150 máu, tối đa 4, sống 7 s, chạm đối
   thủ 30 máu (nổi điên 45) và mất 40; dưới 50% máu: xương 650 px/s, cứ 0,7 s quay về phía đối thủ. Mọi sát thương x1,2. Lực chiến đo được 1355.
   Không làm phần biến mèo khác thành Larry (bản gốc chỉ có ở trận đội). Xương vẽ bằng code như bản gốc, trên lớp chữ (có ở cả 3D và 2D).
+- **Hiệu ứng three.js cho mèo có sẵn** (chủ dự án: "làm vfx bằng three js"): `src/stage3d.js` có bộ dùng chung: vùng cảnh báo vẽ bằng shader (đường
+  thẳng, quạt, vòng tròn; viền nét đứt chạy, phần đậm lan theo tiến độ gồng), laser shader, lửa aura shader, sét (dải gấp khúc phát sáng),
+  bộ xương (hình vẽ sẵn thành texture). Samurai Cheems và Evil Larry đã chuyển sang bộ này; bản 2D (`?gl=0`) vẫn vẽ bằng canvas.
+- **Mewing Cat** (xong): máu 1200, tốc độ 400, bán kính 80. Chép `scripts/skills/mewing.gd`: AURA +850/s tới 10.000 (tăng cả khi bị choáng),
+  mỗi lần bị đánh -1.000; sát thương x(1 + aura/10.000). AURA GAZE: chờ 0,6 s lần đầu rồi 1,2 s; gồng mắt 0,55 s, hai tia laser rộng 34 từ hai
+  mắt chạy tới tường trong 1,4 s theo 1 trong 3 kiểu (quét 2,2 rad, lắc, xoay tròn), hướng đầu lệch ngẫu nhiên tới 1,2 rad; chạm đối thủ thì
+  600 máu/giây x aura, trả thành cục 25. Mọi sát thương x1,2. Lực chiến đo được 1338. Khác bản gốc: KHÔNG chép đoạn nhạc meme `mewing_voice`
+  (không rõ nguồn, nhiều khả năng nhạc có bản quyền); hiệu ứng tường (vết cháy, khói) thay bằng tia lửa three.js.

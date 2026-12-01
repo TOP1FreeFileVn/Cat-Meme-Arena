@@ -24,13 +24,15 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT.parent / "catmeme"
 H = 260                 # picture height in the sheet, px
 CATS = {"pop_cat": [("idle", [0]), ("cast", list(range(0, 6)))],
-        "clap_cat": [("idle", [0]), ("cast", list(range(0, 44)))]}
+        "clap_cat": [("idle", [0]), ("cast", list(range(0, 44)))],
+        "mewing_cat": [("idle", [0]), ("cast", list(range(0, 35)))]}            # Mewing Cat (2026-12-01): mewing loop, gaze = cast 33
 SOUNDS = {  # name in the web game: file in ../catmeme
     "pop": "sfx/pop.wav", "boom": "sfx/boom.wav", "bump": "sfx/bump.wav", "hit": "sfx/hit.wav", "ko": "sfx/ko.wav",
     "wall_tap": "sfx/wall_tap.wav", "wall_slam": "sfx/wall_slam.wav", "impact_mid": "sfx/impact_mid.wav", "impact_heavy": "sfx/impact_heavy.wav",
     "giga_meow2": "sfx/giga_meow2.wav", "giga_meow3": "sfx/giga_meow3.wav", "giga_meow4": "sfx/giga_meow4.wav",
     "clap_cat_smack": "sfx/clap_cat_smack.wav", "clap_cat_whiff": "sfx/clap_cat_whiff.wav", "clap_cat_clap4": "sfx/clap_cat_clap4.wav",
     "cat_disappear": "sfx/cat_disappear.wav", "voice_clap": "assets/cats/clap_cat.ogg"}
+SOUNDS.update({"mewing_laser": "sfx/mewing_laser.wav", "mewing_zap": "sfx/mewing_zap.wav", "charge": "sfx/charge.wav"})            # Mewing Cat; its meme music loop (mewing_voice) is NOT copied: unknown source
 SOUNDS.update({"larry_bone": "sfx/larry_bone.wav", "larry_rattle": "sfx/larry_rattle.wav", "larry_growl": "sfx/larry_growl.wav",
                "kimono_wind": "sfx/kimono_wind.wav"})            # Evil Larry (2026-12-01)
 for _n in ("tier_2", "tier_3", "charge_b", "charge_c", "charge_d", "release_01", "release_02", "release_03", "contact_01", "contact_02",
@@ -107,6 +109,7 @@ def main() -> None:
     (out / "frames.json").write_text(json.dumps({"cell": [cw, ch], "cols": 2, "count": 4, "idle": 0, "names": ["sheath_hat", "drawn_hat", "sheath", "drawn"],
                                                  "source": [f"../catmeme/assets/cats/samurai_cheems/{n}" for n in names]}, indent=1), encoding="utf-8")
     Image.open(sam / "idle" / "000.png").save(out / "000.png")
+    shutil.copyfile(SRC / "assets" / "cats" / "mewing_cat" / "idle" / "000.png", ROOT / "assets" / "cats" / "mewing_cat" / "000.png")
     (ROOT / "assets" / "cats" / "evil_larry").mkdir(parents=True, exist_ok=True)            # Evil Larry: one picture (frames_dir evil_larry_meme)
     shutil.copyfile(SRC / "assets" / "cats" / "evil_larry_meme" / "000.png", ROOT / "assets" / "cats" / "evil_larry" / "000.png")
     print(f"samurai_cheems: 4 frames, cell {cw}x{ch}")

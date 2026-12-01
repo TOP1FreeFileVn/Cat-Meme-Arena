@@ -62,6 +62,34 @@ void main(){float x=(vUv.x-.5)*2.,y=vUv.y;float half_=mix(.92,.28,y);float cone=
 const DISC = `uniform float uTime;uniform vec3 uColor;varying vec2 vUv;
 void main(){float r=length(vUv-.5)*2.;float ring=smoothstep(.07,0.,abs(r-.86));float fill=smoothstep(1.,0.,r)*.22;
   float sweep=.6+.4*sin(atan(vUv.y-.5,vUv.x-.5)*2.+uTime*1.6);gl_FragColor=vec4(uColor*(ring*sweep*1.6+fill),1.);}`;
+// vùng cảnh báo của chiêu: 0 = đường thẳng (dọc theo x), 1 = quạt (đỉnh ở giữa, hướng +x), 2 = vòng tròn. uProg: tiến độ gồng 0..1
+const TELE = `uniform float uKind,uProg,uSpread,uTime,uLock,uLen;uniform vec3 uColor;varying vec2 vUv;
+void main(){vec2 p=(vUv-.5)*2.;float inside,edge,along;
+  if(uKind<.5){inside=1.;along=vUv.x;edge=max(smoothstep(.86,1.,abs(p.y)),smoothstep(.985,1.,vUv.x)*0.);}
+  else{float r=length(p),a=atan(p.y,p.x);inside=step(r,1.);if(uKind<1.5)inside*=step(abs(a),uSpread*.5);along=r;
+    edge=smoothstep(.93,1.,r);if(uKind<1.5)edge=max(edge,smoothstep(.035,0.,(uSpread*.5-abs(a))*r));}
+  if(inside<.5)discard;
+  float dash=step(.5,fract(along*uLen/26.-uTime*1.6));float fill=step(along,uProg);
+  float pulse=.85+.15*sin(uTime*(10.+uProg*16.));
+  float a=(.16+.20*uProg)+fill*(.22+.18*uProg)+edge*(.35+.55*dash)*pulse+uLock*.18;
+  gl_FragColor=vec4(uColor*(1.+edge*.6+fill*.25),clamp(a,0.,.95));}`;
+// laser của Mewing Cat: lõi trắng, viền tím chuyển vàng theo aura, nhiễu chạy dọc tia
+const LASER = `uniform float uTime,uK,uPower,uLen;varying vec2 vUv;
+float h(float n){return fract(sin(n)*43758.5);}float nz(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
+void main(){float y=abs(vUv.y-.5)*2.,x=vUv.x*uLen;vec3 rim=mix(lin(vec3(.73,.65,1.)),lin(vec3(1.,.82,.37)),uK);
+  float flick=.75+.25*nz(x*.08-uTime*40.)+.15*sin(x*.3-uTime*60.);
+  float core=smoothstep(.22,0.,y),glow=pow(smoothstep(1.,.1,y),2.2)*flick;
+  float start=smoothstep(0.,.04,vUv.x);vec3 c=rim*glow*.75+vec3(1.25,1.2,1.1)*core;
+  gl_FragColor=vec4(c*uPower*start,1.);}`;
+// lửa aura bốc quanh mèo (Mewing Cat): ngọn lửa từ chân lên, to và sáng dần theo aura
+const AURA_FX = `uniform float uTime,uK;varying vec2 vUv;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 p=(vUv-.5)*2.;p.y+=.15;float r=length(p*vec2(1.,.82));
+  float n=nz(vec2(p.x*3.,p.y*2.6-uTime*2.6))*.6+nz(vec2(p.x*6.,p.y*5.-uTime*4.2))*.4;
+  float shape=smoothstep(.95,.45,r+n*.35-(p.y+1.)*.10)*smoothstep(.08,.35,r);
+  float k=clamp(uK,0.,1.);vec3 col=mix(lin(vec3(.62,.45,1.)),lin(vec3(1.,.78,.3)),k);
+  gl_FragColor=vec4(col*(1.3+n)*shape*(.25+.95*k),1.);}`;
 const POINTS_V = `attribute vec3 aColor;attribute float aSize,aAlpha;uniform float uScale;varying vec3 vC;varying float vA;
 void main(){vC=aColor;vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uScale;}`;
 const POINTS_GLOW = 'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(smoothstep(1.,0.,d),1.6);gl_FragColor=vec4((vC+vec3(1.5)*smoothstep(.35,0.,d))*a*vA,1.);}';
@@ -116,6 +144,22 @@ export class Stage3D {
     this.zoneM = [...Array(12)].map(() => { const g = new THREE.Group(); g.fill = new THREE.Mesh(disc, bm({})); g.edge = new THREE.Mesh(edge, bm({})); g.fill.renderOrder = 8; g.edge.renderOrder = 9;
       g.add(g.fill, g.edge); g.visible = false; this.gA.add(g); return g; });
     this.fishTex = new THREE.TextureLoader().load('assets/ui/sk_mine.png'); this.fishTex.colorSpace = THREE.SRGBColorSpace;            // bẫy cá vẽ bằng chính icon của chiêu
+    // ---- hiệu ứng chiêu của mèo có sẵn (vùng cảnh báo, laser, aura, sét, bộ xương) ----
+    this.teles = [...Array(6)].map(() => { const m = mesh(flat(TELE, { uKind: { value: 0 }, uProg: { value: 0 }, uSpread: { value: 3 }, uTime: { value: 0 }, uLock: { value: 0 }, uLen: { value: 100 }, uColor: { value: new THREE.Color() } }), 9, this.gA); m.visible = false; return m; });
+    this.lasers = [...Array(4)].map(() => { const m = mesh(flat(LASER, { uTime: { value: 0 }, uK: { value: 0 }, uPower: { value: 0 }, uLen: { value: 100 } }, ADD), 31, this.gA); m.visible = false; return m; });
+    this.auras = [0, 1].map(() => { const m = mesh(flat(AURA_FX, { uTime: { value: 0 }, uK: { value: 0 } }, ADD), 18, this.gA); m.visible = false; return m; });
+    this.boltList = []; this.boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true });
+    const skelTex = v => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 70); g.scale(1.55, 1.55);
+      const ink = '#140e12', bone = v === 'crack' ? '#d9c299' : '#ebdeba', red = v !== 'calm';
+      g.fillStyle = ink; g.beginPath(); g.arc(0, -15, 20, 0, TAU); g.fill(); g.fillStyle = bone; g.beginPath(); g.arc(0, -16, 17, 0, TAU); g.fill(); g.fillRect(-11, -7, 22, 11);
+      g.fillStyle = ink; g.beginPath(); g.arc(-7, -18, 5, 0, TAU); g.arc(7, -18, 5, 0, TAU); g.fill(); if (red) { g.fillStyle = '#d1384d'; g.beginPath(); g.arc(-7, -18, 2, 0, TAU); g.arc(7, -18, 2, 0, TAU); g.fill(); }
+      g.strokeStyle = bone; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 3); g.lineTo(0, 25); g.moveTo(-10, 9); g.lineTo(10, 9); g.moveTo(-10, 15); g.lineTo(10, 15);
+      for (const sd of [-1, 1]) { g.moveTo(sd * 8, 6); g.lineTo(sd * 21, 16); g.moveTo(0, 24); g.lineTo(sd * 12, 37); } g.stroke();
+      if (v === 'crack') { g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -33); g.lineTo(-1, -25); g.lineTo(-6, -20); g.stroke(); g.save(); g.rotate(-.5); g.fillStyle = '#f2c79a'; g.fillRect(3, -36, 20, 7); g.restore(); }
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; };
+    this.skelTex = { calm: skelTex('calm'), rage: skelTex('rage'), crack: skelTex('crack') };
+    this.skels = [...Array(10)].map(() => { const m = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map: this.skelTex.calm, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 19; m.frustumCulled = false; m.visible = false; this.gA.add(m);
+      const sh = mesh(flat(BLOB, { uAlpha: { value: .3 } }), 10, this.gA); sh.visible = false; m.sh = sh; return m; });
     // ---- khung trưng bày ----
     this.backdrop = mesh(flat(BACKDROP, { uTime: { value: 0 }, uAspect: { value: 2 } }, { transparent: false }), 0, this.gS);
     this.rays = mesh(flat(RAYS, { uTime: { value: 0 } }, ADD), 5, this.gS);
@@ -168,6 +212,30 @@ export class Stage3D {
     const bs = o.shots.filter(s => s.ty);
     this.balls.forEach((m, j) => { const s = bs[j]; m.visible = !!s; if (!s) return; const yarn = s.ty === 'yarn'; m.position.set(X(s.x), Y(s.y), 0); m.scale.setScalar(yarn ? 8 : 7);
       m.material.color.setRGB(...(yarn ? [2, .55, .45] : [.6, 1.5, .5])); if (Math.random() < .5) this.soft.add({ x: X(s.x), y: Y(s.y), vx: 0, vy: 6, ttl: .3, size: rnd(5, 9), r: yarn ? 1 : .5, g: yarn ? .45 : .9, b: .4, a: .5 }); });
+    // vùng cảnh báo: {kind:'beam'|'fan'|'circle', x,y (gốc), ang (toạ độ mô phỏng), len, w, spread, r, prog, col:[r,g,b], lock}
+    const tl = o.tele || [];
+    this.teles.forEach((m, j) => { const z = tl[j]; m.visible = !!z; if (!z) return; const u = m.material.uniforms, a = -(z.ang || 0);
+      u.uProg.value = z.prog ?? 0; u.uTime.value = this.t; u.uLock.value = z.lock ? 1 : 0; u.uColor.value.setRGB(...(z.col || [1.6, .35, .3]));
+      if (z.kind === 'beam') { u.uKind.value = 0; u.uLen.value = z.len; m.scale.set(z.len, z.w, 1); m.rotation.z = a; m.position.set(X(z.x) + Math.cos(a) * z.len / 2, Y(z.y) + Math.sin(a) * z.len / 2, 0); }
+      else if (z.kind === 'fan') { u.uKind.value = 1; u.uSpread.value = z.spread; u.uLen.value = z.len; m.scale.set(z.len * 2, z.len * 2, 1); m.rotation.z = a; m.position.set(X(z.x), Y(z.y), 0); }
+      else { u.uKind.value = 2; u.uLen.value = z.r * 3; m.scale.set(z.r * 2, z.r * 2, 1); m.rotation.z = 0; m.position.set(X(z.x), Y(z.y), 0); } });
+    // laser: {x1,y1,x2,y2,w,power,k}
+    const ls = o.lasers || [];
+    this.lasers.forEach((m, j) => { const b = ls[j]; m.visible = !!b && b.power > .01; if (!m.visible) return; const dx = b.x2 - b.x1, dy = b.y2 - b.y1, L = Math.hypot(dx, dy) || 1, a = -Math.atan2(dy, dx);
+      m.scale.set(L, b.w, 1); m.rotation.z = a; m.position.set(X(b.x1) + Math.cos(a) * L / 2, Y(b.y1) + Math.sin(a) * L / 2, 0);
+      const u = m.material.uniforms; u.uTime.value = this.t; u.uK.value = b.k; u.uPower.value = b.power; u.uLen.value = L;
+      if (b.power > .3) for (let q = 0; q < 2; q++) this.glow.add({ x: X(b.x2) + rnd(-3, 3), y: Y(b.y2) + rnd(-3, 3), vx: -Math.cos(a) * rnd(60, 220) + rnd(-90, 90), vy: -Math.sin(a) * rnd(60, 220) + rnd(-90, 90), ttl: rnd(.18, .4), size: rnd(4, 9), r: 2, g: 1.1, b: .4, drag: 3, grav: 120 }); });
+    // aura quanh mèo: cats[i].mew = 0..1
+    o.cats.forEach((c, i) => { const m = this.auras[i]; m.visible = !!c && c.visible && (c.mew || 0) > .01; if (!m.visible) return;
+      const s = c.h * (1.9 + .5 * c.mew); m.scale.set(s, s * 1.15, 1); m.position.set(X(c.x), Y(c.y) + c.h * .08, 0); m.material.uniforms.uK.value = c.mew; m.material.uniforms.uTime.value = this.t; });
+    // bộ xương của Evil Larry: {x,y,rot,s,a,v:'calm'|'rage'|'crack',h}
+    const sk = o.skels || [];
+    this.skels.forEach((m, j) => { const q = sk[j]; m.visible = m.sh.visible = !!q; if (!q) return; if (m.material.map !== this.skelTex[q.v]) { m.material.map = this.skelTex[q.v]; m.material.needsUpdate = true; }
+      m.material.opacity = q.a; m.scale.setScalar(q.s); m.rotation.z = -q.rot; m.position.set(X(q.x), Y(q.y) + (q.h || 0), 0);
+      m.sh.position.set(X(q.x), Y(q.y) - q.s * .3, 0); m.sh.scale.set(q.s * .7 * (1 - (q.h || 0) / (q.s * 6)), q.s * .22, 1); m.sh.material.uniforms.uAlpha.value = .3 * q.a; });
+    // sét: dải gấp khúc phát sáng, tự tắt sau ttl
+    this.boltList = this.boltList.filter(b => { b.t += o.dt || .016; const k = 1 - b.t / b.ttl; if (k <= 0) { this.gA.remove(b.m); b.m.geometry.dispose(); return false; }
+      b.m.material.opacity = k * (.6 + .4 * Math.sin(b.t * 110)); return true; });
     const zs = o.zones || [];
     this.zoneM.forEach((g, j) => { const z = zs[j]; g.visible = !!z; if (!z) return; g.position.set(X(z.x), Y(z.y), 0); const f = g.fill.material, e = g.edge.material;
       if (z.ty !== 'mine' && f.map) { f.map = null; f.needsUpdate = true; f._fish = false; }
@@ -189,6 +257,22 @@ export class Stage3D {
       if (Math.random() < dt * 5) { const a = rnd(TAU), b = a + rnd(.5, 1.3), x0 = x + Math.cos(a) * h * .42, y0 = y + Math.sin(a) * h * .5, x1 = x + Math.cos(b) * h * .42, y1 = y + Math.sin(b) * h * .5;
         for (let j = 0; j <= 9; j++) G.add({ x: x0 + (x1 - x0) * j / 9 + rnd(-5, 5) * k, y: y0 + (y1 - y0) * j / 9 + rnd(-5, 5) * k, vx: 0, vy: 0, ttl: rnd(.1, .2), size: rnd(8, 12) * k, r: 1.2, g: 2, b: 2.6 }); } }
     else if (kind === 'ghost') for (let i = n(9); i--;) G.add({ x: x + rnd(-.42, .42) * h, y: y + rnd(-.5, .25) * h, vx: rnd(-10, 10) * k, vy: rnd(16, 36) * k, ttl: rnd(1, 1.7), size: rnd(26, 46) * k, r: .25, g: .5, b: 1.5, a: .22 });
+  }
+  // sét từ (x1,y1) xuống (x2,y2) (toạ độ mô phỏng): đường gấp khúc chia đôi nhiều lần, vài nhánh rẽ; màu col
+  bolt(x1, y1, x2, y2, w, col, ttl = .25) {
+    const X = x => x - 180, Y = y => 180 - y, jag = (a, b, lv, rough) => { let pts = [a, b]; for (let l = 0; l < lv; l++) { const n = []; for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1], dx = q[0] - p[0], dy = q[1] - p[1];
+          n.push(p, [(p[0] + q[0]) / 2 - dy * rnd(-rough, rough), (p[1] + q[1]) / 2 + dx * rnd(-rough, rough)]); } n.push(pts[pts.length - 1]); pts = n; } return pts; };
+    const main = jag([X(x1), Y(y1)], [X(x2), Y(y2)], 6, .2), lines = [[main, w]];
+    for (let f = 0; f < 2 + (Math.random() < .5); f++) { const s = main[Math.floor(rnd(main.length * .2, main.length * .75))], dx = main[main.length - 1][0] - main[0][0], dy = main[main.length - 1][1] - main[0][1], L = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) + (Math.random() < .5 ? 1 : -1) * rnd(.5, 1), len = rnd(36, 88);
+      lines.push([jag(s, [s[0] + Math.cos(a) * len, s[1] + Math.sin(a) * len], 4, .22), w * .45]); }
+    const pos = [], colA = [];
+    for (const [pts, ww] of lines) for (const [wk, ck] of [[ww * 3.2, .35], [ww, 1], [ww * .35, 2.2]]) for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L * wk / 2, ny = dx / L * wk / 2;
+      pos.push(ax + nx, ay + ny, 0, ax - nx, ay - ny, 0, bx + nx, by + ny, 0, ax - nx, ay - ny, 0, bx - nx, by - ny, 0, bx + nx, by + ny, 0);
+      const c = ck > 2 ? [2.2, 2.2, 2.4] : col.map(v => v * ck); for (let k = 0; k < 6; k++) colA.push(...c); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colA, 3));
+    const m = new THREE.Mesh(g, this.boltMat.clone()); m.renderOrder = 37; m.frustumCulled = false; this.gA.add(m); this.boltList.push({ m, t: 0, ttl });
+    for (let i = 0; i < 14; i++) this.glow.add({ x: X(x2) + rnd(-6, 6), y: Y(y2) + rnd(-6, 6), vx: rnd(-160, 160), vy: rnd(-60, 200), ttl: rnd(.2, .45), size: rnd(5, 11), r: col[0] * 1.4, g: col[1] * 1.4, b: col[2] * 1.4, drag: 3, grav: 200 });
   }
   emit(k, o = {}) {            // o.x, o.y theo toạ độ mô phỏng
     const x = (o.x ?? 180) - 180, y = 180 - (o.y ?? 180), G = this.glow, S = this.soft;

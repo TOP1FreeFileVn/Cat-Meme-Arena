@@ -102,6 +102,24 @@
   "bytes": 34104
  },
  {
+  "file": "mewing_laser.wav",
+  "from": "../catmeme/sfx/mewing_laser.wav",
+  "sha256": "1ac95d222a4e8bf45a5318f5993a1657116b9ad751763b09bf64c116f2ea0257",
+  "bytes": 132344
+ },
+ {
+  "file": "mewing_zap.wav",
+  "from": "../catmeme/sfx/mewing_zap.wav",
+  "sha256": "a8f45310f96f93cc57d96dfe264e3d9e3f951d45b43805568a24e5e67c02573f",
+  "bytes": 48554
+ },
+ {
+  "file": "charge.wav",
+  "from": "../catmeme/sfx/charge.wav",
+  "sha256": "a3f948c484addf1ca98ae66e7235ccdbdd7c65b078f3a555b14a93c7e897641f",
+  "bytes": 70604
+ },
+ {
   "file": "larry_bone.wav",
   "from": "../catmeme/sfx/larry_bone.wav",
   "sha256": "52cfe30f48e433ae5053f5e473a3f128728459ef8dd84beb6514d6d16e10c5ae",
