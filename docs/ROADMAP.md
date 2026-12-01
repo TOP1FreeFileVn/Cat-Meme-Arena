@@ -360,3 +360,8 @@ Giga Cheems, Banana Cat, Huh Cat, Oiia Cat.
   đối thủ trước khi chém; bị đẩy lệch khỏi chỗ đứng thì huỷ chiêu; trúng thì văng 1750 x hệ số, nảy tường 0,8. Nhất Thiểm (A) tắt như bản gốc.
   Mọi sát thương x1,2. Lực chiến đo được 1182. Khác bản gốc: không có bộ khung xương (rig) xoay kiếm, thay bằng 4 hình ghép từ các lớp gốc
   (đội nón / rơi nón x tra kiếm / cầm kiếm); vệt kiếm và lửa vẽ đơn giản hơn `samurai_cheems_fx.gd`. 18 tiếng CC0 chép từ bản gốc.
+- **Evil Larry** (xong): máu 1100, tốc độ 410, bán kính 75. Chép `scripts/skills/evil_larry.gd`: BONE RUSH mở trận ở 0,6 s (đường đỏ rộng 190,
+  gồng 0,4 s, 3 bộ xương lao 1700 px/s trong 0,35 s, 100 máu nếu còn đứng trong đường) và một lần khi nổi điên; cứ 3 s BONE YEET (túm 0,25 s,
+  quay 0,55 s, vòng 90 px khoá 0,15 s trước khi ném, bay 0,45 s, 110 máu; trượt thì xương nứt -75); xương 150 máu, tối đa 4, sống 7 s, chạm đối
+  thủ 30 máu (nổi điên 45) và mất 40; dưới 50% máu: xương 650 px/s, cứ 0,7 s quay về phía đối thủ. Mọi sát thương x1,2. Lực chiến đo được 1355.
+  Không làm phần biến mèo khác thành Larry (bản gốc chỉ có ở trận đội). Xương vẽ bằng code như bản gốc, trên lớp chữ (có ở cả 3D và 2D).

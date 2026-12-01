@@ -102,6 +102,30 @@
   "bytes": 34104
  },
  {
+  "file": "larry_bone.wav",
+  "from": "../catmeme/sfx/larry_bone.wav",
+  "sha256": "52cfe30f48e433ae5053f5e473a3f128728459ef8dd84beb6514d6d16e10c5ae",
+  "bytes": 14190
+ },
+ {
+  "file": "larry_rattle.wav",
+  "from": "../catmeme/sfx/larry_rattle.wav",
+  "sha256": "0aab939823acac1feb46704ed332b56134bd0a664d70b255e35c18bc16c2d35e",
+  "bytes": 114738
+ },
+ {
+  "file": "larry_growl.wav",
+  "from": "../catmeme/sfx/larry_growl.wav",
+  "sha256": "420faabbccb7ab2622a15a3e5689722decbd3b33626165582046bcf738b863f3",
+  "bytes": 139798
+ },
+ {
+  "file": "kimono_wind.wav",
+  "from": "../catmeme/sfx/kimono_wind.wav",
+  "sha256": "a819655a076d775a8bbdb0650037fd2053415015be0ccbc582d11eb157e1fa4e",
+  "bytes": 114704
+ },
+ {
   "file": "sam_tier_2.wav",
   "from": "../catmeme/sfx/samurai_cheems/tier_2.wav",
   "sha256": "d34a6609c92c8b4bb7af49de0a12ea3ddc3d5de1823cf611dd43bc107a880d4f",

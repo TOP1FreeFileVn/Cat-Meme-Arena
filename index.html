@@ -386,12 +386,16 @@ const STATS={hp:'Máu',dmg:'Sát thương',spd:'Tốc độ'};   // tốc độ:
 // tốc độ nhân KS = 0,4; máu, sát thương và thời gian giữ nguyên. Bán kính = radius trong .tres x 1,15 (Fighter.SIZE_SCALE) x KS.
 const KS=.4,ORIG={pop:{hp:1000,speed:420*KS,R:72*1.15*KS},clap:{hp:1000,speed:430*KS,R:92*1.15*KS},giga:{hp:1200,speed:420*KS,R:80*1.15*KS},
   sam:{hp:1000,speed:430*KS,R:83*1.15*KS},            // Samurai Cheems: fighters/samurai_cheems.tres
+  larry:{hp:1100,speed:410*KS,R:75*1.15*KS},          // Evil Larry: fighters/evil_larry.tres
   gigaR:[0,80,88,98,110].map(v=>v*1.15*KS),gigaDmg:[0,1,1.5,2,5],gigaKb:[0,1,1.5,2,10],
   dm:1.2};            // Arena.DAMAGE_MULT của bản gốc: mọi đòn của mèo gốc nhân 1,2 (vỗ 350 thành 420, quật 60 thành 72...)
 const SAM={cd:.7,near:360*KS,fanR:456*KS,spread:200*Math.PI/180,fanTicks:58,fanDmg:280,triR:620*KS,triCd:6,triDmg:[55,65,160],triW:[150,165,190].map(v=>v*KS),
   triOff:[0,22,-22].map(v=>v*Math.PI/180),triCharge:[42,36,48],triActive:[3,3,4],shR:740*KS,shW:240*KS,shDmg:600,shCd:9,shCharge:72,shActive:3,fanActive:4,
   flameHp:400,fanRatio:.75,flameK:1.1,flameB:1.2,burnR:64*KS,burnLife:2.5,burnTick:12,burnEvery:.25,scorch:9,scorchEvery:.3,scorchTime:2.4,
   lunge:[770,560,1120].map(v=>v*KS),slide:1750*KS,drag:2.1,bounce:.8,power:{B:1.2,C:[.45,.55,1.1],D:1.6},minLen:120*KS,link:6};
+// Evil Larry: scripts/skills/evil_larry.gd (độ dài x KS; mọi sát thương đi qua x1,2 như các đòn gốc)
+const LAR={mR:25*KS,dmg:30,rageDmg:45,spd:440*KS,rageSpd:650*KS,rage:.5,life:7,max:4,hp:150,bumpHurt:40,moveEvery:3,grab:.25,wind:.55,lock:.15,fly:.45,
+  yeetR:90*KS,yeetDmg:110,crack:75,rushOpen:.6,rushCharge:.4,rushW:190*KS,rushDmg:100,rushN:3,rushSpd:1700*KS,rushFast:.35};
 const real=c=>c.orig?{maxhp:ORIG[c.orig].hp,dmg:0,speed:ORIG[c.orig].speed}:{maxhp:380+c.hp*18,dmg:30+c.dmg*2.4,speed:150+c.spd*4};
 // ---- LỰC CHIẾN (chủ dự án 2026-11-29: "sẽ có công thức để mèo tạo ra trong một khoảng lực chiến") ----
 // LC = 1000 * e^(b/6) * máu^0,76 * sát thương^0,89 * tốc độ^0,41 * tích hệ số chiêu (mỗi chiêu nhân 1,22 đến 1,36).
@@ -440,6 +444,7 @@ const K={W:360,H:360,R:34,dt:1/60,maxT:40,hitCd:.45,warm:1};
 function newSim(a,b,seed){const r=rng(seed),mk=(c,x)=>{const s=real(c),an=r()*TAU,k=c.orig;return{c,...s,R:k?ORIG[k].R:K.R,hp:s.maxhp,x,y:K.H/2+(r()-.5)*140,vx:Math.cos(an),vy:Math.sin(an),
   cd:{},ghost:0,dash:0,kb:0,poison:0,pdps:0,hit:0,stun:0,angry:0,hold:false,daze:0,slow:0,combo:0,pc:null,livesUsed:false,raged:false,esc:null,sx:0,sy:0,sbounce:0,sdrag:7,dashOn:false,dashHit:false,has:q=>c.skills.includes(q),
   o:k==='pop'?{k,blow:false,rest:.3,t:0,pumps:0,r:0,dx:x<K.W/2?1:-1,dy:0,face:false}:k==='giga'?{k,lv:1,touch:0,evo:0}
+   :k==='larry'?{k,clock:0,opened:false,rage:false,rageRushed:false,next:Infinity,rush:null,yeet:null,mins:[],holdT:0}
    :k==='sam'?{k,st:'idle',mv:'B',tier:1,pend:1,tick:0,pt:0,pn:1,cd:.45,ready:{C:0,D:0},idx:0,lanes:[],hit:false,any:false,ox:0,oy:0,burns:[],scorch:0,scd:0,flame:false,cflame:false,fan:false}
    :k==='clap'?{k,st:'idle',t:0,cd:0,warm:.3,wait:0,ready:0,bravo:0,encore:false,enc:false,mc:0,dx:1,dy:0,len:0,wid:0,charge:.8,fx:0,fy:0,tx:0,ty:0}:null}};
   return{t:0,r,f:[mk(a,90),mk(b,270)],shots:[],zones:[],ev:[],over:-1}}
@@ -515,8 +520,55 @@ function samTick(S,f,e,dt,o,d){
     o.st='recover';o.pt=0;o.pn=Math.round((o.mv==='B'?(o.any?.4:.7):o.mv==='C'?(o.any?.6:.9):(o.any?.7:1))*60);if(!o.any){S.ev.push({k:'sammiss',t:f});whiff(S,f)}return}
   if(o.st==='link'){if(o.pt>=o.pn){o.idx++;samStart(S,f,o)}return}
   if(o.st==='recover'&&o.pt>=o.pn){o.st='idle';o.cd=SAM.cd;o.lanes=[];f.hold=false}}
+// ---- EVIL LARRY: mở trận bằng BONE RUSH (đường đỏ khoá vào đối thủ, 3 bộ xương lao dọc đường, 100 máu nếu còn đứng trong đường);
+// cứ 3 s: còn xương thì túm một bộ ném (BONE YEET, vòng đỏ theo đối thủ rồi khoá, 110 máu), hết xương thì RUSH lại. Xương có máu riêng (150),
+// chạm đối thủ mất 40; ném trượt thì nứt (-75). Dưới nửa máu: nổi điên (xương nhanh hơn, 45 thay 30, tự quay về phía đối thủ, rush ngay một lần).
+const larryRage=f=>f.hp<f.maxhp*LAR.rage;
+function larrySum(S,f,e,dt){const o=f.o;if(S.over>=0||f.hp<=0){o.mins=[];return}o.clock+=dt;            // bản gốc tick_summons: chạy cả khi Larry bị choáng
+  if(larryRage(f)!==o.rage){o.rage=larryRage(f);if(o.rage)S.ev.push({k:'larrygrowl',t:f})}
+  const lo=LAR.mR,hi=K.W-LAR.mR;
+  for(const m of o.mins){m.age+=dt;m.turn-=dt;m.t+=dt;
+    if(m.st==='grabbed'||m.st==='fly')continue;
+    if(m.st==='shatter'){if(m.t>=.8){m.st='run';m.t=0}continue}
+    if(m.st==='dizzy'){if(m.t<1)continue;m.st='run';m.t=0;const q=Math.hypot(f.x-m.x,f.y-m.y);if(q>0){m.dx=(f.x-m.x)/q;m.dy=(f.y-m.y)/q}}
+    let sp=o.rage?LAR.rageSpd:LAR.spd;
+    if(m.fast>0){m.fast-=dt;sp=LAR.rushSpd}else if(o.rage&&m.turn<=0){const q=Math.hypot(e.x-m.x,e.y-m.y);if(q>0){m.dx=(e.x-m.x)/q;m.dy=(e.y-m.y)/q}m.turn=.7}
+    const fx=m.x,fy=m.y;m.x+=m.dx*sp*dt;m.y+=m.dy*sp*dt;if(m.x<lo||m.x>hi)m.dx*=-1;if(m.y<lo||m.y>hi)m.dy*=-1;m.x=clamp(m.x,lo,hi);m.y=clamp(m.y,lo,hi);
+    if(m.age<.18||e.hp<=0||o.clock<m.ready)continue;
+    const sx=m.x-fx,sy=m.y-fy,L2=sx*sx+sy*sy||1,tt=clamp(((e.x-fx)*sx+(e.y-fy)*sy)/L2,0,1);if(Math.hypot(e.x-fx-sx*tt,e.y-fy-sy*tt)>e.R+LAR.mR)continue;
+    m.ready=o.clock+.55;let nx=m.x-e.x,ny=m.y-e.y;const q=Math.hypot(nx,ny);if(q>0){nx/=q;ny/=q}else{nx=-m.dx;ny=-m.dy}
+    m.x=clamp(e.x+nx*(e.R+LAR.mR+4*KS),lo,hi);m.y=clamp(e.y+ny*(e.R+LAR.mR+4*KS),lo,hi);m.dx=nx;m.dy=ny;m.turn=.6;
+    const before=e.hp;hurt(S,e,(o.rage?LAR.rageDmg:LAR.dmg)*ORIG.dm,'bone',f);if(e.hp<before)S.ev.push({k:'larrybone',t:f,x:e.x,y:e.y});
+    m.hp-=LAR.bumpHurt;if(m.hp<=0){m.dead=true;S.ev.push({k:'larrybreak',x:m.x,y:m.y})}}
+  o.mins=o.mins.filter(m=>!m.dead&&(m.st==='grabbed'||m.st==='fly'||m.age<LAR.life))}
+function larryRush(S,f,e,o){const q=Math.hypot(e.x-f.x,e.y-f.y);o.rush={t:0,ang:q>0?Math.atan2(e.y-f.y,e.x-f.x):0,x:f.x,y:f.y};o.holdT=LAR.rushCharge;S.ev.push({k:'larryrush',t:f})}
+function larryFire(S,f,e,o){const r=o.rush;o.rush=null;const z={kind:'beam',x:r.x,y:r.y,ang:r.ang,len:2400*KS,w:LAR.rushW},caught=e.hp>0&&zoneHas(z,e.x,e.y,e.R*.45),
+    ux=Math.cos(r.ang),uy=Math.sin(r.ang),lo=LAR.mR,hi=K.W-LAR.mR;
+  for(let i=0;i<LAR.rushN;i++){if(o.mins.length>=LAR.max)o.mins.shift();const lat=(i-(LAR.rushN-1)/2)*34*KS,d=f.R+(40+i*50)*KS;
+    o.mins.push({x:clamp(f.x+ux*d-uy*lat,lo,hi),y:clamp(f.y+uy*d+ux*lat,lo,hi),dx:ux,dy:uy,age:.18,turn:.7,fast:LAR.rushFast,ready:o.clock+LAR.rushFast+.4,hp:LAR.hp,st:'run',t:0,h:0})}
+  o.next=o.clock+LAR.moveEvery;S.ev.push({k:'larryfire',t:f,z,hit:caught});
+  if(caught){hurt(S,e,LAR.rushDmg*ORIG.dm,'bone',f);S.ev.push({k:'larryrushhit',t:f,x:e.x,y:e.y});if(e.hp>0){e.kb=.4*1.2;e.vx=ux;e.vy=uy}}}
+function larryStartYeet(S,f,e,o){let best=null,bd=1e9;for(const m of o.mins){if(m.st!=='run')continue;const q=(m.x-f.x)**2+(m.y-f.y)**2;if(q<bd){bd=q;best=m}}
+  if(!best||e.hp<=0)return false;best.st='grabbed';best.t=0;o.yeet={m:best,ph:'grab',t:0,fx:best.x,fy:best.y,tx:e.x,ty:e.y};o.holdT=LAR.grab+LAR.wind+LAR.fly;S.ev.push({k:'larrygrab',t:f});return true}
+function larryYeet(S,f,e,o,dt){const y=o.yeet,m=y.m;y.t+=dt;
+  if(y.ph==='grab'){const k=clamp(y.t/LAR.grab,0,1),hx=f.x+f.R*.8,hy=f.y-f.R*1.7;m.x=y.fx+(hx-y.fx)*k;m.y=y.fy+(hy-y.fy)*k;if(y.t>=LAR.grab){y.ph='wind';y.t=0;y.tx=e.x;y.ty=e.y}return}
+  if(y.ph==='wind'){const a=y.t*18;m.x=f.x+Math.cos(a)*95*KS;m.y=f.y-f.R*2+Math.sin(a)*30*KS;if(y.t<LAR.wind-LAR.lock&&e.hp>0){y.tx=e.x;y.ty=e.y}
+    if(y.t>=LAR.wind){y.ph='fly';y.t=0;y.fx=m.x;y.fy=m.y;m.st='fly';S.ev.push({k:'larrythrow',t:f})}return}
+  const k=clamp(y.t/LAR.fly,0,1);m.x=y.fx+(y.tx-y.fx)*k;m.y=y.fy+(y.ty-y.fy)*k;m.h=Math.sin(k*Math.PI)*300*KS;if(k<1)return;
+  o.yeet=null;m.h=0;m.t=0;m.x=y.tx;m.y=y.ty;o.next=o.clock+LAR.moveEvery;
+  if(e.hp>0&&Math.hypot(e.x-y.tx,e.y-y.ty)<LAR.yeetR+e.R*.45){m.st='shatter';hurt(S,e,LAR.yeetDmg*ORIG.dm,'bone',f);S.ev.push({k:'larryland',t:f,x:m.x,y:m.y,hit:true});
+    if(e.hp>0){let nx=e.x-m.x,ny=e.y-m.y;const q=Math.hypot(nx,ny);if(q>0){nx/=q;ny/=q}else{nx=0;ny=-1}e.kb=.4;e.vx=nx;e.vy=ny}return}
+  m.st='dizzy';m.cracked=true;m.hp-=LAR.crack;S.ev.push({k:'larryland',t:f,x:m.x,y:m.y,hit:false});whiff(S,f);if(m.hp<=0){m.dead=true;S.ev.push({k:'larrybreak',x:m.x,y:m.y})}}
+function larryCancel(o){if(o.rush){o.rush=null;o.next=Math.min(o.next,o.clock+1)}if(o.yeet){const m=o.yeet.m;m.st='run';m.h=0;o.yeet=null;o.next=Math.max(o.next,o.clock+1)}o.holdT=0}
+function larryTick(S,f,e,dt,o){o.holdT-=dt;f.hold=o.holdT>0;
+  if(o.rush){o.rush.t+=dt;if(o.rush.t>=LAR.rushCharge)larryFire(S,f,e,o);return}
+  if(o.yeet)return larryYeet(S,f,e,o,dt);
+  if(!o.opened&&o.clock>=LAR.rushOpen){o.opened=true;return larryRush(S,f,e,o)}
+  if(o.rage&&!o.rageRushed){o.rageRushed=true;return larryRush(S,f,e,o)}
+  if(o.clock>=o.next&&!larryStartYeet(S,f,e,o))larryRush(S,f,e,o)}
 function origTick(S,f,e,dt){const o=f.o,d=Math.hypot(e.x-f.x,e.y-f.y)||1,ux=(e.x-f.x)/d,uy=(e.y-f.y)/d;
   if(o.k==='sam')return samTick(S,f,e,dt,o,d);
+  if(o.k==='larry')return larryTick(S,f,e,dt,o);
   if(o.k==='giga'){o.touch-=dt;o.evo-=dt;return}
   if(o.k==='pop'){            // BONG BÓNG: 0,22 s bơm một nhịp, bóng to thêm; chạm địch thì nổ, sát thương = 1,6 x bán kính (px gốc)
     const q=Math.min(1,dt*6),ax=o.dx+(f.vx-o.dx)*q,ay=o.dy+(f.vy-o.dy)*q,n=Math.hypot(ax,ay)||1;o.dx=ax/n;o.dy=ay/n;
@@ -549,7 +601,8 @@ function step(S){const dt=K.dt,r=S.r;S.t+=dt;
     const every=(k,sec,fn)=>{if(!f.has(k))return;f.cd[k]=(f.cd[k]??K.warm+sec*.5)-dt;if(f.cd[k]<=0){f.cd[k]=sec;fn()}};
     f.hit-=dt;f.ghost-=dt;f.dash-=dt;f.kb-=dt;
     if(f.dashOn&&f.dash<=0){f.dashOn=false;if(!f.dashHit)whiff(S,f)}
-    if(f.o){if(f.o.k==='sam')samFire(S,f,e,dt);if(f.stun>0){f.stun-=dt;if(f.o.k==='sam'&&f.o.st!=='idle'){samCancel(f.o);f.hold=false}}else origTick(S,f,e,dt)}
+    if(f.o){if(f.o.k==='sam')samFire(S,f,e,dt);if(f.o.k==='larry')larrySum(S,f,e,dt);
+      if(f.stun>0){f.stun-=dt;if(f.o.k==='sam'&&f.o.st!=='idle'){samCancel(f.o);f.hold=false}if(f.o.k==='larry'){larryCancel(f.o);f.hold=false}}else origTick(S,f,e,dt)}
     else{every('dart',2.2,()=>{S.shots.push({x:f.x,y:f.y,vx:(e.x-f.x)/d*430,vy:(e.y-f.y)/d*430,o:f,life:1.2});S.ev.push({k:'cast',t:f,s:'dart'})});
       every('dash',3,()=>{f.dash=.5;f.dashOn=true;f.dashHit=false;f.vx=(e.x-f.x)/d;f.vy=(e.y-f.y)/d;S.ev.push({k:'cast',t:f,s:'dash'})});
       every('roar',4,()=>{S.ev.push({k:'roar',t:f});if(d<190){hurt(S,e,atk(f)*1.3,'roar',f);e.kb=.4;e.vx=(e.x-f.x)/d;e.vy=(e.y-f.y)/d}else whiff(S,f)});
@@ -615,7 +668,7 @@ const measured=c=>{const k=ckey(c);if(!mcache.has(k))mcache.set(k,toLC(poolWin(c
 // lấy từ chính các hàm ở trên (toString), nên luật chỉ có một bản. Kết quả giống hệt measured() vì cùng hạt giống.
 let farm=null;
 function getFarm(){if(farm)return farm;const n=clamp((navigator.hardwareConcurrency||4)-1,1,4);
-  const src=`const TAU=Math.PI*2,clamp=${clamp},rng=${rng},K=${JSON.stringify(K)},KS=${KS},ORIG=${JSON.stringify(ORIG)},real=${real},POOL=${JSON.stringify(POOL)},rageOn=${rageOn},atk=${atk},CONTACT=new Set(${JSON.stringify([...CONTACT])}),SAM=${JSON.stringify(SAM)},zoneHas=${zoneHas},rayLen=${rayLen},samCharge=${samCharge};${samSafe};${samLanes};${samBegin};${samStart};${samCancel};${samIgnite};${samFire};${samTick};${newSim};${hurt};${launch};${clapMock};${whiff};${origTick};${step};${poolPart};onmessage=e=>{const{id,c,seeds,a,b}=e.data;postMessage({id,r:poolPart(c,seeds,a,b)})}`;
+  const src=`const TAU=Math.PI*2,clamp=${clamp},rng=${rng},K=${JSON.stringify(K)},KS=${KS},ORIG=${JSON.stringify(ORIG)},real=${real},POOL=${JSON.stringify(POOL)},rageOn=${rageOn},atk=${atk},CONTACT=new Set(${JSON.stringify([...CONTACT])}),SAM=${JSON.stringify(SAM)},zoneHas=${zoneHas},rayLen=${rayLen},samCharge=${samCharge},LAR=${JSON.stringify(LAR)},larryRage=${larryRage};${larrySum};${larryRush};${larryFire};${larryStartYeet};${larryYeet};${larryCancel};${larryTick};${samSafe};${samLanes};${samBegin};${samStart};${samCancel};${samIgnite};${samFire};${samTick};${newSim};${hurt};${launch};${clapMock};${whiff};${origTick};${step};${poolPart};onmessage=e=>{const{id,c,seeds,a,b}=e.data;postMessage({id,r:poolPart(c,seeds,a,b)})}`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));farm={ws:[...Array(n)].map(()=>new Worker(url)),id:0,wait:new Map(),dead:false};
   for(const w of farm.ws){w.onmessage=e=>{const f=farm.wait.get(e.data.id);farm.wait.delete(e.data.id);f&&f(e.data.r)};w.onerror=()=>{farm.dead=true;for(const f of farm.wait.values())f(null);farm.wait.clear()}}
   return farm}
@@ -643,6 +696,8 @@ const PRE=[
   blurb:'Mèo đen tay người vỗ tay mỉa: dang tay gồng 0,8 giây rồi VỖ kẹp địch giữa hai bàn tay (350 máu), trúng thì địch bay văng nảy tường như bóng, hụt thì tự choáng. Địch tung chiêu trượt thì nó dừng lại vỗ mỉa: địch nổi 💢, lao vào và 30% đòn hụt. Vỗ mỉa 3 lần thì ra ENCORE.'},
  {id:'sam',name:'Samurai Cheems',src:'assets/cats/samurai_cheems/000.png',cfg:{orig:'sam',hp:0,dmg:0,spd:0,skills:[]},risk:'medium',
   blurb:'Ba tầng kiếm thuật tự mở theo máu hoặc thời gian: quạt kiếm 200 độ, Tam Ảnh ba đường kiếm (tầng 2), Đoạn Không chém xa 600 máu (tầng 3). Máu còn 400 thì rơi nón, hoá lửa: vùng chém to hơn, để lại lửa trên sàn, trúng đòn là bị đốt.'},
+ {id:'larry',name:'Evil Larry',src:'assets/cats/evil_larry/000.png',cfg:{orig:'larry',hp:0,dmg:0,spd:0,skills:[]},risk:'high',
+  blurb:'Mở trận bằng BONE RUSH: đường đỏ khoá vào đối thủ rồi 3 bộ xương lao dọc đường (120 máu nếu còn đứng trong đường). Cứ 3 giây túm một bộ xương ném vào đối thủ (132 máu), hết xương thì rush lại. Dưới nửa máu nổi điên: xương nhanh hơn, đau hơn, tự đuổi theo đối thủ. Ý tưởng chiêu của khán giả @ArtZonsZond.'},
  {id:'giga',name:'Giga Cat',src:'assets/cats/giga_cat/000.png',cfg:{orig:'giga',hp:0,dmg:0,spd:0,skills:[]},risk:'medium',
   blurb:'Mèo Gigachad: không có chiêu. Mỗi lần ăn đòn là tiến hoá 1 cấp, to dần, tới cấp 4 là GIGACHAD. Chạm địch là xoay người quật: 60 máu ×1 / ×1,5 / ×2 / ×5 theo cấp, lực văng ×1 / ×1,5 / ×2 / ×10.'}];
 // Công tắc gỡ mèo theo rủi ro bản quyền khi làm game (mức lấy từ ../catmeme/docs/risk_assessment.md, cột "Game"). Chủ dự án 2026-12-01:
@@ -879,7 +934,7 @@ function origSticker(i,f){const o=f.o,F=FR[o.k];if(o.k==='giga')return V.giga[o.
 // Âm thanh: đúng file và mức to nhỏ (dB) của bản gốc. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên của người chơi.
 const AU={ctx:null,out:null,buf:{},last:{},muted:false};try{AU.muted=localStorage.getItem('catmute')==='1'}catch(e){}
 const SOUND_FILES={pop:'pop.wav',boom:'boom.wav',bump:'bump.wav',hit:'hit.wav',ko:'ko.wav',wall_tap:'wall_tap.wav',wall_slam:'wall_slam.wav',impact_mid:'impact_mid.wav',impact_heavy:'impact_heavy.wav',
-  giga_meow2:'giga_meow2.wav',giga_meow3:'giga_meow3.wav',giga_meow4:'giga_meow4.wav',clap_cat_smack:'clap_cat_smack.wav',clap_cat_whiff:'clap_cat_whiff.wav',clap_cat_clap4:'clap_cat_clap4.wav',cat_disappear:'cat_disappear.wav',voice_clap:'voice_clap.ogg',
+  giga_meow2:'giga_meow2.wav',giga_meow3:'giga_meow3.wav',giga_meow4:'giga_meow4.wav',clap_cat_smack:'clap_cat_smack.wav',clap_cat_whiff:'clap_cat_whiff.wav',clap_cat_clap4:'clap_cat_clap4.wav',cat_disappear:'cat_disappear.wav',voice_clap:'voice_clap.ogg',larry_bone:'larry_bone.wav',larry_rattle:'larry_rattle.wav',larry_growl:'larry_growl.wav',kimono_wind:'kimono_wind.wav',
   ...Object.fromEntries(['tier_2','tier_3','charge_b','charge_c','charge_d','release_01','release_02','release_03','contact_01','contact_02','contact_03','sheath','finish_hit','miss','release_fire_01','release_fire_02','release_fire_03','burn'].map(n=>['sam_'+n,'sam_'+n+'.wav']))};
 function audioStart(){if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AU.ctx=new C();AU.out=AU.ctx.createGain();AU.out.gain.value=.7;AU.out.connect(AU.ctx.destination);
   for(const[n,f]of Object.entries(SOUND_FILES))fetch('assets/sfx/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AU.ctx.decodeAudioData(b)).then(b=>{AU.buf[n]=b}).catch(()=>{})}
@@ -915,6 +970,24 @@ function samDraw(g,f,o,gl){
     samZone(g,z,1);g.fillStyle=`rgba(${red},${.12+.16*p})`;g.fill();g.lineWidth=2.5;g.setLineDash([7,6]);g.strokeStyle=`rgba(${red},.9)`;g.stroke();g.setLineDash([]);
     samZone(g,z,p);g.fillStyle=`rgba(${red},${.18+.22*p})`;g.fill();g.restore()}
   else if(o.st==='active'){const p=clamp(o.pt/o.pn,0,1);g.save();g.globalAlpha=1-p*.6;samZone(g,z,1);g.fillStyle=o.cflame?'rgba(255,170,80,.55)':'rgba(220,245,255,.6)';g.fill();g.restore()}}
+function larrySkel(g,m,rage,big){const ink='#140e12',bone=m.cracked?'#d9c299':'#ebdeba',fl=m.st==='grabbed'||m.st==='fly',a=m.age,
+    rot=fl?a*22:m.st==='dizzy'?Math.PI*.9:Math.sin(a*8)*.1,bob=fl?0:Math.sin(a*(rage?18:13))*5*KS,fade=m.st==='run'?Math.min(1,(LAR.life-a)/.5):1,sc=KS*1.6*Math.min(1,a/.18);
+  g.save();g.globalAlpha=clamp(fade,0,1);
+  if(m.h>0){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(m.x,m.y+30*KS,34*KS*(1-m.h/(600*KS)),12*KS,0,0,TAU);g.fill()}
+  if(m.st==='run'){g.lineCap='round';for(let k=0;k<3;k++){const tx=m.x-m.dx*(20+k*18)*KS,ty=m.y-m.dy*(20+k*18)*KS;g.strokeStyle=`rgba(209,56,77,${.22-k*.055})`;g.lineWidth=(9-k*2)*KS;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-m.dx*16*KS,ty-m.dy*16*KS);g.stroke()}}
+  g.translate(m.x,m.y+bob-(m.h||0));g.rotate(rot);g.scale(sc,sc);const fa=fl?Math.sin(a*34)*.9:Math.sin(a*13)*.35;
+  g.fillStyle=ink;g.beginPath();g.arc(0,-15,20,0,TAU);g.fill();g.fillStyle=bone;g.beginPath();g.arc(0,-16,17,0,TAU);g.fill();g.fillRect(-11,-7,22,11);
+  g.fillStyle=ink;if(fl){g.beginPath();g.arc(-7,-19,5.5,0,TAU);g.arc(7,-19,5.5,0,TAU);g.fill();g.beginPath();g.arc(0,-6,6,0,TAU);g.fill()}
+  else{g.beginPath();g.arc(-7,-18,5,0,TAU);g.arc(7,-18,5,0,TAU);g.fill();if(rage||m.cracked){g.fillStyle='#d1384d';g.beginPath();g.arc(-7,-18,2,0,TAU);g.arc(7,-18,2,0,TAU);g.fill()}}
+  g.strokeStyle=bone;g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(0,3);g.lineTo(0,25);g.moveTo(-10,9);g.lineTo(10,9);g.moveTo(-10,15);g.lineTo(10,15);
+  for(const sd of[-1,1]){g.moveTo(sd*8,6);g.lineTo(sd*(19+6*Math.abs(fa)),20-16*fa*sd);g.moveTo(0,24);g.lineTo(sd*12,37+6*fa*sd)}g.stroke();g.restore();
+  if(m.st==='run'||m.st==='dizzy'){const k=clamp(m.hp/LAR.hp,0,1),x=m.x-32*KS,y=m.y-88*KS;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x-1,y-1,66*KS,8*KS*0+4);g.fillStyle=k>.5?'#e8e3d4':'#ff8a8a';g.fillRect(x,y,64*KS*k,3)}}
+function larryDraw(g,f,o){
+  if(o.rush){const p=clamp(o.rush.t/LAR.rushCharge,0,1),z={kind:'beam',x:o.rush.x,y:o.rush.y,ang:o.rush.ang,len:2400*KS,w:LAR.rushW};g.save();samZone(g,z,1);g.fillStyle=`rgba(209,56,77,${.15+.2*p})`;g.fill();
+    g.lineWidth=2.5;g.setLineDash([7,6]);g.strokeStyle='rgba(209,56,77,.9)';g.stroke();g.restore()}
+  if(o.yeet&&o.yeet.ph!=='grab'){const y=o.yeet,lock=y.ph==='fly'||y.t>=LAR.wind-LAR.lock;g.save();g.beginPath();g.arc(y.tx,y.ty,LAR.yeetR,0,TAU);g.fillStyle=`rgba(209,56,77,${lock?.32:.18})`;g.fill();
+    g.lineWidth=3;g.setLineDash(lock?[]:[7,6]);g.strokeStyle='rgba(209,56,77,.95)';g.stroke();g.restore()}
+  for(const m of o.mins)if(m.st!=='fly'&&m.st!=='shatter')larrySkel(g,m,o.rage);for(const m of o.mins)if(m.st==='fly')larrySkel(g,m,o.rage)}
 function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
   if(e.k==='hit'){const frac=e.amt/f.maxhp,big=frac>.12,mid=frac>.05;
     V.fx.push({k:'num',x:f.x+(Math.random()-.5)*22,y:f.y-f.R-30,txt:'-'+Math.round(e.amt),t:0,ttl:.9,c:e.amt>=100?'#ff6a4a':'#ffe94a',s:big?1.5:mid?1.2:1});sfx('hit',e.amt>=25?0:-6,.1);
@@ -929,6 +1002,16 @@ function consume(S){for(const e of S.ev){const f=e.t,i=f?S.f.indexOf(f):-1;
   else if(e.k==='combo'){V.fx.push({k:'num',x:e.x,y:e.y-60,txt:'LIÊN HOÀN!',t:0,ttl:1,c:'#ffc93c',s:1.3},{k:'ring',x:e.x,y:e.y,t:0,ttl:.35,r:80,w:7,c:'255,201,60'});V.freeze=Math.max(V.freeze,.07);V.trauma=Math.min(1,V.trauma+.45);sfx('impact_mid',0);GL&&GL.emit('roar',{x:e.x,y:e.y})}
   else if(e.k==='boom'){sfx('boom',-4);V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.4,r:70,w:8,c:'255,140,60'});V.trauma=Math.min(1,V.trauma+.45);GL&&GL.emit('hit',{x:e.x,y:e.y,big:true,kind:'mine'})}
   else if(e.k==='revive'){V.fx.push({k:'num',x:f.x,y:f.y-f.R-44,txt:'CHÍN MẠNG!',t:0,ttl:1.3,c:'#5fd6a0',s:1.4},{k:'ring',x:f.x,y:f.y,t:0,ttl:.5,r:f.R+50,w:7,c:'95,214,160'});V.freeze=Math.max(V.freeze,.15);GL&&GL.emit('sparkle',{x:f.x,y:f.y,r:f.R+60,col:[.5,1.8,.9]})}
+  else if(e.k==='larryrush')sfx('larry_bone',-1);
+  else if(e.k==='larryfire'){sfx('larry_rattle',0);V.sq[i]=-.2;GL&&GL.emit('dash',{x:f.x,y:f.y})}
+  else if(e.k==='larryrushhit'){sfx('larry_bone',2);V.fx.push({k:'num',x:e.x,y:e.y-70,txt:'BONE RUSH!',t:0,ttl:1.1,c:'#ff5a6e',s:1.4});V.trauma=Math.min(1,V.trauma+.5);V.freeze=Math.max(V.freeze,.08);GL&&GL.emit('hit',{x:e.x,y:e.y,big:true,kind:'bone'})}
+  else if(e.k==='larrygrab')sfx('larry_rattle',-2);
+  else if(e.k==='larrythrow')sfx('kimono_wind',-6);
+  else if(e.k==='larryland'){if(e.hit){sfx('larry_bone',0);V.trauma=Math.min(1,V.trauma+.5);V.freeze=Math.max(V.freeze,.08);V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.35,r:80,w:7,c:'235,222,186'});GL&&GL.emit('hit',{x:e.x,y:e.y,big:true,kind:'bone'})}
+    else{sfx('larry_bone',-4);V.fx.push({k:'num',x:e.x,y:e.y-50,txt:'-75',t:0,ttl:1,c:'#ff8c8c',s:1.1});GL&&GL.emit('puff',{x:e.x,y:e.y})}}
+  else if(e.k==='larrybone')sfx('larry_bone',-2,.05);
+  else if(e.k==='larrybreak'){V.fx.push({k:'ring',x:e.x,y:e.y,t:0,ttl:.3,r:40,w:5,c:'235,222,186'});GL&&GL.emit('puff',{x:e.x,y:e.y})}
+  else if(e.k==='larrygrowl'){sfx('larry_growl',0);V.fx.push({k:'num',x:f.x,y:f.y-f.R-44,txt:'NỔI ĐIÊN!',t:0,ttl:1.2,c:'#ff5a6e',s:1.4});GL&&GL.emit('sparkle',{x:f.x,y:f.y,r:f.R+60,col:[2,.4,.5]})}
   else if(e.k==='samcharge')sfx('sam_charge_'+(e.mv==='B'?'b':e.mv==='C'?'c':'d'),-3);
   else if(e.k==='samrelease'){V.samRel=((V.samRel||0)%3)+1;sfx((e.flame?'sam_release_fire_0':'sam_release_0')+V.samRel,-1.5);V.sq[i]=-.18;
     if(GL){const z=e.z,n=z.kind==='fan'?5:3;for(let q=0;q<n;q++){const a=z.kind==='fan'?z.ang-z.spread/2+z.spread*(q+.5)/n:z.ang,r=z.kind==='fan'?z.len*.7:z.len*(q+.5)/n;
@@ -1020,6 +1103,7 @@ function render(S){            // gl: three.js vẽ sân, mèo và hiệu ứng;
   if(gl){GL.arena({cats:glc,trails:V.trail,shots:S.shots,zones:S.zones.concat(S.f.filter(f=>f.pc&&f.pc.ph===0).map(f=>({x:f.pc.tx,y:f.pc.ty,r:24,ty:'mark'}))),shake:{x:ox,y:oy},cam,dt:V.dt||.016});GL.render(V.dt||.016)}
   if(V.phase!=='intro')for(const f of S.f){const o=f.o;            // phần nhìn của chiêu mèo có sẵn (đọc trạng thái mô phỏng, không ghi ngược lại)
     if(o&&o.k==='sam')samDraw(g,f,o,gl);
+    if(o&&o.k==='larry')larryDraw(g,f,o);
     if(o&&o.k==='pop'&&o.blow&&o.r>1){const rr=o.r*(1+.07*Math.sin((o.t%.22)/.22*Math.PI)),bx=f.x+.165*f.R+o.dx*rr*.6,by=f.y-.24*f.R+o.dy*rr*.6,gr=g.createRadialGradient(bx-rr*.35,by-rr*.4,rr*.08,bx,by,rr);
       gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(.45,'rgba(190,235,255,.14)');gr.addColorStop(1,'rgba(150,215,255,.42)');g.fillStyle=gr;g.beginPath();g.arc(bx,by,rr,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.6;g.stroke()}
     if(o&&o.k==='clap'&&(o.st==='charge'||o.st==='lunge')){const u=o.st==='charge'?clamp(o.t/o.charge,0,1):1;g.save();g.translate(f.x,f.y);g.rotate(Math.atan2(o.dy,o.dx));g.fillStyle='rgba(255,61,128,.14)';g.fillRect(0,-o.wid/2,o.len,o.wid);

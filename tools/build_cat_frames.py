@@ -31,6 +31,8 @@ SOUNDS = {  # name in the web game: file in ../catmeme
     "giga_meow2": "sfx/giga_meow2.wav", "giga_meow3": "sfx/giga_meow3.wav", "giga_meow4": "sfx/giga_meow4.wav",
     "clap_cat_smack": "sfx/clap_cat_smack.wav", "clap_cat_whiff": "sfx/clap_cat_whiff.wav", "clap_cat_clap4": "sfx/clap_cat_clap4.wav",
     "cat_disappear": "sfx/cat_disappear.wav", "voice_clap": "assets/cats/clap_cat.ogg"}
+SOUNDS.update({"larry_bone": "sfx/larry_bone.wav", "larry_rattle": "sfx/larry_rattle.wav", "larry_growl": "sfx/larry_growl.wav",
+               "kimono_wind": "sfx/kimono_wind.wav"})            # Evil Larry (2026-12-01)
 for _n in ("tier_2", "tier_3", "charge_b", "charge_c", "charge_d", "release_01", "release_02", "release_03", "contact_01", "contact_02",
            "contact_03", "sheath", "finish_hit", "miss", "release_fire_01", "release_fire_02", "release_fire_03", "burn"):
     SOUNDS["sam_" + _n] = f"sfx/samurai_cheems/{_n}.wav"       # Samurai Cheems (2026-12-01): same files the original audio script plays
@@ -105,6 +107,8 @@ def main() -> None:
     (out / "frames.json").write_text(json.dumps({"cell": [cw, ch], "cols": 2, "count": 4, "idle": 0, "names": ["sheath_hat", "drawn_hat", "sheath", "drawn"],
                                                  "source": [f"../catmeme/assets/cats/samurai_cheems/{n}" for n in names]}, indent=1), encoding="utf-8")
     Image.open(sam / "idle" / "000.png").save(out / "000.png")
+    (ROOT / "assets" / "cats" / "evil_larry").mkdir(parents=True, exist_ok=True)            # Evil Larry: one picture (frames_dir evil_larry_meme)
+    shutil.copyfile(SRC / "assets" / "cats" / "evil_larry_meme" / "000.png", ROOT / "assets" / "cats" / "evil_larry" / "000.png")
     print(f"samurai_cheems: 4 frames, cell {cw}x{ch}")
     sfx = ROOT / "assets" / "sfx"
     sfx.mkdir(parents=True, exist_ok=True)

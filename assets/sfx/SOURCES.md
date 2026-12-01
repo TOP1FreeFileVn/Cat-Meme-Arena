@@ -26,3 +26,11 @@ dùng `hit.wav` thay thế cho tới khi chủ dự án quyết định.
 **CC0** trên Freesound, theo `../catmeme/sfx/samurai_cheems/CREDITS.md`:
 Scottrex05 "Katana unsheathing.wav" (593484) và "Katana sheath.wav" (593485), PorkMuncher "swoosh.wav" (263595),
 khenshom "Cotton clothes rustling" (481075). Không có tiếng tổng hợp bằng code.
+
+## Evil Larry, chép 2026-12-01 (theo `../catmeme/sfx/larry_sfx_sources.md`)
+
+- `larry_rattle.wav`, `larry_bone.wav`: "Gs006 rattlebones howard rd.ogg", Wikimedia Commons, **public domain**.
+- `larry_growl.wav`: "Gruñido gato (Chacha).ogg", Wikimedia Commons, **CC BY-SA 4.0**: phải ghi công người đăng (trang file:
+  https://commons.wikimedia.org/wiki/File:Gru%C3%B1ido_gato_(Chacha).ogg ) và đoạn tiếng đã sửa này giữ cùng giấy phép.
+- `kimono_wind.wav`: tiếng do chính dự án gốc tạo bằng code (`../catmeme/tools/make_kimono_sfx.py`), chép để giữ đúng tiếng của bản gốc
+  (cùng ngoại lệ như các tiếng mèo có sẵn khác); không phải tiếng mới.

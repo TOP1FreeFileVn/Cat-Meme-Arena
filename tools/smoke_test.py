@@ -76,7 +76,7 @@ def main() -> int:
             out[id] = {n, lv, grew: R1 > R0, dmg} }
           return out }""")
         orig_bad = []
-        if pre != [["pop", 1000], ["clap", 1000], ["sam", 1000], ["giga", 1200]]: orig_bad.append(f"HP {pre}")
+        if pre != [["pop", 1000], ["clap", 1000], ["sam", 1000], ["larry", 1100], ["giga", 1200]]: orig_bad.append(f"HP {pre}")
         if not fired["pop"]["n"].get("popburst"): orig_bad.append("Pop Cat never burst a bubble")
         if not fired["clap"]["n"].get("clap") or not fired["clap"]["n"].get("mock"): orig_bad.append(f"Clap Cat: claps {fired['clap']['n'].get('clap')}, mocks {fired['clap']['n'].get('mock')}")
         if fired["giga"]["lv"] < 4 or not fired["giga"]["grew"] or not fired["giga"]["n"].get("whip"): orig_bad.append(f"Giga Cat: level {fired['giga']['lv']}, grew {fired['giga']['grew']}, whips {fired['giga']['n'].get('whip')}")
@@ -97,12 +97,12 @@ def main() -> int:
         same = pg.evaluate("(async()=>{const C=window.CatCustom,c=C.presets[2].cfg;return [Math.round(await C.measuredA({...c,skills:[]})), Math.round(1000*Math.exp(Math.log((p=>p/(1-p))(Math.min(.98,Math.max(.02,C.poolWin(c)))))/6))]})()")
         if same[0] != same[1]: orig_bad.append(f"background workers simulate a fixed cat differently from the page: {same}")
         try:
-            pg.wait_for_function("window.CatCustom.sounds===35", timeout=45000)   # decoding is slower while many pictures load
+            pg.wait_for_function("window.CatCustom.sounds===39", timeout=45000)   # decoding is slower while many pictures load
         except Exception:
             pass
         media = pg.evaluate("[window.CatCustom.frames, window.CatCustom.sounds]")
         if media[0] != {"pop": 7, "clap": 45, "sam": 4}: orig_bad.append(f"animation sheets not loaded: {media[0]}")
-        if media[1] != 35: orig_bad.append(f"sounds decoded: {media[1]} of 35")
+        if media[1] != 39: orig_bad.append(f"sounds decoded: {media[1]} of 39")
         print("media: frames", media[0], "| sounds", media[1])
         pg.evaluate("window.CatCustom.run('fight',{id:'pop',seed:5})")
         pg.click("#speed")
