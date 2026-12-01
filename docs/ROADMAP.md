@@ -338,3 +338,9 @@ Fabric.js và miniPaint (MIT, nặng và phức tạp), tldraw (bản miễn ph�
   Tô màu tự viết (bỏ `fill.js` của Atrament: nó lấy vị trí bấm theo khung hiển thị nên tô lệch trên điện thoại): loang theo màu, vùng trống chạm
   mép thì từ chối và nhắc khép nét, màu lan 2 điểm ảnh dưới nét, theo cả đối xứng. Màn Làm mèo: dải 3 bước và 3 thẻ có hình (Ảnh mèo nhà bạn,
   Chụp ngay, Tự vẽ). 19 icon mới phong cách C (`dt_*`, `mk_*`).
+- 2026-12-01, chủ dự án: "thiết kế lại web chọn mèo các thứ giống các game bình thường đi nhìn loạn quá". Sảnh kiểu game: logo + xu trên cùng,
+  con mèo đang chọn đứng giữa sân 3D có bảng tên và lực chiến (chưa có mèo thì ba mèo có sẵn), nút ĐẤU to (chưa có mèo: "Chơi ngay" dẫn sang
+  Chọn mèo), hai nút Chọn mèo / Làm mèo, ô nhập mã thu gọn. Tab "Mèo của tôi" đổi thành "Chọn mèo" kiểu màn chọn nhân vật: thẻ lớn của mèo
+  đang chọn + nút Vào trận / Chỉnh mèo / Thách bạn / Chép mã / Tải thẻ; lưới "Mèo của bạn" (mèo đã lưu + ô Làm mèo) và "Mèo có sẵn", chạm là
+  chọn. Bảng thách đấu có sẵn lưới mèo, bấm là vào trận. Thanh điều hướng: "Trang chính" thành "Sảnh".
+  Sửa lỗi: chọn mèo có sẵn trước đây lưu đè lên mèo tự làm của người chơi (mất mèo khi tải lại trang); giờ chỉ lưu mèo tự làm.

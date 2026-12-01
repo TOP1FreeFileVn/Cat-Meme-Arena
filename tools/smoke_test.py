@@ -86,7 +86,7 @@ def main() -> int:
               "| Giga level", fired["giga"]["lv"], "whips", fired["giga"]["n"].get("whip"))
 
         # preset -> card -> fight -> result
-        pg.click("#presets [data-id=clap]")
+        pg.click("#bar [data-nav=cat]"); pg.click("#roster [data-cat=clap]")
         pg.wait_for_function("window.CatCustom.run('get_state').screen==='mine'", timeout=60000)   # fixed cats open on My cat
         pg.wait_for_timeout(900)
         pg.screenshot(path=str(out / "2_card_preset.png"))
@@ -297,7 +297,7 @@ def main() -> int:
         make_screen = pg2.evaluate("window.CatCustom.run('get_state').screen")
         pg2.screenshot(path=str(out / "8b_make_start.png"))
         pg2.click("#bar [data-nav=home]"); pg2.wait_for_timeout(300)
-        pg2.click("#presets [data-id=clap]")
+        pg2.click("#chal [data-cat=clap]")
         pg2.wait_for_function("window.CatCustom.run('get_state').screen==='arena'", timeout=120000)
         chal = pg2.evaluate("(()=>{const s=window.CatCustom.run('get_state');return [s.screen, document.getElementById('pb').textContent, s.name]})()")
         chal_bad = chal[:2] != ["arena", ccode] or chal[2] != "Black Cat Clapping" or make_screen != "make"
