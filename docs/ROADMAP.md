@@ -316,3 +316,4 @@ Khi có xếp hạng online: server chạy lại trận (mô phỏng tất đị
   đang chọn (mục Sức mạnh trên điện thoại ngắn còn khoảng 1/3); Mèo của tôi bỏ hàng mã lặp (mã đã có trên thẻ), gom nút Thách bạn / Chép mã /
   Tải thẻ; chữ trên thanh điều hướng một dòng; ô xu ở cửa hàng không bị ép; màn Làm mèo, Online, Cửa hàng canh giữa trên máy tính; nút Mèo
   mới đứng cạnh Quay lại; xưởng trên máy tính cao theo màn hình.
+- 2026-12-01, chủ dự án (ảnh màn 1920px): "có web nào làm phần dư 2 bên không". Bỏ giới hạn 1240px: trên màn rộng game phủ kín bề ngang, thanh điều hướng sát mép trái, mỗi màn tối đa 1640px canh giữa trên cùng nền.

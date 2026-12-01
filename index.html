@@ -148,8 +148,9 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 .fcard .kit{font-size:12px;line-height:1.3;color:#3d4a55;display:flex;flex-wrap:wrap;gap:4px 8px}.fcard .kit span{display:inline-flex;gap:4px;align-items:center}.fcard .kit .ic{width:15px;height:15px}
 /* màn hình rộng (máy tính, máy tính bảng nằm ngang): hình lớn bên trái, điều khiển bên phải, dùng hết chỗ trống */
 @media (min-width:920px){
- .app{max-width:1240px;padding-left:96px}
- #bar{left:max(0px,calc(50% - 620px));transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
+ .app{max-width:none;padding-left:96px;box-shadow:none}
+ .screen{max-width:1640px;margin-inline:auto;box-sizing:border-box}
+ #bar{left:0;transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
  #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:44px;height:44px}.screen{padding-bottom:30px}#toast{bottom:22px}
  #scr-online.on,#scr-shop.on,#scr-make.on{display:flex;max-width:720px;margin-inline:auto}
  #minecard{grid-column:1;grid-row:2/span 12;max-width:480px;justify-self:center}
