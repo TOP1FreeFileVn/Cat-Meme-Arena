@@ -311,3 +311,8 @@ Khi có xếp hạng online: server chạy lại trận (mô phỏng tất đị
   mèo tự làm thì ra màn bắt đầu (Chọn ảnh mèo, Chụp ảnh, kéo thả); có rồi thì vào xưởng (màn bắt đầu có nút "Tiếp tục chỉnh"). Nút "Tạo mèo
   từ ảnh" ở trang chính chuyển sang tab Làm mèo và mở chọn ảnh. Xưởng có nút "Mèo mới". Chọn mèo có sẵn thì mở tab Mèo của tôi (mèo có sẵn
   không chỉnh được); thẻ của mèo có sẵn chỉ ghi máu, mô tả chiêu thật và "Giữ đúng như video của kênh" thay cho mã.
+- 2026-12-01, chủ dự án: "check lại xem thiết kế web bạn đang có vấn đề". Soát mọi màn ở 390×844 và 1366×768, sửa: thanh vàng trống ở trang chính
+  (thuộc tính `hidden` bị `display:flex` đè; thêm `[hidden]{display:none!important}`); ô chiêu gọn lại thành ô icon + tên, mô tả chỉ hiện cho chiêu
+  đang chọn (mục Sức mạnh trên điện thoại ngắn còn khoảng 1/3); Mèo của tôi bỏ hàng mã lặp (mã đã có trên thẻ), gom nút Thách bạn / Chép mã /
+  Tải thẻ; chữ trên thanh điều hướng một dòng; ô xu ở cửa hàng không bị ép; màn Làm mèo, Online, Cửa hàng canh giữa trên máy tính; nút Mèo
+  mới đứng cạnh Quay lại; xưởng trên máy tính cao theo màn hình.

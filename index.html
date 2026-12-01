@@ -107,9 +107,11 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 .chip{display:inline-flex;align-items:center;gap:6px}.chip .ic{width:16px;height:16px}.chip i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
 .chip.lock{background:#e4d8b8;color:#6b6453}.chip .accpic{width:30px;height:30px;object-fit:contain;margin:-6px 0 -6px -4px}.coinpic{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.28em;margin-right:4px}#shopcoins .coinpic{width:34px;height:34px;vertical-align:-8px}
 #auras .chip.lock .accpic,#accs .chip.lock .accpic{filter:grayscale(.7) opacity(.75)}.chip .pr{font-weight:900;color:#8a5a00}
-.moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.move{appearance:none;display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fffaf0;padding:7px 8px;font:600 11.5px/1.25 system-ui;color:var(--ink);cursor:pointer;min-width:0}
-.move b{display:block;font:900 13.5px var(--head)}.move .ic{flex:none;width:30px;height:30px;padding:5px;border-radius:9px;border:2px solid var(--ink);background:var(--cream2)}
+[hidden]{display:none!important}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
+.move{appearance:none;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;border:2px solid var(--ink);border-radius:12px;background:#fffaf0;padding:7px 8px;font:600 11.5px/1.25 system-ui;color:var(--ink);cursor:pointer;min-width:0}
+.move b{display:block;font:900 12.5px/1.15 var(--head)}.move .ic{width:40px!important;height:40px!important}
+.movedesc{margin:2px 0 6px;padding:8px 10px;border-radius:10px;background:#fffaf0;border:2px dashed #c9b88f;font-size:13px;line-height:1.35}.movedesc b{font:900 14px var(--head)}.move .ic{flex:none;width:30px;height:30px;padding:5px;border-radius:9px;border:2px solid var(--ink);background:var(--cream2)}
 .move.on{background:#ffe9a8;box-shadow:0 3px 0 var(--ink)}.move.on .ic{background:var(--gold)}
 .say{margin:0;text-align:center;color:#ffe9a8;font:700 14px system-ui;min-height:20px}
 /* sân đấu */
@@ -133,7 +135,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 .makestart{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.makestart .makeicon{width:120px;height:120px}.makestart .btn{width:100%}
 /* thanh điều hướng: luôn hiện, gom các chức năng chính. Dưới cùng trên điện thoại, cột bên trái trên màn hình rộng */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,430px);z-index:8;display:grid;grid-template-columns:repeat(6,1fr);background:var(--cream);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-#bar button{appearance:none;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 10.5px var(--head);text-transform:uppercase;color:#5b6b78;cursor:pointer;position:relative}
+#bar button{appearance:none;border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 11px var(--head);white-space:nowrap;color:#5b6b78;cursor:pointer;position:relative}
 #bar button .ic{width:34px;height:34px}#bar button.on{color:var(--ink);background:var(--gold)}#bar button.off{opacity:.45}
 #bar .badge{position:absolute;top:4px;right:8%;background:var(--ink);color:#fff;border-radius:999px;font:800 10px system-ui;padding:1px 6px;text-transform:none}#bar .badge.approved{background:#1f9d68}#bar .badge.rejected,#bar .badge.changed{background:#d8432e}
 #toast{bottom:86px}
@@ -149,7 +151,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
  .app{max-width:1240px;padding-left:96px}
  #bar{left:max(0px,calc(50% - 620px));transform:none;top:0;bottom:0;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:6px;border-top:0;border-right:3px solid var(--ink)}
  #bar button{padding:14px 4px;font-size:12px}#bar button .ic{width:44px;height:44px}.screen{padding-bottom:30px}#toast{bottom:22px}
- #scr-online.on,#scr-shop.on,#scr-make.on{display:flex;max-width:720px}
+ #scr-online.on,#scr-shop.on,#scr-make.on{display:flex;max-width:720px;margin-inline:auto}
  #minecard{grid-column:1;grid-row:2/span 12;max-width:480px;justify-self:center}
  .screen{padding:18px 26px 30px}
  .screen.on{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:14px 26px;align-items:start;align-content:start}
@@ -158,8 +160,8 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
  #heroslot{grid-column:1;grid-row:2/span 14;aspect-ratio:auto;width:100%;height:min(72svh,640px)}#hero{height:100%}
  #frame{grid-column:1;grid-row:2/span 14;display:grid;place-items:center;max-height:calc(100svh - 110px)}#edit{width:auto;max-width:100%;max-height:calc(100svh - 116px)}
  #cardpanel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);grid-template-rows:auto 1fr}
- #cardpanel .top{grid-column:1;grid-row:1/span 2;border-bottom:0;border-right:3px solid var(--ink);min-height:min(66svh,600px)}#cardcat{height:100%}
- #cardpanel .tabs{grid-column:2}#cardpanel .body{grid-column:2;max-height:min(60svh,560px);overflow:auto}
+ #cardpanel .top{grid-column:1;grid-row:1/span 2;border-bottom:0;border-right:3px solid var(--ink);min-height:max(420px,calc(100svh - 190px))}#cardcat{height:100%}
+ #cardpanel .tabs{grid-column:2}#cardpanel .body{grid-column:2;max-height:max(374px,calc(100svh - 236px));overflow:auto}
  .lc{right:16px;top:16px;transform:rotate(3deg) scale(1.25);transform-origin:top right}
  #tofight{grid-column:1}
  #courtslot{grid-column:1;grid-row:2/span 14;width:min(100%,calc(100svh - 104px));justify-self:center}
@@ -207,7 +209,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 </section>
 
 <section class="screen" id="scr-card">
-  <div class="topbar"><button class="btn" data-go="cut" id="cardback">Quay lại</button><button class="btn" id="newcat" style="margin-left:auto">Mèo mới</button><button class="btn coins" id="coins">0 xu</button></div>
+  <div class="topbar"><button class="btn" data-go="cut" id="cardback">Quay lại</button><button class="btn" id="newcat">Mèo mới</button><button class="btn coins" id="coins" style="margin-left:auto">0 xu</button></div>
   <div class="panel card" id="cardpanel">
     <div class="top" id="cardslot"><canvas id="cardcat" width="796" height="420"></canvas><div class="lc"><small>Lực chiến</small><b id="lc">0</b></div></div>
     <div class="tabs" id="tabs"><button class="tab on" data-tab="power">Sức mạnh</button><button class="tab" data-tab="look">Dáng vẻ</button><button class="tab" data-tab="id">Danh tính</button></div>
@@ -254,10 +256,10 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
   <h2>Mèo của tôi</h2>
   <img id="minecard" alt="Thẻ mèo">
   <div class="panel" style="display:flex;flex-direction:column;gap:8px"><h4>Chiêu</h4><div id="minemoves" class="minemoves"></div><p class="note" id="minenote"></p></div>
-  <div class="row" id="minecode"><span class="panel" style="padding:8px 12px;box-shadow:0 4px 0 var(--ink)"><span id="code">—</span></span><button class="btn grow" id="copy">Chép mã</button><button class="btn grow" id="card">Tải thẻ</button></div>
+  <span id="code" hidden>—</span>
   <button class="btn primary xl" id="minefight">Vào trận</button>
-  <button class="btn grow" id="minechal">Gửi lời thách cho bạn bè</button>
-  <div class="row"><button class="btn grow" id="mineedit">Chỉnh trong Làm mèo</button><button class="btn grow" id="mineonline">Đấu online</button></div>
+  <div class="row" id="minecode"><button class="btn grow" id="minechal">Thách bạn</button><button class="btn grow" id="copy">Chép mã</button><button class="btn grow" id="card">Tải thẻ</button></div>
+  <div class="row"><button class="btn grow" id="mineedit">Chỉnh mèo</button><button class="btn grow" id="mineonline">Đấu online</button></div>
 </section>
 
 <section class="screen" id="scr-online">
@@ -276,7 +278,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 
 <section class="screen" id="scr-shop">
   <h2>Cửa hàng</h2>
-  <div class="panel" style="display:flex;align-items:center;gap:12px"><b class="title" style="font-size:26px" id="shopcoins">0 xu</b><span class="note grow">Thắng trận được 20 xu, thua được 5 xu.</span><button class="btn primary" id="buycoins">Mua xu</button></div>
+  <div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px"><b class="title grow" style="font-size:26px" id="shopcoins">0 xu</b><button class="btn primary" id="buycoins">Mua xu</button><span class="note" style="flex-basis:100%">Thắng trận được 20 xu, thua được 5 xu.</span></div>
   <div class="panel" style="display:flex;flex-direction:column;gap:8px">
     <h4>Viền sticker</h4><div class="pick" id="shop-rim"></div>
     <h4>Hào quang</h4><div class="pick" id="shop-aura"></div>
@@ -703,8 +705,9 @@ function showCard(){const c=ST.cfg,s=real(c),val={hp:s.maxhp,dmg:Math.round(s.dm
       <p style="margin:0">${p.blurb}</p><p class="note">Mèo có sẵn giữ đúng máu và chiêu như trong video của kênh, không chỉnh được. Muốn tự chỉnh thì tạo mèo từ ảnh của bạn.</p>`;
     ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;$('code').textContent='—';save();renderOnline();return}
   if(document.activeElement!==$('name'))$('name').value=ST.name;if(document.activeElement!==$('say'))$('say').value=ST.look.say||'';if(document.activeElement!==$('idea'))$('idea').value=ST.note||'';
-  $('moves').innerHTML=Object.entries(SLOTS).map(([sl,S])=>`<h4>Ô ${S.n}: chọn một</h4><div class="moves">`+S.o.map(k=>`<button class="move ${c.skills.includes(k)?'on':''}" data-slot="${sl}" data-skill="${k}">${icon(k)}<span><b>${SKILLS[k].n}</b>${SKILLS[k].d}</span></button>`).join('')
-    +`<button class="move ${c.skills.some(k=>slotOf(k)===sl)?'':'on'}" data-slot="${sl}" data-skill="">${icon('none')}<span><b>Bỏ trống</b>Dồn sức vào chỉ số</span></button></div>`).join('');
+  $('moves').innerHTML=Object.entries(SLOTS).map(([sl,S])=>`<h4>Ô ${S.n}: chọn một</h4><div class="moves">`+S.o.map(k=>`<button class="move ${c.skills.includes(k)?'on':''}" data-slot="${sl}" data-skill="${k}" title="${SKILLS[k].d}">${icon(k)}<b>${SKILLS[k].n}</b></button>`).join('')
+    +`<button class="move ${c.skills.some(k=>slotOf(k)===sl)?'':'on'}" data-slot="${sl}" data-skill="" title="Dồn sức vào chỉ số">${icon('none')}<b>Bỏ trống</b></button></div>`
+    +(k=>`<p class="movedesc">${k?`<b>${SKILLS[k].n}:</b> ${SKILLS[k].d}`:'<b>Bỏ trống:</b> dồn sức vào chỉ số.'}</p>`)(c.skills.find(k=>slotOf(k)===sl))).join('');
   $('sliders').innerHTML=Object.keys(STATS).map(k=>`<div class="stat"><span>${STATS[k]}</span><input type="range" min="0" max="${PMAX}" value="${c[k]}" data-k="${k}"><b>${val[k]}</b></div>`).join('');
   ST.lc=Math.round(measured(c));ST.win=null;$('lc').textContent=ST.lc;
   const note=w=>`Mọi con mèo đều được chỉnh về lực chiến ${LC.min} đến ${LC.max}.`+(w==null?'':` Con này thắng ${Math.round(w*100)}% trong 60 trận thử với ${PRE.length} mèo có sẵn.`);
@@ -956,7 +959,7 @@ function renderMine(){const c=ST.cfg;if(!c)return;try{$('minecard').src=cardCanv
   const p=c.orig&&PRE.find(p=>p.cfg.orig===c.orig);
   $('minemoves').innerHTML=p?`<div><span>${p.blurb}</span></div>`:c.skills.length?c.skills.map(k=>`<div>${ART.has(k)?`<img src="assets/ui/sk_${k}.png" alt="">`:''}<span><b>${SKILLS[k].n}</b>${SKILLS[k].d}</span></div>`).join(''):'<div><span>Không chiêu: dồn hết sức vào chỉ số.</span></div>';
   $('minenote').textContent=p?'Mèo có sẵn không chỉnh được và không gửi đấu online được.':`Lực chiến ${ST.lc}. Muốn đổi chiêu, chỉ số hay dáng vẻ thì vào tab Làm mèo.`;
-  $('minecode').hidden=!!p;$('mineonline').hidden=!!p;$('minechal').hidden=!!p}
+  $('minecode').hidden=!!p;$('mineonline').hidden=!!p}
 // ---- link thách đấu: ?c=CAT-XXX-XXXX (bước 4: Shorts và bạn bè gửi link, người mở vào trận trong 1-2 chạm) ----
 const chalLink=()=>ST.cfg&&!ST.cfg.orig?location.origin+location.pathname+'?c='+encode(ST.cfg):null;
 function showChallenge(code){const c=decode(code);if(!c){toast('Link thách đấu không đúng, hoặc mèo đó vượt khoảng lực chiến cho phép.');return false}
