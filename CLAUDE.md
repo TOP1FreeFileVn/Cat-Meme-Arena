@@ -58,6 +58,8 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
 - Mua xu bằng tiền thật chưa nối; ví xu lưu trong trình duyệt nên sửa được, chưa dùng cho tiền thật.
 - Mã chia sẻ chỉ mang chỉ số và chiêu, chưa mang dáng vẻ.
 - Phần duyệt và đấu online là bản thử chạy trên một máy (`tools/serve.py`, trang `/admin`, ảnh lưu ở `data/submissions/`, không đưa
+  2026-12-02: đã có bản Cloudflare (Pages + Functions + D1 + R2, `docs/CLOUDFLARE.md`, `npm run dev`), cùng API; chưa đưa lên mạng (cần chủ dự án đăng nhập Cloudflare).
+  2026-12-02: tài khoản (email + mật khẩu, Google, Facebook khi có khoá) và lưu mèo / xu lên tài khoản, chỉ ở bản Cloudflare; `tools/account_test.py`.
   vào git). Chưa có: máy chủ thật, đăng nhập cho người duyệt, AI lọc trước, nút báo cáo, điều khoản sử dụng và chính sách quyền
   riêng tư đầy đủ. Trận online là đấu với mèo đã lưu của người khác, mô phỏng trên máy người chơi; không phải đấu trực tiếp.
 - Trận đấu là mô phỏng rút gọn trong `index.html`, không phải game Godot của `../catmeme`.

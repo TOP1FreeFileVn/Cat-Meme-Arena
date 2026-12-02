@@ -146,7 +146,16 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 .drawtools{display:flex;flex-direction:column;gap:8px}.drawact .btn{font-size:14px;padding:10px 6px;white-space:nowrap}.drawrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .swatch{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}.swatch.on{outline:3px solid var(--gold);outline-offset:2px}
 #scr-home #heroslot{aspect-ratio:1/.95}
-.lobbytop{display:flex;align-items:center;gap:10px}.lobbytop .logo{margin:0;text-align:left;flex:1}.lobbytop .logo span{font-size:15px;letter-spacing:3px}.lobbytop .logo b{font-size:40px}
+.lobbytop{display:flex;align-items:center;gap:10px}
+#acctbtn{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acctbtn.in{background:var(--mint)}
+#acct{position:fixed;inset:0;z-index:60;background:rgba(10,20,30,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+#acct .panel{width:min(400px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--cream);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;box-sizing:border-box}
+#acct h3{margin:0;font:900 24px var(--head);color:var(--ink);padding-right:44px}
+@media (max-width:600px){.lobbytop .btn{white-space:nowrap;font-size:12px;padding:7px 9px}.lobbytop .logo b{font-size:30px}#acctbtn{max-width:140px}.lobbytop{gap:6px}}#acct .x{position:absolute;top:10px;right:10px;padding:4px 10px}
+#acct .or{display:flex;align-items:center;gap:8px;color:var(--mut);font:700 13px system-ui}#acct .or:before,#acct .or:after{content:'';flex:1;border-top:2px dashed #c9bfa5}
+#acct .err{color:#c0392b;font:700 14px system-ui;min-height:1em;margin:0}#acct .sm{font:600 13px system-ui;color:var(--mut);margin:0}
+#acct .link{background:none;border:0;color:var(--court);font:800 14px system-ui;cursor:pointer;padding:4px;text-decoration:underline}
+#acct .sso{display:flex;gap:8px}#acct .sso .btn{flex:1}#acct .field{flex:none;width:100%;box-sizing:border-box}#acct>div>div{display:flex;flex-direction:column;gap:10px}.lobbytop .logo{margin:0;text-align:left;flex:1}.lobbytop .logo span{font-size:15px;letter-spacing:3px}.lobbytop .logo b{font-size:40px}
 .heroplate{z-index:5;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:5px 14px;white-space:nowrap;max-width:92%}
 .heroplate b{font:900 20px var(--head);overflow:hidden;text-overflow:ellipsis}.heroplate span{font:900 14px var(--head);background:var(--gold);border:2px solid var(--ink);border-radius:9px;padding:2px 8px}
 .playbtn{display:flex;align-items:center;justify-content:center;gap:12px;font-size:34px!important;padding:14px!important}.playbtn img{width:52px;height:52px;margin:-8px 0}
@@ -212,7 +221,7 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
 </style></head><body><div class="app">
 
 <section class="screen on" id="scr-home">
-  <div class="lobbytop"><div class="logo"><span>CAT MEME</span><b>ARENA</b></div><button class="btn coins" id="coins2">0 xu</button></div>
+  <div class="lobbytop"><div class="logo"><span>CAT MEME</span><b>ARENA</b></div><button class="btn" id="acctbtn" hidden>Đăng nhập</button><button class="btn coins" id="coins2">0 xu</button></div>
   <div id="heroslot"><canvas id="hero" width="796" height="470"></canvas><div class="heroplate" id="heroplate" hidden><b id="heroname"></b><span id="herolc"></span></div></div>
   <div class="panel chal" id="chal" hidden></div>
   <button class="btn primary xl playbtn" id="lobbyplay"><img src="assets/ui/nav_fight.png" alt="" draggable="false"><span>Đấu</span></button>
@@ -351,6 +360,20 @@ h4{margin:6px 0 0;font:900 12px var(--head);text-transform:uppercase;letter-spac
   <p class="note" id="shopnote" style="color:#cfe3ee"></p>
 </section>
 
+<div id="acct" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="accth">
+  <button class="btn x" id="acctx" aria-label="Đóng">✕</button>
+  <div id="acctout"><h3 id="accth">Đăng nhập</h3><p class="sm">Lưu mèo, xu và đồ đã mua vào tài khoản, chơi tiếp trên máy khác.</p>
+    <div class="sso" id="acctsso"><button class="btn" id="acctgoogle" hidden>Google</button><button class="btn" id="acctfb" hidden>Facebook</button></div>
+    <div class="or" id="acctor">hoặc dùng email</div>
+    <input class="field" id="acctname" placeholder="Tên hiển thị" maxlength="24" autocomplete="nickname" hidden>
+    <input class="field" id="acctemail" type="email" placeholder="Email" autocomplete="email">
+    <input class="field" id="acctpw" type="password" placeholder="Mật khẩu (ít nhất 8 ký tự)" autocomplete="current-password">
+    <p class="err" id="accterr"></p>
+    <button class="btn primary" id="acctgo">Đăng nhập</button>
+    <button class="link" id="acctswap">Chưa có tài khoản? Đăng ký</button></div>
+  <div id="acctin" hidden><h3>Tài khoản</h3><p style="margin:0;font:900 18px var(--head)" id="acctwho"></p><p class="sm" id="acctmail"></p><p class="sm" id="acctsync"></p>
+    <button class="btn primary" id="acctsave">Lưu ngay</button><button class="btn" id="acctlogout">Đăng xuất</button><button class="link" id="acctdel">Xoá tài khoản</button></div>
+</div></div>
 <nav id="bar"></nav>
 <div id="busy"><div><div class="spin"></div><p id="busytxt" style="margin:0;font:900 16px var(--head)"></p></div></div>
 <div id="toast"></div>
@@ -1025,7 +1048,7 @@ for(const p of PRE){p.img=new Image();p.img.src=p.src}
 
 // ===================== Trạng thái =====================
 const ST={src:null,pts:[],hist:[],auto:null,mask:null,cat:null,cfg:null,name:'',idea:'',opp:PRE[0],oppName:PRE[0].name,oppCode:null,sim:null,speed:1,preset:false,screen:'home',catVer:0,lookVer:0,lookCv:null,accSel:null,note:'',look:{rim:'white',aura:'none',acc:[],say:''},online:null,isPreset:false};
-const save=()=>{if(ST.isPreset||ST.cfg&&ST.cfg.orig)return;try{localStorage.setItem('catcustom',JSON.stringify({cfg:ST.cfg,name:ST.name,idea:ST.idea,note:ST.note,look:ST.look,online:ST.online,drawn:!!ST.drawn,cat:ST.cat?ST.cat.toDataURL('image/png'):null}))}catch(e){}};
+const save=()=>{if(ST.isPreset||ST.cfg&&ST.cfg.orig)return;try{localStorage.setItem('catcustom',JSON.stringify({cfg:ST.cfg,name:ST.name,idea:ST.idea,note:ST.note,look:ST.look,online:ST.online,drawn:!!ST.drawn,cat:ST.cat?ST.cat.toDataURL('image/png'):null}))}catch(e){}cloudSoon()};
 
 // ===================== CẮT NỀN =====================
 // Tự cắt: U²-Netp (4,6 MB, khoảng 1 giây trên máy tính) tìm cả con vật trong ảnh. Chạm để sửa: SlimSAM tách đúng mảng được chạm;
@@ -1141,7 +1164,7 @@ const ACCS={glasses:{n:'Kính râm',p:0,y:.3,w:.46},bow:{n:'Nơ',p:0,y:.7,w:.3},
 const SHOP={rim:RIMS,aura:AURAS,acc:ACCS},WIN_COINS=20,LOSE_COINS=5;
 const WALLET=(()=>{try{const w=JSON.parse(localStorage.getItem('catwallet'));if(w&&Number.isFinite(w.coins)&&Array.isArray(w.owned))return w}catch(e){}return{coins:100,owned:[]}})();
 const owns=(kind,id)=>!SHOP[kind][id].p||WALLET.owned.includes(kind+':'+id);
-const saveWallet=()=>{try{localStorage.setItem('catwallet',JSON.stringify(WALLET))}catch(e){}$('coins').innerHTML=$('coins2').innerHTML=COIN+WALLET.coins+' xu';barRender();if(ST.screen==='shop')shopRender()};
+const saveWallet=()=>{try{localStorage.setItem('catwallet',JSON.stringify(WALLET))}catch(e){}cloudSoon();$('coins').innerHTML=$('coins2').innerHTML=COIN+WALLET.coins+' xu';barRender();if(ST.screen==='shop')shopRender()};
 function buy(kind,id){const it=SHOP[kind][id];if(owns(kind,id))return true;
   if(WALLET.coins<it.p){toast(`Thiếu ${it.p-WALLET.coins} xu để mở "${it.n}". Thắng trận được ${WIN_COINS} xu.`);return false}
   WALLET.coins-=it.p;WALLET.owned.push(kind+':'+id);saveWallet();toast(`Đã mở "${it.n}" (trừ ${it.p} xu)`);return true}
@@ -1778,6 +1801,50 @@ function renderOnline(){const el=$('online');$('onlnone').textContent=!ONL.ok?'B
 fetch('api/online').then(r=>{ONL.ok=r.ok;renderOnline()}).catch(()=>{ONL.ok=false});
 
 // ===================== LỆNH (nút bấm và agent dùng chung) =====================
+// ===================== TÀI KHOẢN (chủ dự án 2026-12-02: "làm đăng nhập google facebook hoặc đn kiểu bình thường") =====================
+// Chỉ có ở bản Cloudflare (functions/api/auth, functions/api/save); với tools/serve.py thì /api/auth/me trả 404 và nút tài khoản ẩn đi.
+// Bản lưu trên tài khoản = đúng hai khoá localStorage của game (catcustom, catwallet). Vừa đăng nhập: tài khoản đã có bản lưu thì lấy bản đó
+// (rồi tải lại trang để game đọc lại), chưa có thì đẩy bản trên máy lên. Sau đó mỗi lần game lưu thì 3 giây sau đẩy lên.
+var ACC={on:false,user:null,providers:{},synced:(()=>{try{return +(localStorage.getItem('catsyncat')||0)}catch(e){return 0}})(),t:null};
+const acctUi=()=>{const u=ACC.user,b=$('acctbtn');b.hidden=!ACC.on;b.classList.toggle('in',!!u);b.textContent=u?(u.name||'Tài khoản'):'Đăng nhập';
+  $('acctout').hidden=!!u;$('acctin').hidden=!u;$('acctgoogle').hidden=!ACC.providers.google;$('acctfb').hidden=!ACC.providers.facebook;
+  $('acctsso').hidden=$('acctor').hidden=!(ACC.providers.google||ACC.providers.facebook);
+  if(u){$('acctwho').textContent=u.name||'Người chơi';$('acctmail').textContent=u.email||(u.providers||[]).map(p=>p==='google'?'Google':'Facebook').join(', ');
+    $('acctsync').textContent=ACC.synced?'Đã lưu lên tài khoản lúc '+new Date(ACC.synced*1000).toLocaleString('vi-VN'):'Chưa lưu lên tài khoản.'}};
+async function acctMe(){try{const r=await fetch('api/auth/me',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(d.off)throw 0;ACC.on=true;ACC.user=d.user;ACC.providers=d.providers||{}}catch(e){ACC.on=false;ACC.user=null}
+  acctUi();return ACC.user}
+const localSave=()=>{const o={};for(const k of['catcustom','catwallet']){try{const v=localStorage.getItem(k);if(v)o[k]=v}catch(e){}}return o};
+async function cloudPush(){if(!ACC.user)return false;clearTimeout(ACC.t);
+  try{const r=await fetch('api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:localSave()})});if(!r.ok)return false;
+    ACC.synced=(await r.json()).updated;try{localStorage.setItem('catsyncat',ACC.synced)}catch(e){}acctUi();return true}catch(e){return false}}
+function cloudSoon(){if(!ACC.user)return;clearTimeout(ACC.t);ACC.t=setTimeout(cloudPush,3000)}
+async function cloudPull(fresh){if(!ACC.user)return;let d;try{const r=await fetch('api/save',{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(e){return}
+  if(d.data&&(fresh||d.updated>ACC.synced)){const before=JSON.stringify(localSave());
+    for(const k of['catcustom','catwallet']){try{if(d.data[k])localStorage.setItem(k,d.data[k])}catch(e){}}
+    ACC.synced=d.updated;try{localStorage.setItem('catsyncat',d.updated)}catch(e){}
+    if(JSON.stringify(localSave())!==before){location.reload();return}}
+  else if(!d.data||d.updated<ACC.synced)await cloudPush();
+  acctUi()}
+async function acctPost(what,a){try{const r=await fetch('api/auth/'+what,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a||{})});const d=await r.json();
+    if(!r.ok)return{ok:false,error:d.error||'Có lỗi, thử lại sau.'};
+    if(what==='logout'||what==='delete'){clearTimeout(ACC.t);ACC.user=null;ACC.synced=0;try{localStorage.removeItem('catsyncat')}catch(e){}acctUi();return{ok:true}}
+    await acctMe();await cloudPull(true);return{ok:true,user:ACC.user}}catch(e){return{ok:false,error:'Không kết nối được máy chủ.'}}}
+{let reg=false;const show=on=>{$('acct').hidden=!on;$('accterr').textContent='';if(on)acctUi()},mode=r=>{reg=r;$('acctname').hidden=!r;$('acctgo').textContent=r?'Tạo tài khoản':'Đăng nhập';
+    $('accth').textContent=r?'Tạo tài khoản':'Đăng nhập';$('acctswap').textContent=r?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';$('acctpw').autocomplete=r?'new-password':'current-password';$('accterr').textContent=''};
+  $('acctbtn').onclick=()=>show(true);$('acctx').onclick=()=>show(false);$('acct').onclick=e=>{if(e.target.id==='acct')show(false)};$('acctswap').onclick=()=>mode(!reg);
+  const go=async()=>{const b=$('acctgo');if(b.disabled)return;b.disabled=true;const r=await run(reg?'register':'login',{email:$('acctemail').value,password:$('acctpw').value,name:$('acctname').value});b.disabled=false;
+    if(r.ok){$('acctpw').value='';show(false);toast('Xin chào '+(ACC.user&&ACC.user.name||'')+'! Mèo và xu được lưu vào tài khoản.')}else $('accterr').textContent=r.error};
+  $('acctgo').onclick=go;for(const id of['acctemail','acctpw','acctname'])$(id).onkeydown=e=>{if(e.key==='Enter')go()};
+  $('acctgoogle').onclick=()=>run('login_with',{site:'google'});$('acctfb').onclick=()=>run('login_with',{site:'facebook'});
+  $('acctsave').onclick=async()=>toast(await run('cloud_save')?'Đã lưu lên tài khoản.':'Chưa lưu được, thử lại sau.');
+  $('acctlogout').onclick=async()=>{await run('logout');show(false);toast('Đã đăng xuất. Mèo trên máy này vẫn còn.')};
+  $('acctdel').onclick=async()=>{const pw=ACC.user&&ACC.user.hasPassword?prompt('Nhập mật khẩu để xoá tài khoản (không lấy lại được):'):(confirm('Xoá tài khoản và bản lưu trên máy chủ? Không lấy lại được.')?'':null);
+    if(pw===null)return;const r=await run('delete_account',{password:pw});if(r.ok){show(false);toast('Đã xoá tài khoản.')}else toast(r.error)};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('acct').hidden)show(false)})}
+// mở trang: hỏi máy chủ đã đăng nhập chưa; quay về từ Google / Facebook thì có ?login=ok|fail|off
+(async()=>{const q=new URLSearchParams(location.search),lg=q.get('login');if(lg){q.delete('login');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}
+  await acctMe();if(ACC.user)await cloudPull(lg==='ok');
+  if(lg==='ok'&&ACC.user)toast('Xin chào '+(ACC.user.name||'')+'!');else if(lg==='fail')toast('Đăng nhập không thành công, thử lại nhé.');else if(lg==='off')toast('Cách đăng nhập này chưa bật.')})();
 const CMDS={
  load_image:{d:'Nạp ảnh mèo từ url rồi tự cắt nền',a:{url:'string'},run:async({url})=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;await im.decode();await setImage(im)}},
  use_preset:{d:'Chọn một mèo có sẵn',a:{id:PRE.map(p=>p.id).join('|')},run:async({id})=>{const p=PRE.find(p=>p.id===id);await p.img.decode();await setImage(p.img,true);ST.cfg=structuredClone(p.cfg);ST.name=p.name;ST.idea='';ST.cfgFromPreset=true;ST.look={rim:'white',aura:'none',acc:[],say:''};ST.lookCv=null;ST.lookVer++;await measuredA(ST.cfg);showCard();go('card')}},
@@ -1825,6 +1892,13 @@ const CMDS={
  draw_redo:{d:'Làm lại nét vừa bỏ',a:{},run:()=>drawRedo()},
  draw_clear:{d:'Xoá hết bảng vẽ',a:{},run:()=>{drawSnap();drawCtx().clearRect(0,0,600,600)}},
  draw_done:{d:'Dùng hình vừa vẽ làm mèo, vào xưởng',a:{},run:()=>finishDraw()},
+ account:{d:'Tài khoản đang đăng nhập (null nếu chưa) và các cách đăng nhập đang bật',a:{},run:()=>acctMe()},
+ register:{d:'Tạo tài khoản bằng email và mật khẩu',a:{email:'string',password:'string (≥ 8 ký tự)',name:'string'},run:a=>acctPost('register',a)},
+ login:{d:'Đăng nhập bằng email và mật khẩu',a:{email:'string',password:'string'},run:a=>acctPost('login',a)},
+ login_with:{d:'Đăng nhập bằng Google hoặc Facebook (chuyển sang trang của họ)',a:{site:'google|facebook'},run:({site})=>{if(!ACC.providers[site])return false;location.href='api/auth/'+site;return true}},
+ logout:{d:'Đăng xuất (dữ liệu trên máy này vẫn giữ)',a:{},run:()=>acctPost('logout',{})},
+ delete_account:{d:'Xoá tài khoản và bản lưu trên máy chủ',a:{password:'string (nếu tài khoản có mật khẩu)'},run:a=>acctPost('delete',a)},
+ cloud_save:{d:'Lưu ngay mèo, xu và đồ đã mua lên tài khoản',a:{},run:()=>cloudPush()},
  get_state:{d:'Đọc trạng thái hiện tại',a:{},run:()=>({screen:ST.screen,name:ST.name,idea:ST.idea,cfg:ST.cfg,power:ST.lc,winRate:ST.win,code:ST.cfg&&encode(ST.cfg),look:ST.look,coins:WALLET.coins,online:{state:onlineState(),id:ST.online&&ST.online.id},hasCat:!!ST.cat,points:ST.pts,kept:ST.mask?ST.mask.reduce((x,v)=>x+v,0)/ST.mask.length:null,fight:ST.sim&&{over:ST.sim.over,t:ST.sim.t,states:ST.sim.f.map(f=>f.o?(f.o.st||(f.o.blow?'blow':f.o.lv?'lv'+f.o.lv:'rest')):null)}})}};
 const run=(n,a)=>CMDS[n].run(a||{});
 window.CatCustom={get gl(){return GL},nav,__sim:()=>ST.sim,get frames(){return Object.fromEntries(Object.entries(FR).map(([k,v])=>[k,v.st.length]))},get sounds(){return Object.keys(AU.buf).length},presets:PRE.map(p=>({id:p.id,name:p.name,cfg:p.cfg,...real(p.cfg),R:ORIG[p.cfg.orig].R})),SLOTS,fromIdea,CHIPS,power,normalize,measured,measuredA,settle,poolWin,sim:{newSim,step,real,SK,BASE8,SLOTS},run,go,commands:Object.fromEntries(Object.entries(CMDS).map(([k,v])=>[k,{description:v.d,args:v.a}])),decode,encode,winRate};

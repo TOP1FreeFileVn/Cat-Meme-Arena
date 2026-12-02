@@ -141,6 +141,8 @@ class Handler(SimpleHTTPRequestHandler):
             if not r or not secrets.compare_digest(q.get("key", [""])[0], r["key"]):
                 return self.reply({"error": "not found"}, 404)
             return self.reply({"state": r["state"], "reason": r.get("reason", "")})
+        if p == "/api/auth/me":            # accounts only exist on the Cloudflare version (functions/api/auth); the game hides its button
+            return self.reply({"off": True})
         if p == "/api/online":
             return self.reply([{k: r[k] for k in ("id", "name", "say", "code", "look")} for r in all_records() if r["state"] == "approved"])
         if p == "/api/admin/pending":

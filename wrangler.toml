@@ -1,0 +1,14 @@
+# Cloudflare Pages project for the web game. Site files: dist/ (made by tools/build_site.py). API: functions/.
+# Online part: D1 "catarena" (records) + R2 "catarena-photos" (players' photos). Review token: secret ADMIN_TOKEN (never in this file).
+name = "catarena"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "catarena"
+database_id = "00000000-0000-0000-0000-000000000000"   # replaced by the real id after `wrangler d1 create catarena`
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "catarena-photos"

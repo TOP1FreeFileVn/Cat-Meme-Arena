@@ -10,3 +10,9 @@ design/styles/*.log
 
 # Pinterest references: other people's art, for looking only, never shipped
 design/refs/
+
+# Cloudflare build and local state (.dev.vars holds the local review token)
+node_modules/
+dist/
+.wrangler/
+.dev.vars

@@ -450,3 +450,24 @@ Giga Cheems, Banana Cat, Huh Cat, Oiia Cat.
   Rủi ro bản quyền: medium. Kiểm tra: `python design/ports/oiia/check.py`, ảnh `design/ports/oiia/shots.py`.
 - Cách làm đợt này: 5 bản sao chạy song song, mỗi bản một worktree và một cổng server riêng, giao `design/ports/<mèo>/patch.py` chỉ chèn code trước các mốc `/*@...*/`; gộp lần lượt vào main, chạy lại `build_cat_frames.py`, smoke test desktop + mobile và `check.py` của từng con.
   Lực chiến đo được (số gốc, không chỉnh): Ninja 846, OIIA 1130, Banana 1656, Huh 1913, Giga Cheems 1913.
+
+### Cloudflare, 2026-12-02
+
+Chủ dự án: "làm gì kiểu quản lý cloudflare online các thứ dần". Bước 1 (xong): bản Cloudflare của phần online, chạy thử trên máy.
+- `functions/api/[[path]].js` làm lại API của `tools/serve.py` trên Pages Functions: hồ sơ ở D1 (`cloudflare/schema.sql`), ảnh ở R2,
+  giới hạn 6 lần gửi mỗi giờ mỗi địa chỉ (bảng `hits`), mã duyệt là secret `ADMIN_TOKEN`. `functions/admin.js` trả trang duyệt khi đúng mã.
+- `tools/build_site.py` chép phần người chơi cần vào `dist/` (211 file, 57 MB; file lớn nhất 21,6 MB, dưới giới hạn 25 MB của Pages).
+- `wrangler` 4.170 cài trong dự án (`package.json`: `npm run dev` / `npm run deploy`).
+- Smoke test qua hết với bản Cloudflare trên máy (cổng 8790), kể cả 12 bước duyệt online. Smoke test đọc mã duyệt từ `CATARENA_ADMIN_TOKEN` nếu có.
+Bước 2 (chờ chủ dự án): đăng nhập Cloudflare, bật R2, tạo D1 / R2 / project, đặt secret, deploy. Các bước ở `docs/CLOUDFLARE.md`.
+Trước khi mời người lạ gửi ảnh: điều khoản, chính sách quyền riêng tư, đăng nhập thật cho người duyệt (Cloudflare Access).
+
+### Tài khoản, 2026-12-02
+
+Chủ dự án: "làm đăng nhập google facebook hoặc đn kiểu bình thường xây cơ sở dữ liệu local trước". Xong trên bản Cloudflare chạy trên máy
+(D1 local): đăng ký / đăng nhập email + mật khẩu, Google và Facebook (luồng OAuth đã viết, bật khi có khoá ứng dụng), đăng xuất, xoá tài khoản,
+lưu mèo + xu + đồ đã mua lên tài khoản và lấy về trên máy khác. Nút "Đăng nhập" ở góc trên Sảnh; hộp thoại theo bộ nhận diện của game.
+Lệnh mới trong CMDS: account, register, login, login_with, logout, delete_account, cloud_save. Chi tiết và cách lấy khoá Google / Facebook:
+`docs/CLOUDFLARE.md`. Kiểm tra: `tools/account_test.py` qua; smoke test qua trên cả `tools/serve.py` (máy tính + điện thoại) và bản Cloudflare.
+Còn thiếu trước khi cho người ngoài dùng: chính sách quyền riêng tư (Google / Facebook đều đòi), quên mật khẩu (cần dịch vụ gửi email),
+xác minh email.

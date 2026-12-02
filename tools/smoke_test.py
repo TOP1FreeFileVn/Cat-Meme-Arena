@@ -230,7 +230,7 @@ def main() -> int:
         onl = {}
         onl["server"] = pg.evaluate("fetch('api/online').then(r=>r.ok)")
         if onl["server"]:
-            token = (ROOT / "data" / "admin_token.txt").read_text(encoding="utf-8").strip()
+            token = os.environ.get("CATARENA_ADMIN_TOKEN") or (ROOT / "data" / "admin_token.txt").read_text(encoding="utf-8").strip()   # Cloudflare test: token from .dev.vars
             def admin(path, body):
                 req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "X-Admin-Token": token})
                 return json.loads(urllib.request.urlopen(req).read())
