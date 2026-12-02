@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "build": "python tools/build_site.py",
-    "dev": "python tools/build_site.py && wrangler pages dev --port 8790",
-    "deploy": "python tools/build_site.py && wrangler pages deploy"
+    "dev": "python tools/cf.py dev",
+    "deploy": "python tools/cf.py deploy"
   },
   "devDependencies": {
     "wrangler": "^4.170.0"

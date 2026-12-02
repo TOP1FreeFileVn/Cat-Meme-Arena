@@ -7,7 +7,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "catarena"
-database_id = "00000000-0000-0000-0000-000000000000"   # replaced by the real id after `wrangler d1 create catarena`
+database_id = "c4c23392-4590-4c36-beaf-f29b05e1a61a"
 
 [[r2_buckets]]
 binding = "PHOTOS"

@@ -1,6 +1,8 @@
 // Cloudflare Pages Functions: the "approve before online" API, same routes and replies as tools/serve.py (local prototype).
 // Storage: D1 (binding DB, table cats, see cloudflare/schema.sql) for the records, R2 (binding PHOTOS) for the photos.
-// The review token is the secret ADMIN_TOKEN (wrangler pages secret put ADMIN_TOKEN); it is never in the code or the repo.
+// Who may review (2026-12-02, owner: "tài khoản game"): a signed-in account whose id is in the secret ADMIN_USERS (comma list of user ids;
+// ids, not emails, because emails are not verified yet and anyone could register the owner's email first). Scripts (smoke test) may
+// instead send the secret ADMIN_TOKEN in the X-Admin-Token header; it is no longer accepted in the URL, where it would end up in history.
 // Owner 2026-11-30: "muốn vác mèo đánh online phải duyệt". A photo that is not approved is never served to anyone but the reviewer.
 
 const MAX_BODY = 700_000, MAX_IMAGE = 450_000, MAX_PENDING = 500, PER_HOUR = 6;
@@ -16,7 +18,7 @@ function same(a, b) {            // constant-time string compare
   a = String(a || ''); b = String(b || ''); if (!a || a.length !== b.length) return false;
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0;
 }
-const isAdmin = (req, env, url) => !!env.ADMIN_TOKEN && same(req.headers.get('X-Admin-Token') || url.searchParams.get('token'), env.ADMIN_TOKEN);
+import { isAdmin } from '../../cloudflare/lib.js';
 
 function cleanLook(look) {
   look = look && typeof look === 'object' ? look : {};
@@ -47,7 +49,7 @@ export async function onRequest({ request: req, env }) {
       return json(results.map(r => pub(row(r))));
     }
     if (p === '/api/admin/pending') {
-      if (!isAdmin(req, env, url)) return json({ error: 'forbidden' }, 403);
+      if (!(await isAdmin(req, env))) return json({ error: 'forbidden' }, 403);
       const { results: c } = await db.prepare('SELECT state, COUNT(*) n FROM cats GROUP BY state').all();
       const counts = { pending: 0, approved: 0, rejected: 0 }; for (const x of c) counts[x.state] = x.n;
       const { results } = await db.prepare('SELECT id, name, say, code, look, state, reason, time, drawn FROM cats WHERE state = ? ORDER BY time').bind(url.searchParams.get('state') || 'pending').all();
@@ -56,7 +58,7 @@ export async function onRequest({ request: req, env }) {
     const m = p.match(/^\/api\/img\/([0-9a-f]{10})\.png$/);
     if (m) {
       const r = await db.prepare('SELECT state FROM cats WHERE id = ?').bind(m[1]).first();
-      if (!r || (r.state !== 'approved' && !isAdmin(req, env, url))) return new Response('not found', { status: 404 });
+      if (!r || (r.state !== 'approved' && !(await isAdmin(req, env)))) return new Response('not found', { status: 404 });
       const o = await env.PHOTOS.get(m[1] + '.png'); if (!o) return new Response('not found', { status: 404 });
       return new Response(o.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': r.state === 'approved' ? 'public, max-age=300' : 'no-store' } });
     }
@@ -92,7 +94,7 @@ export async function onRequest({ request: req, env }) {
     await db.prepare('UPDATE cats SET code = ?, look = ? WHERE id = ?').bind(d.code, JSON.stringify(cleanLook(d.look)), d.id).run();
     return json({ state: r.state });
   }
-  if (!isAdmin(req, env, url)) return json({ error: 'forbidden' }, 403);
+  if (!(await isAdmin(req, env))) return json({ error: 'forbidden' }, 403);
   if (p === '/api/admin/reset_limits') { await db.prepare('DELETE FROM hits').run(); return json({ ok: true }); }
   if (p === '/api/admin/decide' || p === '/api/admin/delete') {
     const id = String(d.id || ''); if (!ID.test(id)) return json({ error: 'not found' }, 404);

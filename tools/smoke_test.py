@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
+UA = "Mozilla/5.0 (catarena smoke test)"            # Cloudflare blocks the default Python-urllib agent
 BASE = os.environ.get("CATARENA_BASE", "http://127.0.0.1:8778/")            # another port when several copies test at once
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 
@@ -61,12 +62,16 @@ def main() -> int:
         if mobile:
             ctx.new_cdp_session(pg).send("Emulation.setCPUThrottlingRate", {"rate": 4})
         pg.on("pageerror", lambda e: errors.append(str(e)[:300]))
+        pg.on("console", lambda m: errors.append("3D stage failed, game fell back to 2D: " + m.text[:200]) if "WebGL" in m.text and "2D" in m.text else None)            # a syntax error in src/stage3d.js only shows as this warning
         pg.on("response", lambda r: fails.append(f"{r.status} {r.url}") if r.status >= 400 and not r.url.endswith("favicon.ico") else None)
         pg.on("request", lambda r: outside.append(r.url[:120]) if not r.url.startswith((BASE, "data:", "blob:")) else None)
         t0 = time.time()
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(600)
         print(f"page load {time.time() - t0:.1f} s")
+        pg.wait_for_function("window.CatCustom && window.CatCustom.gl !== undefined", timeout=60000)
+        if not pg.evaluate("!!window.CatCustom.gl"):
+            errors.append("three.js stage is off (window.CatCustom.gl is null)")
         pg.screenshot(path=str(out / "1_home.png"))
 
         # fixed cats: HP as in the original project, their own skills fire, and they cannot be edited
@@ -145,11 +150,13 @@ def main() -> int:
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('dart')", timeout=60000)
         pg.click("#moves [data-slot=def][data-skill=ghost]")
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('ghost')", timeout=60000)
+        pg.wait_for_function("!document.getElementById('lc').classList.contains('measuring')", timeout=120000)
         mv1 = pg.evaluate("window.CatCustom.run('get_state')")
         pg.click("#moves [data-slot=atk][data-skill=roar]")
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('roar')", timeout=60000)
         pg.click("#moves [data-slot=def][data-skill='']")
         pg.wait_for_function("!window.CatCustom.run('get_state').cfg.skills.includes('ghost')", timeout=60000)
+        pg.wait_for_function("!document.getElementById('lc').classList.contains('measuring')", timeout=120000)
         mv2 = pg.evaluate("window.CatCustom.run('get_state')")
         pg.wait_for_timeout(400)
         pg.screenshot(path=str(out / "5b_workshop_moves.png"))
@@ -168,6 +175,7 @@ def main() -> int:
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('mine')", timeout=60000)
         pg.click("#moves [data-slot=def][data-skill=lives]")
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('lives')", timeout=60000)
+        pg.wait_for_function("!document.getElementById('lc').classList.contains('measuring')", timeout=120000)            # power is re-measured in the background after a change
         mv3 = pg.evaluate("(()=>{const s=window.CatCustom.run('get_state'),d=window.CatCustom.decode(s.code);return {s, back: d && d.skills.slice().sort()}})()")
         new_bad = [k for k, v in newmv.items() if v == 0]
         if not (950 <= mv3["s"]["power"] <= 1050): new_bad.append(f"power {mv3['s']['power']}")
@@ -177,6 +185,7 @@ def main() -> int:
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.includes('roar')", timeout=60000)
         pg.click("#moves [data-slot=def][data-skill='']")
         pg.wait_for_function("window.CatCustom.run('get_state').cfg.skills.length===1", timeout=60000)
+        pg.wait_for_function("!document.getElementById('lc').classList.contains('measuring')", timeout=120000)            # power is re-measured in the background after a change
         st = pg.evaluate("window.CatCustom.run('get_state')")
 
         # look tab: free items apply, a locked item needs coins, buying takes coins
@@ -232,11 +241,11 @@ def main() -> int:
         if onl["server"]:
             token = os.environ.get("CATARENA_ADMIN_TOKEN") or (ROOT / "data" / "admin_token.txt").read_text(encoding="utf-8").strip()   # Cloudflare test: token from .dev.vars
             def admin(path, body):
-                req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "X-Admin-Token": token})
+                req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "X-Admin-Token": token, "User-Agent": UA})
                 return json.loads(urllib.request.urlopen(req).read())
             def http_status(path):
                 try:
-                    return urllib.request.urlopen(BASE + path).status
+                    return urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"User-Agent": UA})).status
                 except urllib.error.HTTPError as e:
                     return e.code
             admin("api/admin/reset_limits", {"go": True})

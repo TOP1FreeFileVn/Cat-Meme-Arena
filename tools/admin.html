@@ -26,13 +26,13 @@ select{font:600 14px system-ui;padding:7px;border:3px solid var(--ink);border-ra
 <div class="grid" id="grid"></div>
 <script>
 const token=new URLSearchParams(location.search).get('token')||'',$=id=>document.getElementById(id);let state='pending',reasons=[];
-const api=(path,body)=>fetch(path,{method:body?'POST':'GET',headers:{'X-Admin-Token':token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
+const api=(path,body)=>fetch(path,{method:body?'POST':'GET',headers:{...(token?{'X-Admin-Token':token}:{}),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABEL={pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Đã từ chối'};
-async function load(){const d=await api('/api/admin/pending?state='+state);if(d.error){$('empty').textContent='Không vào được: token sai hoặc thiếu.';return}
+async function load(){const d=await api('/api/admin/pending?state='+state);if(d.error){$('empty').textContent='Không vào được: hãy đăng nhập game bằng tài khoản quản trị (bản Cloudflare), hoặc mở bằng link có token (tools/serve.py).';return}
   reasons=d.reasons;$('tabs').innerHTML=Object.keys(LABEL).map(k=>`<button class="${k===state?'on':''}" data-state="${k}">${LABEL[k]} (${d.counts[k]})</button>`).join('')+'<button data-state="">Tải lại</button>';
   $('empty').textContent=d.items.length?'':'Không có con mèo nào ở mục này.';
-  $('grid').innerHTML=d.items.map(it=>`<div class="card" data-id="${it.id}"><div class="pic"><img src="/api/img/${it.id}.png?token=${encodeURIComponent(token)}" alt=""></div><div class="body">
+  $('grid').innerHTML=d.items.map(it=>`<div class="card" data-id="${it.id}"><div class="pic"><img src="/api/img/${it.id}.png${token?'?token='+encodeURIComponent(token):''}" alt=""></div><div class="body">
     <div class="name">${esc(it.name)}${it.drawn?' <span style="background:#5fd6a0;border:2px solid #14202b;border-radius:8px;padding:1px 6px;font-size:12px">Tranh vẽ</span>':''}</div><div class="say">${it.say?'“'+esc(it.say)+'”':'(không có câu gáy)'}</div>
     <div class="meta">${esc(it.code)} · viền ${esc(it.look.rim)} · hào quang ${esc(it.look.aura)} · ${it.look.acc.map(a=>esc(a.id)).join(', ')||'không phụ kiện'} · ${new Date(it.time*1000).toLocaleString('vi-VN')}</div>
     ${it.state==='rejected'?`<div class="meta">Lý do: ${esc(it.reason)}</div>`:''}

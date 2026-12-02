@@ -57,3 +57,12 @@ export async function limited(db, key, perHour) {
 }
 // POSTs that change state must come from this site (with SameSite=Lax cookies this stops other sites posting for a logged-in player)
 export function sameOrigin(req) { const o = req.headers.get('Origin'); return !o || o === new URL(req.url).origin; }
+
+// ---- reviewer: a signed-in account listed in the secret ADMIN_USERS (user ids), or scripts with the secret ADMIN_TOKEN in X-Admin-Token ----
+export async function isAdmin(req, env) {
+  if (env.ADMIN_TOKEN && same(req.headers.get('X-Admin-Token'), env.ADMIN_TOKEN)) return true;
+  const ids = String(env.ADMIN_USERS || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!ids.length) return false;
+  const u = await currentUser(env.DB, req);
+  return !!u && ids.includes(u.id);
+}

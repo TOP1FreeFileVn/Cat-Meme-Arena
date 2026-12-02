@@ -471,3 +471,68 @@ Lệnh mới trong CMDS: account, register, login, login_with, logout, delete_ac
 `docs/CLOUDFLARE.md`. Kiểm tra: `tools/account_test.py` qua; smoke test qua trên cả `tools/serve.py` (máy tính + điện thoại) và bản Cloudflare.
 Còn thiếu trước khi cho người ngoài dùng: chính sách quyền riêng tư (Google / Facebook đều đòi), quên mật khẩu (cần dịch vụ gửi email),
 xác minh email.
+
+### Chính sách quyền riêng tư, 2026-12-02
+
+Chủ dự án: "làm trang chính sách quyền riêng tư đi". `privacy.html` theo bộ nhận diện của game, viết theo đúng code: dữ liệu chỉ nằm trên máy, dữ liệu gửi
+duyệt (ảnh, tên, câu gáy, mã, dáng vẻ; dùng trong game và video của kênh như ô đồng ý ghi), tài khoản (email, tên, băm mật khẩu, Google / Facebook,
+bản lưu), cookie (chỉ sid và oauth_state), Cloudflare là nơi lưu, thời hạn lưu, cách xoá (mục #xoa-du-lieu), trẻ dưới 16 tuổi cần cha mẹ đồng ý.
+Đã kiểm tra: game không gọi máy chủ bên thứ ba nào (phông, mô hình, thư viện đều nằm sẵn). Còn chờ chủ dự án: tên người vận hành và email liên hệ.
+
+### Lên mạng, 2026-12-02
+
+Chủ dự án chọn đưa lên Cloudflare thật (thay vì đường hầm tạm), đăng nhập wrangler, bật R2 (gắn thẻ; chi phí ở `docs/CLOUDFLARE.md`, mục
+"Kiểm soát chi phí"). Đã tạo D1 `catarena` + bảng, R2 `catarena-photos`, project Pages `catarena`, secret `ADMIN_TOKEN`; game chạy ở
+https://catarena.pages.dev/. Lỗi gặp: OneDrive biến file thành reparse point nên wrangler bỏ qua 2 file functions → thêm `tools/cf.py` (chạy từ thư
+mục ngoài OneDrive). Cloudflare chặn User-Agent Python → smoke test gửi User-Agent riêng. Smoke test + account test qua trên bản thật.
+Chưa làm: điền tên / email trong chính sách quyền riêng tư, khoá Google / Facebook, đăng nhập thật cho trang duyệt (Cloudflare Access).
+
+### Bớt chói hiệu ứng, lần 2 (cùng Gemini), 2026-12-02
+
+Chủ dự án: "hiệu ứng chiêu bạn phối hợp với gemini neon high sửa lại vì nó chói lóa quá". Cách làm: `tools/glare_probe.py` đánh trận từng mèo có sẵn,
+chụp sân mỗi 0,2 s và đo tỉ lệ điểm ảnh gần trắng; khung chói nhất gửi `ag/gemini-4-neon-xhigh` qua `tools/ask_gemini.py` (9router) để chẩn đoán, sửa,
+đo lại, gửi lại nghiệm thu. Nguyên nhân Gemini chỉ ra: hạt cộng sáng chồng không giới hạn + bloom rộng, không tone mapping (kênh nào quá 1 là cắt
+thành trắng), lõi trắng trong shader hạt, vòng K.O. quá to, chớp trắng toàn màn hình.
+Đã sửa (`src/stage3d.js`, chỉ phần hình): NeutralToneMapping 1.05; lớp giới hạn HDR mềm giữ sắc trước bloom; bloom .5/.5/1.05 → .34/.18/1.08;
+hạt sáng, vòng, vệt chém, laser Mewing, lửa aura dùng cộng sáng có alpha (không cộng mãi thành trắng); bỏ lõi trắng của hạt, giới hạn giữ sắc ở
+vòng và vùng cảnh báo; K.O. và trúng đòn ít hạt hơn, vòng nhỏ hơn và nằm dưới mèo; sticker mèo không vượt ngưỡng toả sáng và bỏ vệt bóng lướt
+(đúng quy tắc 'không bóng'); lõi sét 2.2 → 1.55; chớp màn hình 2D còn 16%.
+Đo (tỉ lệ sân gần trắng ở khung chói nhất, trước → sau): Samurai 69% → 1,3%, Mewing 36% → 3,5%, Ninja 29% → 0,4%, Larry 25% → 0,7%,
+Giga 25% → 1,1%, Huh 21% → 1,8%, Giga Cheems 15% → 2,3%. Gemini nghiệm thu vòng 2: hết chói, sảnh không bị nhạt; nó thấy vòng 1 làm cú đánh
+yếu quá nên đã tăng lại bloom, lõi laser / sét và hạt lửa vừa phải. Smoke test qua (máy tính + điện thoại).
+Ngân sách từ giờ: hiệu ứng mới không để khung chói nhất vượt ~12% (`python tools/glare_probe.py --cats <id>`).
+  Đính chính 2026-12-03: một chú thích `//` chèn ở vòng 2 đã nuốt code trong `src/stage3d.js` (lỗi cú pháp), game lặng lẽ rơi về bản vẽ 2D; các số đo
+  sau vòng 2 và ảnh Gemini nghiệm thu vòng 2 là bản 2D. Đã sửa, đo lại bằng three.js thật rồi hỏi Gemini lần 3: không còn chói; cú đánh hơi yếu →
+  bloom .42/.25/1.08, hạt sáng alpha .3, vòng / vệt chém / laser alpha thấp hơn (không làm tối chữ bên dưới), lõi sét 1.35, chớp sticker .3, nhát chém
+  khoá của Samurai bớt trắng xanh. Đo bằng three.js: Samurai 5,1%, Mewing 2,1%, còn lại dưới 1%. Smoke test giờ báo lỗi nếu three.js không bật được.
+
+### Hoạt ảnh cho mèo tự làm, 2026-12-03
+
+Chủ dự án: "phần tạo mèo có thể chia cái dạng anm và người chơi có thể up gif hoặc các ảnh cho anm đó workflow phải tiện nhất".
+- Tab mới **Hoạt ảnh** trong xưởng: 4 ô (Đứng yên, Tấn công, Bị đánh, Chiến thắng). Mỗi ô: bấm hoặc kéo thả một GIF hoặc nhiều ảnh (nhiều ảnh xếp theo tên),
+  xem trước chạy ngay trong ô, thanh tốc độ, nút Thay / Xoá. Chọn GIF làm ảnh mèo ngay từ bước đầu thì khung đầu là ảnh chính và cả GIF tự thành
+  Đứng yên (không phải tải lên lần hai).
+- Tự xử lý (`src/anim.js`): giải mã GIF bằng code tự viết (không thư viện ngoài, có xử lý disposal và xen dòng); xoá nền tự chọn cách: ảnh đã trong suốt
+  thì giữ, mép một màu thì xoá màu đó (tức thì), còn lại dùng AI tách nền sẵn có cho từng khung; một khung bao chung cho mọi khung để hình không giật;
+  cao 300 px; tối đa 36 khung (nhiều hơn thì lấy cách đều và giảm tốc độ); tốc độ lấy từ GIF (2..24 khung/giây).
+- Trong trận: Đứng yên lặp; ra chiêu hoặc đánh trúng chạy Tấn công một lượt; trúng đòn chạy Bị đánh; thắng thì lặp Chiến thắng, thua dừng ở khung cuối
+  Bị đánh. Khung trưng bày ở Sảnh và xưởng chạy Đứng yên. Viền sticker và phụ kiện áp lên từng khung. Chỉ phần hình: luật, lực chiến, mã không đổi.
+- Lưu trong IndexedDB, gắn với ảnh chính (đổi ảnh chính thì hoạt ảnh cũ không dùng nữa). **Chưa** lên tài khoản và **không** hiện online: người khác
+  vẫn chỉ thấy ảnh chính đã duyệt (hoạt ảnh là hình mới, muốn hiện online thì phải đưa vào quy trình duyệt; chờ chủ dự án quyết).
+- Lệnh CMDS: anim_add (files hoặc urls), anim_clear, anim_fps, anim_get. Kiểm tra: `tools/anim_test.py` (đủ 3 cách xoá nền, số khung, tốc độ, góc trong
+  suốt, còn sau khi tải lại, GIF làm ảnh chính, khung trưng bày chạy, ảnh trận đấu) qua; smoke test máy tính qua. Smoke test điện thoại hết giờ chờ ở
+  ba bước khác nhau trong ba lần chạy lúc máy bận (Godot + OneDrive ~60% CPU); cần chạy lại khi máy rảnh.
+
+### Chỉ số và lực chiến cập nhật liên tục, 2026-12-03
+
+Chủ dự án: "cái lực chiến với thanh tăng giảm máu nên được cập nhật liên tục chứ cứ load lên xuống này bạn xem lại thuật toán".
+Trước: chỉ tính khi thả thanh trượt, hiện màn chờ "Đang cân lại lực chiến…", chạy settle (tới 7 lượt × 108 trận), rồi vẽ lại cả khối; tỉ lệ thắng
+220 trận chạy liền trên luồng chính; mỗi lần lưu lại mã hoá ảnh mèo thành PNG. Giờ:
+- Đang kéo: công thức `normalize()` (tức thì, đã bù theo bộ chiêu bằng PSET) co giãn hai chỉ số kia; thanh, số máu / sát thương / tốc độ và lực chiến
+  (ước tính) đổi theo từng bước kéo, không màn chờ, không vẽ lại khối.
+- Dừng tay 0,35 s hoặc thả: settle + đo bằng trận thật ở luồng nền; xong thì thanh và lực chiến trượt mượt (0,32 s) về kết quả. Kéo tiếp thì bỏ kết quả
+  cũ. Mã chia sẻ chỉ đổi khi đo xong (không bao giờ hiện mã tạm). Số lực chiến hơi mờ lúc đang đo, không có màn chờ.
+- Chọn chiêu: đổi ngay theo công thức, đo ở nền, không màn chờ.
+- Tỉ lệ thắng đo dần (nhường máy sau mỗi trận); ảnh mèo chỉ mã hoá PNG một lần cho mỗi ảnh.
+Kiểm tra `tools/live_stats_test.py` (kéo chuột thật): máy tính: 2 thanh kia đổi theo 17/25 bước, số đổi cả 25 bước, việc dài nhất 98 ms, lực chiến cuối trong
+950..1050; giả lập điện thoại (CPU chậm 4 lần): việc dài nhất 222 ms. Smoke test máy tính qua; điện thoại qua mọi bước trừ giải mã tiếng (24/70) lúc máy bận.

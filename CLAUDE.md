@@ -9,6 +9,9 @@ project, 1 web, 1 quay short"). Hai dự án độc lập: không sửa `../catm
 Dùng server này thay cho `python -m http.server`: nó gửi các header để bộ cắt nền chạy nhiều luồng. Mở file bằng cách bấm đúp
 sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_headers` làm việc tương tự.
 
+Bản Cloudflare (tài khoản, duyệt online thật): `python tools/cf.py dev` (cổng 8790) và `python tools/cf.py deploy` → https://catarena.pages.dev/.
+Không chạy `wrangler pages dev/deploy` thẳng trong thư mục OneDrive này (wrangler bỏ qua file OneDrive đã đồng bộ; xem `docs/CLOUDFLARE.md`).
+
 ## Đã chốt với chủ dự án (2026-11-29)
 
 - Game là việc kinh doanh; kênh Shorts chỉ là nơi kéo người chơi. Thứ được bán là ý tưởng của người chơi (lượt AI dựng
@@ -41,6 +44,8 @@ sẽ không chạy được phần cắt nền. Khi đưa lên mạng, file `_he
   sẵn), Đấu, Online, Cửa hàng. 2026-12-01: "thiết kế lại... giống các game bình thường". Chủ dự án KHÔNG chọn: loại võ sĩ, mũ và trang phục tách ô, đội mèo đã lưu. Chỉ học cách làm, không chép hình hay
   giao diện của Nintendo.
 
+- 2026-12-03: hoạt ảnh cho mèo tự làm (tab Hoạt ảnh, `src/anim.js`): 4 trạng thái, mỗi ô nhận GIF hoặc nhiều ảnh, tự tách khung / xoá nền / căn;
+  "workflow phải tiện nhất". Hiện chỉ trên máy người chơi (IndexedDB), chưa lên online vì chưa qua duyệt.
 - 2026-11-30: "muốn vác mèo đánh online phải duyệt". Đấu trên máy mình thì tự do và không gửi gì đi. Đấu online (đấu với mèo của
   người chơi khác, người khác thấy ảnh mình) chỉ được sau khi chủ dự án duyệt ảnh, tên và câu gáy. Đổi một trong ba thứ đó thì
   phải duyệt lại. Chỉ số, chiêu, dáng vẻ đổi tự do. Mèo có sẵn không gửi duyệt được. Ảnh chưa duyệt không ai khác xem được.
@@ -83,9 +88,13 @@ nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm
 - Phần hình và hiệu ứng không được đổi kết quả trận đấu (luật nằm trong khối SIM).
 - Hình vẽ bằng three.js nằm ở `src/stage3d.js`; canvas 2D trong `index.html` là lớp chữ (thanh máu, số, biển chữ) và là bản dự
   phòng khi máy không có WebGL (`?gl=0` để thử). Thêm hiệu ứng thì thêm ở cả hai, hoặc ghi rõ bản 2D không có.
+- Hiệu ứng không được chói (chủ dự án nhắc 2026-12-01 và 12-02): sau khi thêm hay sửa hiệu ứng, chạy `python tools/glare_probe.py --cats <id>`;
+  khung chói nhất không quá ~12% sân gần trắng. Màu HDR cho hạt / vòng thì dùng cộng sáng có alpha (`PADD`) và giữ sắc (`hcap`), không lõi trắng.
 - Chụp ảnh kiểm tra phần hình thì mở với `?q=high` (khoá chất lượng cao; mặc định game tự hạ chất lượng khi máy chậm).
 - Kiểm tra bằng Chrome không giao diện (Playwright) và xem ảnh chụp trước khi báo là xong.
 - Không thêm dòng Co-Authored-By của Claude vào commit. Chỉ commit khi được yêu cầu.
 - Không in hay lưu khoá API vào file.
 - `data/` chứa ảnh người chơi gửi và token của trang duyệt: không commit, không chép ra ngoài, không in token vào chat hay tài liệu.
+- Chi phí Cloudflare (2026-12-02, tài khoản đã gắn thẻ): R2 là chỗ duy nhất có thể trừ tiền. Thêm dịch vụ trả phí, nới giới hạn gửi ảnh, hay
+  thêm thứ ghi nhiều vào R2 / D1 thì tính lại và cập nhật mục "Kiểm soát chi phí" trong `docs/CLOUDFLARE.md` trước, và báo chủ dự án.
 - Danh mục viền, hào quang, phụ kiện có ở hai nơi (`index.html` và `tools/serve.py`); thêm món thì sửa cả hai.

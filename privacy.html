@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chính sách quyền riêng tư · Cat Meme Arena</title>
+<meta name="description" content="Cat Meme Arena thu thập dữ liệu gì, dùng vào việc gì, lưu bao lâu và cách xoá.">
+<!--
+  Chủ dự án 2026-12-02: "làm trang chính sách quyền riêng tư đi". Viết theo đúng những gì code đang làm (index.html, functions/, tools/serve.py).
+  Đổi cách thu thập / lưu dữ liệu thì sửa trang này cùng lúc và đổi ngày "Cập nhật".
+  Hai chỗ [ĐIỀN ...] là thông tin của chủ dự án, phải điền trước khi đưa lên mạng.
+  Nên nhờ người hiểu luật xem lại trước khi mở cho người ngoài (Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân).
+-->
+<style>
+@font-face{font-family:"BVP";src:url("assets/fonts/BeVietnamPro-Black.ttf");font-weight:900;font-display:swap}
+:root{--court:#2f7fa6;--cream:#f6ecd2;--ink:#14202b;--gold:#ffc93c;--mut:#5b6b78;--head:"BVP","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#123d58,#0b2233) fixed;color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:24px auto 48px;padding:0 16px}
+.card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:22px 24px}
+h1{font:900 30px/1.15 var(--head);margin:0 0 4px;text-transform:uppercase}
+h2{font:900 19px/1.3 var(--head);margin:28px 0 8px;text-transform:uppercase}
+.date{color:var(--mut);font-weight:700;margin:0 0 16px}
+.sum{background:#fffaf0;border:2px dashed #c9bfa5;border-radius:14px;padding:12px 16px}
+.sum li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{text-align:left;vertical-align:top;border-top:2px solid #e2d6b8;padding:8px 6px}
+th{font-weight:800;width:34%}
+a{color:var(--court);font-weight:700}
+.back{display:inline-block;margin:0 0 14px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:8px 14px;font:900 14px var(--head);text-decoration:none;text-transform:uppercase}
+.fill{background:#ffe9a8;padding:0 4px;border-radius:4px}
+@media (max-width:600px){.card{padding:16px}h1{font-size:24px}th,td{display:block;width:auto;border:0;padding:2px 0}tr{display:block;border-top:2px solid #e2d6b8;padding:6px 0}}
+</style></head>
+<body><main>
+<a class="back" href="./">← Về game</a>
+<div class="card">
+<h1>Chính sách quyền riêng tư</h1>
+<p class="date">Cat Meme Arena · Cập nhật ngày 2 tháng 12 năm 2026</p>
+
+<div class="sum"><b>Tóm tắt</b><ul>
+<li>Ảnh mèo của bạn được cắt nền <b>ngay trên máy bạn</b>. Chơi trên máy mình thì không có gì được gửi đi.</li>
+<li>Ảnh, tên và câu gáy của mèo chỉ gửi lên máy chủ khi <b>bạn bấm gửi duyệt</b> để đấu online. Người duyệt xem trước; chỉ mèo đã được duyệt mới hiện cho người chơi khác.</li>
+<li>Tài khoản là tuỳ chọn. Nếu tạo, chúng tôi giữ email, tên hiển thị và bản lưu game của bạn. Bạn tự xoá được tài khoản ngay trong game.</li>
+<li>Game không có quảng cáo, không dùng công cụ theo dõi hay phân tích, không bán dữ liệu.</li>
+</ul></div>
+
+<h2>1. Ai chịu trách nhiệm</h2>
+<p>Cat Meme Arena do <span class="fill">[ĐIỀN tên người / đơn vị vận hành]</span> làm và vận hành. Mọi câu hỏi về dữ liệu của bạn, gửi về
+<span class="fill">[ĐIỀN email liên hệ]</span>. Chúng tôi trả lời trong vòng 30 ngày.</p>
+
+<h2>2. Dữ liệu chỉ nằm trên máy bạn</h2>
+<p>Những thứ sau được lưu trong trình duyệt của bạn (localStorage) và <b>không gửi đi</b> nếu bạn không đăng nhập và không gửi duyệt:</p>
+<ul>
+<li>Ảnh bạn chọn hoặc chụp, ảnh mèo đã cắt nền, tranh mèo bạn tự vẽ.</li>
+<li>Tên mèo, ý tưởng, câu gáy, chỉ số, chiêu, dáng vẻ.</li>
+<li>Số xu và các món đã mở, lựa chọn bật / tắt tiếng.</li>
+</ul>
+<p>Việc cắt nền ảnh chạy bằng mô hình nằm sẵn trong game, trên máy bạn. Phông chữ và thư viện cũng nằm sẵn trong game, nên mở game không
+gọi tới máy chủ của bên thứ ba nào. Xoá dữ liệu trình duyệt của trang này là xoá hết những thứ trên.</p>
+
+<h2>3. Khi bạn gửi mèo đi duyệt để đấu online</h2>
+<p>Đấu online nghĩa là mèo của bạn đấu với mèo của người chơi khác, và họ thấy ảnh mèo của bạn. Vì vậy mỗi con mèo phải được duyệt trước.
+Khi bạn bấm gửi duyệt (và tích ô đồng ý), game gửi lên:</p>
+<table>
+<tr><th>Dữ liệu</th><td>Ảnh mèo đã cắt nền (PNG), tên mèo, câu gáy, mã chỉ số và chiêu, dáng vẻ (viền, hào quang, phụ kiện), mèo đó là ảnh chụp hay tranh vẽ.</td></tr>
+<tr><th>Để làm gì</th><td>Người duyệt xem để quyết định cho hay không cho lên online. Mèo đã duyệt hiện trong danh sách đấu online cho người chơi khác.
+Theo điều bạn đồng ý khi gửi, ảnh, tên và câu gáy của mèo <b>đã được duyệt</b> có thể xuất hiện trong video của kênh Cat Meme Arena.</td></tr>
+<tr><th>Ai xem được</th><td>Trước khi được duyệt: chỉ người duyệt. Bị từ chối: không ai khác ngoài người duyệt. Đã duyệt: mọi người chơi.</td></tr>
+<tr><th>Địa chỉ IP</th><td>Dùng để giới hạn số lần gửi (6 lần mỗi giờ), giữ tối đa 1 giờ rồi tự xoá.</td></tr>
+</table>
+<p>Ảnh gửi duyệt không gắn với tài khoản. Game giữ một mã bí mật trên máy bạn để xem trạng thái duyệt và cập nhật chỉ số, chiêu, dáng vẻ của mèo đó.</p>
+
+<h2>4. Tài khoản</h2>
+<p>Tài khoản là tuỳ chọn, dùng để lưu mèo, xu và đồ đã mua rồi chơi tiếp trên máy khác.</p>
+<table>
+<tr><th>Đăng ký bằng email</th><td>Email, tên hiển thị, mật khẩu. Mật khẩu không lưu dạng chữ: chúng tôi chỉ giữ bản băm một chiều (PBKDF2-SHA256) nên không ai đọc lại được mật khẩu của bạn.</td></tr>
+<tr><th>Đăng nhập bằng Google</th><td>Google gửi cho chúng tôi mã định danh tài khoản Google, tên, và email nếu đã xác minh. Chúng tôi không nhận mật khẩu Google, danh bạ hay dữ liệu khác.</td></tr>
+<tr><th>Đăng nhập bằng Facebook</th><td>Facebook gửi mã định danh, tên và email (nếu có). Chúng tôi không đăng gì lên Facebook của bạn và không xem bạn bè của bạn.</td></tr>
+<tr><th>Bản lưu game</th><td>Đúng những thứ ở mục 2 (mèo, ảnh mèo đã cắt nền, chỉ số, chiêu, dáng vẻ, xu, đồ đã mua), để bạn lấy lại trên máy khác.</td></tr>
+<tr><th>Địa chỉ IP</th><td>Dùng để giới hạn số lần đăng nhập / đăng ký (30 lần mỗi giờ), giữ tối đa 1 giờ.</td></tr>
+</table>
+
+<h2>5. Cookie</h2>
+<p>Chỉ có cookie cần để đăng nhập, không có cookie quảng cáo hay theo dõi:</p>
+<ul>
+<li><b>sid</b>: giữ bạn đăng nhập, 30 ngày. Máy chủ chỉ lưu bản băm của nó.</li>
+<li><b>oauth_state</b>: chống giả mạo trong lúc đăng nhập bằng Google / Facebook, tự hết sau 10 phút.</li>
+</ul>
+
+<h2>6. Bên cung cấp dịch vụ</h2>
+<ul>
+<li><b>Cloudflare</b> (Cloudflare, Inc., Hoa Kỳ): chạy trang game, máy chủ và lưu dữ liệu ở mục 3 và 4 (Cloudflare Pages, D1, R2). Dữ liệu có thể được lưu
+ở máy chủ của Cloudflare ngoài Việt Nam.</li>
+<li><b>Google</b>, <b>Facebook (Meta)</b>: chỉ khi bạn chọn đăng nhập bằng họ. Việc họ xử lý dữ liệu theo chính sách riêng của họ.</li>
+</ul>
+<p>Chúng tôi không bán, cho thuê hay chia sẻ dữ liệu của bạn với ai khác, trừ khi pháp luật bắt buộc.</p>
+
+<h2>7. Lưu bao lâu</h2>
+<ul>
+<li>Tài khoản và bản lưu: tới khi bạn xoá tài khoản.</li>
+<li>Phiên đăng nhập: 30 ngày, hoặc tới khi bạn đăng xuất.</li>
+<li>Mèo gửi duyệt: tới khi người duyệt xoá, hoặc bạn yêu cầu xoá (mục 8).</li>
+<li>Địa chỉ IP dùng để giới hạn số lần: tối đa 1 giờ.</li>
+</ul>
+
+<h2 id="xoa-du-lieu">8. Quyền của bạn và cách xoá dữ liệu</h2>
+<p>Bạn có quyền biết, xem, sửa, xoá dữ liệu của mình và rút lại sự đồng ý bất cứ lúc nào.</p>
+<ul>
+<li><b>Xoá tài khoản</b>: trong game, bấm nút tên của bạn ở góc trên màn Sảnh → <b>Xoá tài khoản</b>. Việc này xoá ngay tài khoản, bản lưu, phiên đăng nhập
+và liên kết Google / Facebook khỏi máy chủ.</li>
+<li><b>Xoá mèo đã gửi duyệt</b>, hoặc rút lại quyền dùng ảnh trong video: gửi email tới <span class="fill">[ĐIỀN email liên hệ]</span>, kèm tên mèo
+(và mã chia sẻ nếu có). Chúng tôi xoá ảnh và hồ sơ mèo đó trong vòng 30 ngày. Video đã đăng trước khi bạn rút lại có thể được gỡ hoặc giữ nguyên tuỳ khả năng,
+chúng tôi sẽ báo lại cho bạn.</li>
+<li><b>Dữ liệu trên máy bạn</b>: xoá dữ liệu trang web của game trong cài đặt trình duyệt.</li>
+<li>Đã đăng nhập bằng Facebook hoặc Google mà muốn ngắt kết nối: xoá tài khoản như trên, hoặc gỡ Cat Meme Arena trong phần ứng dụng đã kết nối của tài khoản
+Facebook / Google, rồi gửi email để chúng tôi xoá dữ liệu còn lại.</li>
+</ul>
+
+<h2>9. Trẻ em</h2>
+<p>Người chơi dưới 16 tuổi cần có sự đồng ý của cha mẹ hoặc người giám hộ trước khi tạo tài khoản hay gửi ảnh đi duyệt. Cha mẹ phát hiện con mình đã gửi
+dữ liệu mà chưa được đồng ý có thể yêu cầu xoá theo mục 8.</p>
+
+<h2>10. Bảo vệ dữ liệu</h2>
+<p>Kết nối tới game dùng HTTPS. Mật khẩu và cookie đăng nhập chỉ lưu dạng băm. Ảnh chưa được duyệt chỉ người duyệt xem được, và trang duyệt cần mã riêng.
+Không hệ thống nào an toàn tuyệt đối; nếu có sự cố lộ dữ liệu ảnh hưởng tới bạn, chúng tôi sẽ thông báo theo quy định.</p>
+
+<h2>11. Thay đổi chính sách</h2>
+<p>Khi game thu thập thêm loại dữ liệu mới hoặc dùng vào việc mới, chúng tôi cập nhật trang này, đổi ngày ở đầu trang, và báo trong game nếu thay đổi lớn.</p>
+</div>
+</main></body></html>

@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const TAU = Math.PI * 2, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const LIN = 'vec3 lin(vec3 c){return pow(c,vec3(2.2));}';
@@ -14,6 +15,11 @@ const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*m
 const quad = new THREE.PlaneGeometry(1, 1);
 const flat = (frag, uniforms, extra = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: LIN + frag, uniforms, transparent: true, depthTest: false, depthWrite: false, ...extra });
 const ADD = { blending: THREE.AdditiveBlending };
+// cộng sáng có alpha (rgb đã nhân alpha): Out = Src.rgb + Dst.rgb*(1-Src.a). Chồng nhiều lớp thì hội tụ thay vì cộng mãi thành trắng,
+// và màu sân bị đẩy lùi nên cam / xanh vẫn rõ màu (Gemini 2026-12-02). Chỉ dùng cho shader có xuất alpha đúng.
+const PADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
+// giữ sắc màu khi vượt 1: co cả ba kênh theo kênh lớn nhất (không kẹp từng kênh, vì kẹp từng kênh làm màu ngả trắng)
+const HCAP = 'vec3 hcap(vec3 c,float m0){float m=max(c.r,max(c.g,c.b));return m>m0?c*(m0/m):c;}';
 
 // ---- shader ----
 const COURT = `uniform float uTime;varying vec2 vUv;
@@ -40,21 +46,21 @@ void main(){vec2 p=vec2((vUv.x-.5)*uAspect,vUv.y-.5);
 const CAT = `uniform sampler2D map;uniform float uFlash,uAlpha,uGhost,uShine;uniform vec3 uTint;varying vec2 vUv;
 void main(){vec4 t=texture2D(map,vUv);vec3 c=t.rgb;
   float g=dot(c,vec3(.3,.6,.1));c=mix(c,mix(vec3(g),vec3(.5,.78,1.)*g*1.5,.65),uGhost);
-  c=mix(c,vec3(.98,.96,.92),uFlash*.7);c+=uTint*t.a;
-  c+=smoothstep(.09,0.,abs(vUv.x+vUv.y*.4-uShine))*.55*t.a;                                  // vệt bóng lướt qua sticker
+  c=mix(c,vec3(.98,.96,.92),uFlash*.3);c=min(c+uTint*t.a,vec3(1.));            // không vệt bóng (quy tắc 'không bóng'), không vượt ngưỡng toả sáng
   gl_FragColor=vec4(c,t.a*uAlpha);}`;
 const BLOB = 'uniform float uAlpha;varying vec2 vUv;void main(){float r=length(vUv-.5)*2.;gl_FragColor=vec4(lin(vec3(.02,.08,.13)),smoothstep(1.,.25,r)*uAlpha);}';
-const RING = `uniform vec3 uColor;uniform float uAlpha,uThick;varying vec2 vUv;
-void main(){float r=length(vUv-.5)*2.;float a=smoothstep(uThick,0.,abs(r-(1.-uThick)));a+=.25*smoothstep(1.-uThick,0.,r)*smoothstep(0.,.9,r)*.4;gl_FragColor=vec4(uColor*a*uAlpha,1.);}`;
+const RING = HCAP + `uniform vec3 uColor;uniform float uAlpha,uThick;varying vec2 vUv;
+void main(){float r=length(vUv-.5)*2.;float a=smoothstep(uThick,0.,abs(r-(1.-uThick)));a+=.03*smoothstep(1.-uThick,0.,r)*smoothstep(0.,.9,r);
+  vec3 c=hcap(uColor,1.35);float k=clamp(a*uAlpha,0.,1.);gl_FragColor=vec4(c*k,k*.075);}`;
 const SLASH = `uniform float uProg;uniform vec3 uColor;varying vec2 vUv;
 void main(){float a=0.;for(int i=-1;i<=1;i++){float y=(vUv.y-.5)*5.-float(i)*1.15+sin(vUv.x*3.1416)*.55;
     float w=.20*sin(vUv.x*3.1416);a+=smoothstep(w,0.,abs(y))*step(vUv.x,uProg*1.4);}
-  float fade=1.-smoothstep(.45,1.,uProg);gl_FragColor=vec4(mix(uColor,vec3(1.4),a*.4)*a*fade,1.);}`;
+  float fade=1.-smoothstep(.45,1.,uProg);gl_FragColor=vec4(mix(uColor,uColor*1.25+.1,a*.35)*a*fade,clamp(a*fade*.09,0.,.15));}`;
 const SHIELD = `uniform float uTime,uHit;varying vec2 vUv;
 void main(){vec2 p=(vUv-.5)*2.;float r=length(p),ang=atan(p.y,p.x);
   float rim=smoothstep(.72,.97,r)*smoothstep(1.,.96,r);
   float hex=abs(sin(ang*6.+uTime*1.5))*abs(sin(r*14.-uTime*2.));float body=smoothstep(1.,.2,r)*.10*(.4+hex);
-  vec3 col=lin(vec3(1.,.82,.36))*(1.+uHit*2.5);gl_FragColor=vec4(col*(rim*(.85+.35*sin(uTime*4.+ang*3.))+body)*(1.+uHit),1.);}`;
+  vec3 col=lin(vec3(1.,.82,.36))*(1.+uHit*.8);gl_FragColor=vec4(col*(rim*(.85+.35*sin(uTime*4.+ang*3.))+body),1.);}`;
 const RAYS = `uniform float uTime;varying vec2 vUv;
 void main(){float x=(vUv.x-.5)*2.,y=vUv.y;float half_=mix(.92,.28,y);float cone=smoothstep(half_,half_*.35,abs(x));
   float beams=.75+.25*sin(x*26.+uTime*.7)*sin(x*11.-uTime*.4);float a=cone*beams*(.35+.65*y)*smoothstep(0.,.12,y);
@@ -63,7 +69,7 @@ const DISC = `uniform float uTime;uniform vec3 uColor;varying vec2 vUv;
 void main(){float r=length(vUv-.5)*2.;float ring=smoothstep(.07,0.,abs(r-.86));float fill=smoothstep(1.,0.,r)*.22;
   float sweep=.6+.4*sin(atan(vUv.y-.5,vUv.x-.5)*2.+uTime*1.6);gl_FragColor=vec4(uColor*(ring*sweep*1.6+fill),1.);}`;
 // vùng cảnh báo của chiêu: 0 = đường thẳng (dọc theo x), 1 = quạt (đỉnh ở giữa, hướng +x), 2 = vòng tròn. uProg: tiến độ gồng 0..1
-const TELE = `uniform float uKind,uProg,uSpread,uTime,uLock,uLen;uniform vec3 uColor;varying vec2 vUv;
+const TELE = HCAP + `uniform float uKind,uProg,uSpread,uTime,uLock,uLen;uniform vec3 uColor;varying vec2 vUv;
 void main(){vec2 p=(vUv-.5)*2.;float inside,edge,along;
   if(uKind<.5){inside=1.;along=vUv.x;edge=max(smoothstep(.86,1.,abs(p.y)),smoothstep(.985,1.,vUv.x)*0.);}
   else{float r=length(p),a=atan(p.y,p.x);inside=step(r,1.);if(uKind<1.5)inside*=step(abs(a),uSpread*.5);along=r;
@@ -72,24 +78,26 @@ void main(){vec2 p=(vUv-.5)*2.;float inside,edge,along;
   float dash=step(.5,fract(along*uLen/26.-uTime*1.6));float fill=step(along,uProg);
   float pulse=.85+.15*sin(uTime*(10.+uProg*16.));
   float a=(.16+.20*uProg)+fill*(.22+.18*uProg)+edge*(.35+.55*dash)*pulse+uLock*.18;
-  gl_FragColor=vec4(uColor*(1.+edge*.6+fill*.25),clamp(a,0.,.95));}`;
+  gl_FragColor=vec4(hcap(uColor*(1.+edge*.6+fill*.25),1.15),clamp(a,0.,.95));}`;            // giữ sắc, không quá ngưỡng toả sáng
 // laser của Mewing Cat: lõi trắng, viền tím chuyển vàng theo aura, nhiễu chạy dọc tia
 const LASER = `uniform float uTime,uK,uPower,uLen;varying vec2 vUv;
 float h(float n){return fract(sin(n)*43758.5);}float nz(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
-void main(){float y=abs(vUv.y-.5)*2.,x=vUv.x*uLen;vec3 rim=mix(lin(vec3(.73,.65,1.)),lin(vec3(1.,.82,.37)),uK);
+void main(){float y=abs(vUv.y-.5)*2.,x=vUv.x*uLen;vec3 rim=mix(lin(vec3(.7,.52,1.)),lin(vec3(1.,.74,.22)),uK);
   float flick=.75+.25*nz(x*.08-uTime*40.)+.15*sin(x*.3-uTime*60.);
-  float core=smoothstep(.22,0.,y),glow=pow(smoothstep(1.,.1,y),2.2)*flick;
-  float start=smoothstep(0.,.04,vUv.x);vec3 c=rim*glow*.75+vec3(1.25,1.2,1.1)*core;
-  gl_FragColor=vec4(c*uPower*start,1.);}`;
+  float core=smoothstep(.12,0.,y),glow=pow(smoothstep(1.,.1,y),2.4)*flick;
+  float start=smoothstep(0.,.04,vUv.x),p=min(uPower,1.25)*start;
+  vec3 c=rim*glow*.75+mix(rim,vec3(1.,.96,.88),.5)*core*1.5;
+  gl_FragColor=vec4(c*p,clamp((glow*.5+core*.7)*p,0.,.85)*.15);}`;
 // lửa aura bốc quanh mèo (Mewing Cat): ngọn lửa từ chân lên, to và sáng dần theo aura
 const AURA_FX = `uniform float uTime,uK;varying vec2 vUv;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 p=(vUv-.5)*2.;p.y+=.15;float r=length(p*vec2(1.,.82));
   float n=nz(vec2(p.x*3.,p.y*2.6-uTime*2.6))*.6+nz(vec2(p.x*6.,p.y*5.-uTime*4.2))*.4;
-  float shape=smoothstep(.95,.45,r+n*.35-(p.y+1.)*.10)*smoothstep(.08,.35,r);
-  float k=clamp(uK,0.,1.);vec3 col=mix(lin(vec3(.62,.45,1.)),lin(vec3(1.,.78,.3)),k);
-  gl_FragColor=vec4(col*(.8+.6*n)*shape*(.2+.75*k),1.);}`;
+  float edge=smoothstep(1.,.7,abs(vUv.x*2.-1.))*smoothstep(1.,.7,abs(vUv.y*2.-1.));
+  float shape=smoothstep(.95,.45,r+n*.35-(p.y+1.)*.10)*smoothstep(.28,.62,r)*edge;
+  float k=clamp(uK,0.,1.);vec3 col=mix(lin(vec3(.62,.45,1.)),lin(vec3(1.,.72,.18)),k);
+  float a=shape*(.18+.48*k);gl_FragColor=vec4(col*(.65+.45*n)*a,a*.55);}`;
 // Ninja Cat: vệt chém hình lưỡi liềm quanh mèo (đỉnh ở giữa, hướng +x), mở dần rồi tắt
 const NIN_CUT = `uniform float uProg,uHit,uArc;varying vec2 vUv;
 void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x),open=uArc*(.35+.65*min(1.,uProg*3.));
@@ -154,7 +162,7 @@ const HUH_GLOW = 'uniform float uA;uniform vec3 uColor;varying vec2 vUv;void mai
 const HUH_LASER = `uniform float uTime,uPower,uLen,uDash;varying vec2 vUv;
 void main(){float y=abs(vUv.y-.5)*2.,x=vUv.x*uLen;float core=smoothstep(.3,0.,y),glow=pow(smoothstep(1.,.05,y),2.);
   float dash=uDash>.5?step(.42,fract(x/17.6-uTime*2.)):1.;vec3 g=vec3(.55,1.,.7);
-  gl_FragColor=vec4((g*glow*.7+vec3(.7,.9,.75)*core)*uPower*dash*smoothstep(0.,.03,vUv.x),1.);}`;
+  gl_FragColor=vec4((g*glow*.7+vec3(.9,1.15,.95)*core)*uPower*dash*smoothstep(0.,.03,vUv.x),1.);}`;
 // Giga Cheems: vệt lửa của nhát chém. uv.x dọc theo nhát chém (0 = đuôi, uHead = đầu đang chạy), đường giữa cong theo sin; ngọn lửa liếm ra
 // phía ngoài cung. uInk = 1: vết cắt rỗng màu mực treo trong màn đen trắng của Đoạn Không.
 const FIRECUT = `uniform float uHead,uFade,uBow,uThick,uInk,uTime,uSeed;varying vec2 vUv;
@@ -183,7 +191,7 @@ class GchBWPass {
 /*@SHADERS*/
 const POINTS_V = `attribute vec3 aColor;attribute float aSize,aAlpha;uniform float uScale;varying vec3 vC;varying float vA;
 void main(){vC=aColor;vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uScale;}`;
-const POINTS_GLOW = 'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(smoothstep(1.,0.,d),1.6);gl_FragColor=vec4(min((vC+vec3(.45)*smoothstep(.35,0.,d))*a*vA,vec3(1.3)),1.);}';
+const POINTS_GLOW = 'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(smoothstep(1.,0.,d),2.2);float m=max(vC.r,max(vC.g,vC.b));vec3 c=m>1.35?vC*(1.35/m):vC;c+=c*.4*smoothstep(.25,0.,d);gl_FragColor=vec4(c*a*vA*1.2,a*vA*.3*min(1.,m));}';
 const POINTS_SOFT = 'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.55,d);float rim=smoothstep(.55,.9,d)*smoothstep(1.,.9,d);gl_FragColor=vec4(vC*(1.+rim*.6),a*vA*(.55+rim*.45));}';
 
 class Particles {            // hạt: glow = cộng sáng (tia lửa, bụi sáng), soft = thường (bụi, bọt)
@@ -191,7 +199,7 @@ class Particles {            // hạt: glow = cộng sáng (tia lửa, bụi sá
     this.max = max; this.list = [];
     const g = this.geo = new THREE.BufferGeometry();
     for (const [n, k] of [['position', 3], ['aColor', 3], ['aSize', 1], ['aAlpha', 1]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(max * k), k).setUsage(THREE.DynamicDrawUsage));
-    this.mat = new THREE.ShaderMaterial({ vertexShader: POINTS_V, fragmentShader: glow ? POINTS_GLOW : POINTS_SOFT, uniforms: { uScale: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending });
+    this.mat = new THREE.ShaderMaterial({ vertexShader: POINTS_V, fragmentShader: glow ? POINTS_GLOW : POINTS_SOFT, uniforms: { uScale: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false, ...(glow ? PADD : { blending: THREE.NormalBlending }) });
     this.obj = new THREE.Points(g, this.mat); this.obj.frustumCulled = false;
   }
   add(p) { if (this.list.length >= this.max) this.list.shift(); this.list.push({ t: 0, drag: 0, grav: 0, grow: 0, z: 0, ...p }); }
@@ -214,11 +222,15 @@ export class Stage3D {
     const cv = this.canvas = document.createElement('canvas'); cv.className = 'gl';
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setClearColor(0x0b2a3d, 1);
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;            // nén phần sáng thành màu đậm thay vì cắt thành trắng (OutputPass áp dụng)
     this.scene = new THREE.Scene(); this.t = 0; this.mode = null; this.tex = new WeakMap();
     this.camA = new THREE.OrthographicCamera(-190, 190, 190, -190, -100, 100);
     this.camS = new THREE.PerspectiveCamera(26, 2, 10, 4000);
     this.composer = new EffectComposer(r); this.pass = new RenderPass(this.scene, this.camA); this.composer.addPass(this.pass);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .5, 1.05); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
+    this.hdrCap = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: VERT,            // chồng sáng tới đâu cũng chỉ còn kênh lớn nhất ~2.2, giữ nguyên sắc
+      fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);float m=max(t.r,max(t.g,t.b));if(m>1.){float e=m-1.;t.rgb*=(1.+e/(1.+e/1.2))/m;}gl_FragColor=t;}' });
+    this.composer.addPass(this.hdrCap);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .25, 1.08); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
     this.gA = new THREE.Group(); this.gS = new THREE.Group(); this.gFx = new THREE.Group(); this.scene.add(this.gA, this.gS, this.gFx);
     const mesh = (mat, order, parent) => { const m = new THREE.Mesh(quad, mat); m.renderOrder = order; m.frustumCulled = false; parent.add(m); return m; };
     // ---- sân đấu ----
@@ -237,8 +249,8 @@ export class Stage3D {
     this.fishTex = new THREE.TextureLoader().load('assets/ui/sk_mine.png'); this.fishTex.colorSpace = THREE.SRGBColorSpace;            // bẫy cá vẽ bằng chính icon của chiêu
     // ---- hiệu ứng chiêu của mèo có sẵn (vùng cảnh báo, laser, aura, sét, bộ xương) ----
     this.teles = [...Array(6)].map(() => { const m = mesh(flat(TELE, { uKind: { value: 0 }, uProg: { value: 0 }, uSpread: { value: 3 }, uTime: { value: 0 }, uLock: { value: 0 }, uLen: { value: 100 }, uColor: { value: new THREE.Color() } }), 9, this.gA); m.visible = false; return m; });
-    this.lasers = [...Array(4)].map(() => { const m = mesh(flat(LASER, { uTime: { value: 0 }, uK: { value: 0 }, uPower: { value: 0 }, uLen: { value: 100 } }, ADD), 31, this.gA); m.visible = false; return m; });
-    this.auras = [0, 1].map(() => { const m = mesh(flat(AURA_FX, { uTime: { value: 0 }, uK: { value: 0 } }, ADD), 18, this.gA); m.visible = false; return m; });
+    this.lasers = [...Array(4)].map(() => { const m = mesh(flat(LASER, { uTime: { value: 0 }, uK: { value: 0 }, uPower: { value: 0 }, uLen: { value: 100 } }, PADD), 31, this.gA); m.visible = false; return m; });
+    this.auras = [0, 1].map(() => { const m = mesh(flat(AURA_FX, { uTime: { value: 0 }, uK: { value: 0 } }, PADD), 18, this.gA); m.visible = false; return m; });
     this.boltList = []; this.boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true });
     const skelTex = v => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 70); g.scale(1.55, 1.55);
       const ink = '#140e12', bone = v === 'crack' ? '#d9c299' : '#ebdeba', red = v !== 'calm';
@@ -277,7 +289,7 @@ export class Stage3D {
       this.huhBeam = [0, 1].map(() => { const m = mesh(flat(HUH_BEAM, { uTime: { value: 0 }, uOn: { value: 0 }, uTop: { value: .35 } }, ADD), 25, this.gA); m.visible = false; return m; });
       this.huhGlow = [...Array(24)].map(() => { const m = mesh(flat(HUH_GLOW, { uA: { value: 0 }, uColor: { value: new THREE.Color() } }, ADD), 26, this.gA); m.visible = false; return m; });
       this.huhRay = [0, 1].map(() => { const m = mesh(flat(HUH_LASER, { uTime: { value: 0 }, uPower: { value: 0 }, uLen: { value: 100 }, uDash: { value: 0 } }, ADD), 31, this.gA); m.visible = false; return m; });
-      this.huhPortal = [...Array(3)].map(() => { const m = mesh(flat(RING, { uColor: { value: new THREE.Color() }, uAlpha: { value: 0 }, uThick: { value: .08 } }, ADD), 11, this.gA); m.visible = false; return m; }); }
+      this.huhPortal = [...Array(3)].map(() => { const m = mesh(flat(RING, { uColor: { value: new THREE.Color() }, uAlpha: { value: 0 }, uThick: { value: .08 } }, PADD), 11, this.gA); m.visible = false; return m; }); }
     // Giga Cheems: vệt lửa nhát chém, ảo ảnh lao (Tam Ảnh), màn đen trắng (Đoạn Không)
     this.gchCutM = [...Array(16)].map(() => { const m = mesh(flat(FIRECUT, { uHead: { value: 1 }, uFade: { value: 1 }, uBow: { value: 0 }, uThick: { value: .1 }, uInk: { value: 0 }, uTime: { value: 0 }, uSeed: { value: 0 } }), 36, this.gA); m.visible = false; return m; });
     this.gchGhost = [0, 1].map(() => this._cat(this.gA, 19, true)); this.gchData = [];
@@ -291,8 +303,8 @@ export class Stage3D {
     this.vs = mesh(new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }), 40, this.gS); this.vs.visible = false;
     // ---- hiệu ứng dùng chung ----
     this.soft = new Particles(260, false); this.glow = new Particles(700, true); this.soft.obj.renderOrder = 12; this.glow.obj.renderOrder = 34; this.gFx.add(this.soft.obj, this.glow.obj);
-    this.rings = [...Array(14)].map(() => { const m = mesh(flat(RING, { uColor: { value: new THREE.Color() }, uAlpha: { value: 0 }, uThick: { value: .1 } }, ADD), 33, this.gFx); m.visible = false; return m; }); this.ringList = [];
-    this.slashes = [...Array(4)].map(() => { const m = mesh(flat(SLASH, { uProg: { value: 0 }, uColor: { value: new THREE.Color(2.2, 1.4, 1.1) } }, ADD), 35, this.gFx); m.visible = false; return m; }); this.slashList = [];
+    this.rings = [...Array(14)].map(() => { const m = mesh(flat(RING, { uColor: { value: new THREE.Color() }, uAlpha: { value: 0 }, uThick: { value: .1 } }, PADD), 14, this.gFx); m.visible = false; return m; }); this.ringList = [];
+    this.slashes = [...Array(4)].map(() => { const m = mesh(flat(SLASH, { uProg: { value: 0 }, uColor: { value: new THREE.Color(2.2, 1.4, 1.1) } }, PADD), 35, this.gFx); m.visible = false; return m; }); this.slashList = [];
     this.confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(8, 4.5), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false }), 110);
     this.confetti.renderOrder = 36; this.confetti.frustumCulled = false; this.confetti.count = 0; this.gFx.add(this.confetti); this.conf = []; this._m = new THREE.Object3D();
     this.show = []; this.shake = { x: 0, y: 0 }; this.kick = 0; this.view = { x: 180, y: 180, h: 190 };
@@ -411,10 +423,10 @@ export class Stage3D {
     for (let f = 0; f < 2 + (Math.random() < .5); f++) { const s = main[Math.floor(rnd(main.length * .2, main.length * .75))], dx = main[main.length - 1][0] - main[0][0], dy = main[main.length - 1][1] - main[0][1], L = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) + (Math.random() < .5 ? 1 : -1) * rnd(.5, 1), len = rnd(36, 88);
       lines.push([jag(s, [s[0] + Math.cos(a) * len, s[1] + Math.sin(a) * len], 4, .22), w * .45]); }
     const pos = [], colA = [];
-    for (const [pts, ww] of lines) for (const [wk, ck] of [[ww * 3.2, .35], [ww, 1], [ww * .35, 2.2]]) for (let i = 0; i < pts.length - 1; i++) {
+    for (const [pts, ww] of lines) for (const [wk, ck] of [[ww * 3.2, .2], [ww, .8], [ww * .35, 2.2]]) for (let i = 0; i < pts.length - 1; i++) {
       const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L * wk / 2, ny = dx / L * wk / 2;
       pos.push(ax + nx, ay + ny, 0, ax - nx, ay - ny, 0, bx + nx, by + ny, 0, ax - nx, ay - ny, 0, bx - nx, by - ny, 0, bx + nx, by + ny, 0);
-      const c = ck > 2 ? [2.2, 2.2, 2.4] : col.map(v => v * ck); for (let k = 0; k < 6; k++) colA.push(...c); }
+      const c = ck > 2 ? [1.35, 1.3, 1.45] : col.map(v => v * ck); for (let k = 0; k < 6; k++) colA.push(...c); }            // lõi sét: sáng vừa đủ toả, không loá
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colA, 3));
     const m = new THREE.Mesh(g, this.boltMat.clone()); m.renderOrder = 37; m.frustumCulled = false; this.gA.add(m); this.boltList.push({ m, t: 0, ttl });
     for (let i = 0; i < 14; i++) this.glow.add({ x: X(x2) + rnd(-6, 6), y: Y(y2) + rnd(-6, 6), vx: rnd(-160, 160), vy: rnd(-60, 200), ttl: rnd(.2, .45), size: rnd(5, 11), r: col[0] * 1.4, g: col[1] * 1.4, b: col[2] * 1.4, drag: 3, grav: 200 });
@@ -512,9 +524,9 @@ export class Stage3D {
     const x = (o.x ?? 180) - 180, y = 180 - (o.y ?? 180), G = this.glow, S = this.soft;
     const burst = (n, sp, col, size, ttl, extra = {}) => { for (let i = 0; i < n; i++) { const a = rnd(TAU), v = sp * rnd(.35, 1); G.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ttl: ttl * rnd(.6, 1), size: size * rnd(.6, 1.2), r: col[0], g: col[1], b: col[2], drag: 4, ...extra }); } };
     const ring = (r1, col, ttl, thick = .12, r0 = 6) => this.ringList.push({ x, y, r0, r1, ttl, t: 0, col, thick });
-    if (k === 'hit') { const big = o.big, col = o.kind === 'dart' ? [1.2, .9, .3] : o.kind === 'roar' ? [.95, .95, 1.1] : [1.3, .55, .3];
-      burst(big ? 26 : 12, big ? 420 : 260, col, big ? 15 : 11, big ? .5 : .36); burst(big ? 6 : 3, 120, [1.2, 1.15, 1.05], 16, .2); ring(big ? 78 : 44, [col[0] * .55, col[1] * .55, col[2] * .55], big ? .36 : .26, big ? .14 : .1); if (big) this.kick = Math.max(this.kick, .035); }
-    else if (k === 'bump') { ring(38, [1.4, 1.4, 1.5], .22, .1); burst(6, 180, [1.6, 1.5, 1.2], 9, .28); }
+    if (k === 'hit') { const big = o.big, col = o.kind === 'dart' ? [1.2, .85, .25] : o.kind === 'roar' ? [.95, .95, 1.1] : [1.3, .5, .22];
+      burst(big ? 16 : 9, big ? 400 : 250, col, big ? 11 : 8, big ? .45 : .32); burst(big ? 4 : 2, 130, [col[0], col[1] * .9 + .2, col[2] * .8 + .15], 10, .18); ring(big ? 74 : 42, [col[0] * .75, col[1] * .75, col[2] * .75], big ? .34 : .24, big ? .1 : .08); if (big) this.kick = Math.max(this.kick, .035); }
+    else if (k === 'bump') { ring(38, [1.05, .98, .88], .22, .08); burst(6, 180, [1.3, 1.1, .65], 8, .25); }
     else if (k === 'slash') { this.slashList.push({ x, y, a: o.a ?? 0, t: 0, ttl: .34 }); burst(8, 220, [2.2, 1.2, .9], 9, .3); }
     else if (k === 'roar') { ring(195, [.8, .75, .6], .5, .09, 20); ring(170, [.45, .6, .85], .62, .05, 10); this.kick = Math.max(this.kick, .05);
       for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + rnd(.1), v = rnd(330, 460); G.add({ x: x + Math.cos(a) * 30, y: y + Math.sin(a) * 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ttl: rnd(.3, .5), size: rnd(8, 14), r: 1.5, g: 1.35, b: 1, drag: 2.2 }); } }
@@ -523,7 +535,7 @@ export class Stage3D {
     else if (k === 'dash') { for (let i = 0; i < 12; i++) S.add({ x: x + rnd(-12, 12), y: y - 26 + rnd(-4, 4), vx: rnd(-60, 60), vy: rnd(10, 50), ttl: rnd(.3, .55), size: rnd(12, 20), grow: 1, r: .92, g: .88, b: .78, a: .5, drag: 3 }); burst(10, 240, [1.8, 1.5, .8], 9, .3); }
     else if (k === 'heal') { G.add({ x: x + rnd(-22, 22), y: y + rnd(-18, 10), vx: rnd(-8, 8), vy: rnd(28, 52), ttl: rnd(.7, 1.1), size: rnd(7, 12), r: .5, g: 1.9, b: .9 }); }
     else if (k === 'bubble') { S.add({ x: x + rnd(-24, 24), y: y + rnd(-10, 18), vx: rnd(-10, 10), vy: rnd(26, 46), ttl: rnd(.6, 1), size: rnd(8, 14), r: .35, g: 1.25, b: .3, a: .85 }); if (Math.random() < .4) G.add({ x: x + rnd(-20, 20), y: y + rnd(-10, 18), vx: 0, vy: 30, ttl: .5, size: 8, r: .4, g: 1.6, b: .3 }); }
-    else if (k === 'ko') { ring(300, [2, 1.9, 1.7], .7, .07, 20); ring(210, [2.4, 1.1, .6], .55, .12, 10); burst(70, 620, [2.4, 1.3, .6], 16, .8); burst(24, 300, [1.4, 1.4, 1.3], 20, .45); this.kick = .09; }
+    else if (k === 'ko') { ring(185, [1.3, .58, .15], .55, .055, 16); ring(125, [1.35, .95, .38], .42, .07, 10); burst(36, 560, [1.4, .55, .12], 11, .7); burst(10, 260, [1.3, 1.05, .5], 11, .32); this.kick = .09; }
     else if (k === 'confetti') { const cols = [[1, .79, .24], [1, .44, .35], [.37, .84, .63], [.96, .93, .82], [.56, .84, 1]];
       for (let i = 0; i < 100; i++) { const a = Math.PI / 2 + rnd(-1.15, 1.15), v = rnd(200, 520), c = cols[i % 5]; this.conf.push({ x: rnd(-40, 40), y: -170, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rx: rnd(TAU), ry: rnd(TAU), rz: rnd(TAU), wx: rnd(-9, 9), wy: rnd(-9, 9), wz: rnd(-5, 5), c, ttl: rnd(1.7, 2.8) }); } }
     else if (k === 'sparkle') { burst(o.n ?? 34, o.speed ?? 300, o.col ?? [1.1, .9, .45], 8, .9, { grav: 90 }); ring(o.r ?? 150, [.9, .75, .35], .6, .06, 30); }
@@ -538,7 +550,7 @@ export class Stage3D {
   showFrame(tilt = 0, dt = .016) {
     const t = this.t, asp = this.w / this.h, cam = this.camS; cam.aspect = asp; cam.position.set(tilt * 70, 6, 300 / 2 / Math.tan(cam.fov * Math.PI / 360)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     const bw = 300 * asp * 1.25; this.backdrop.position.set(0, 0, -60); this.backdrop.scale.set(bw * 1.3, 300 * 1.3, 1); this.backdrop.material.uniforms.uTime.value = t; this.backdrop.material.uniforms.uAspect.value = asp;
-    this.show.forEach((s, i) => { const c = this.showCats[i]; if (!s || !c.st) return; const st = c.st, b = Math.sin(t * 2.3 + (s.phase || 0)), w = s.h * st.w / st.h, base = -118;
+    this.show.forEach((s, i) => { const c = this.showCats[i]; if (!s || !c.st) return; if (s.anim && s.anim.length) { const fr = s.anim[Math.floor(this.t * (s.fps || 8)) % s.anim.length]; if (fr && c.st !== fr) this._set(c, fr); } const st = c.st, b = Math.sin(t * 2.3 + (s.phase || 0)), w = s.h * st.w / st.h, base = -118;
       c.m.position.set(s.x, base + s.h / 2 + 6 + b * 3.5, 0); c.m.scale.set((s.flip ? -1 : 1) * w * (1 + b * .014), s.h * (1 - b * .014), 1);
       c.m.rotation.set(0, Math.sin(t * .9 + (s.phase || 0)) * .16 + tilt * .5, Math.sin(t * 1.15 + (s.phase || 0)) * .028);
       const u = c.m.material.uniforms; u.uShine.value = ((t * .45 + (s.phase || 0) * .2) % 2.6) - .5; u.uAlpha.value = 1; u.uFlash.value = Math.max(0, u.uFlash.value - .05); u.uGhost.value = 0;
@@ -562,7 +574,7 @@ export class Stage3D {
     this.glow.update(dt); this.soft.update(dt);
     this.ringList = this.ringList.filter(r => (r.t += dt) < r.ttl);
     this.rings.forEach((m, i) => { const r = this.ringList[i]; m.visible = !!r; if (!r) return; const u = r.t / r.ttl, e = 1 - Math.pow(1 - u, 3), rad = r.r0 + (r.r1 - r.r0) * e;
-      m.position.set(r.x, r.y, 0); m.scale.setScalar(rad * 2); const mu = m.material.uniforms; mu.uColor.value.setRGB(r.col[0], r.col[1], r.col[2]); mu.uAlpha.value = (1 - u) * 1.4; mu.uThick.value = r.thick * (1 - u * .6); });
+      m.position.set(r.x, r.y, 0); m.scale.setScalar(rad * 2); const mu = m.material.uniforms; mu.uColor.value.setRGB(r.col[0], r.col[1], r.col[2]); mu.uAlpha.value = (1 - u) * .85; mu.uThick.value = r.thick * (1 - u * .6); });
     this.slashList = this.slashList.filter(s => (s.t += dt) < s.ttl);
     this.slashes.forEach((m, i) => { const s = this.slashList[i]; m.visible = !!s; if (!s) return; m.position.set(s.x, s.y, 0); m.rotation.z = .9 - s.a; m.scale.set(96, 78, 1); m.material.uniforms.uProg.value = s.t / s.ttl; });
     let n = 0; for (const p of this.conf) { p.ttl -= dt; if (p.ttl <= 0) continue; p.vy -= 520 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rx += p.wx * dt; p.ry += p.wy * dt; p.rz += p.wz * dt;
