@@ -72,6 +72,8 @@ def main() -> int:
         pg.wait_for_function("window.CatCustom && window.CatCustom.gl !== undefined", timeout=60000)
         if not pg.evaluate("!!window.CatCustom.gl"):
             errors.append("three.js stage is off (window.CatCustom.gl is null)")
+        if "127.0.0.1" not in BASE and "localhost" not in BASE:            # live host: the 9 newer moves cost coins (src/progression.js); the test needs them all
+            pg.evaluate("window.CatCustom.run('set_econ_mode',{strict:false})")
         pg.screenshot(path=str(out / "1_home.png"))
 
         # fixed cats: HP as in the original project, their own skills fire, and they cannot be edited
