@@ -52,4 +52,44 @@ Xử lý sau: `tools/pack_art.py` (cắt quầng mờ, cắt sát, đưa về h�
 | `sk_shield.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/sk_shield/prompt.txt` | 4349755e4827f89e… |
 | `sk_thorns.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/sk_thorns/prompt.txt` | 245bd60c93d76736… |
 | `sk_yarn.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/sk_yarn/prompt.txt` | 89b750268e450788… |
+| `ui_bf_cd.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_icon_sheet_2x2_v2_1796235628508.jpg` | a7db02b811698226… |
+| `ui_bf_fang.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_icon_sheet_2x2_v2_1796235628508.jpg` | a7db02b811698226… |
+| `ui_bf_first.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skills_2x2_sheet_v2_1796235635595.jpg` | a548f9579f8a4229… |
+| `ui_bf_hp.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_icon_sheet_2x2_v2_1796235628508.jpg` | a7db02b811698226… |
+| `ui_bf_iron.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skills_2x2_sheet_v2_1796235635595.jpg` | a548f9579f8a4229… |
+| `ui_bf_shield.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skills_2x2_sheet_v2_1796235635595.jpg` | a548f9579f8a4229… |
+| `ui_bf_vamp.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skills_2x2_sheet_v2_1796235635595.jpg` | a548f9579f8a4229… |
+| `ui_bf_wind.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_icon_sheet_2x2_v2_1796235628508.jpg` | a7db02b811698226… |
+| `ui_bg_ban.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `cat_badges_2x2_sheet_final_1796237308527.jpg` | b9065dfa4e282cec… |
+| `ui_bg_clear10.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `badge_sheet_2x2_v3_1796237315210.jpg` | 37d345505209e64b… |
+| `ui_bg_clear5.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `badge_sheet_2x2_v3_1796237315210.jpg` | 37d345505209e64b… |
+| `ui_bg_gch.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `badge_sheet_2x2_v3_1796237315210.jpg` | 37d345505209e64b… |
+| `ui_bg_giga.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `cat_badges_2x2_sheet_final_1796237308527.jpg` | b9065dfa4e282cec… |
+| `ui_bg_huh.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `badge_sheet_2x2_v3_1796237315210.jpg` | 37d345505209e64b… |
+| `ui_bg_larry.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `cat_badges_2x2_sheet_final_1796237308527.jpg` | b9065dfa4e282cec… |
+| `ui_bg_sam.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `cat_badges_2x2_sheet_final_1796237308527.jpg` | b9065dfa4e282cec… |
 | `ui_coin.png` | GPT Image via 9router `cx/gpt-image-2.6-sunburst` (model reported: not reported), 2026-12-01 | `design/gen/ui_coin/prompt.txt` | ed221afbc63907a3… |
+| `ui_cu_bounce.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_matte_1796235643534.jpg` | 70276e2e48917064… |
+| `ui_cu_giant.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_matte_1796235643534.jpg` | 70276e2e48917064… |
+| `ui_cu_glass.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `game_icons_2x2_sheet_v2_1796235640446.jpg` | 1a5edd5e7a32d66a… |
+| `ui_cu_iron.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_matte_1796235643534.jpg` | 70276e2e48917064… |
+| `ui_cu_meteor.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `game_icons_2x2_sheet_v2_1796235640446.jpg` | 1a5edd5e7a32d66a… |
+| `ui_cu_noheal.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `game_icons_2x2_sheet_v2_1796235640446.jpg` | 1a5edd5e7a32d66a… |
+| `ui_cu_shield.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `game_icons_2x2_sheet_v2_1796235640446.jpg` | 1a5edd5e7a32d66a… |
+| `ui_cu_speed.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_matte_1796235643534.jpg` | 70276e2e48917064… |
+| `ui_md_duel.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_1796237262028.jpg` | 3950a1a50956c2b7… |
+| `ui_md_gift.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_ui_icons_2x2_1796235626496.jpg` | 2162248117c32c07… |
+| `ui_md_odyssey.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_ui_icons_2x2_1796235626496.jpg` | 2162248117c32c07… |
+| `ui_md_purgatory.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_ui_icons_2x2_1796235626496.jpg` | 2162248117c32c07… |
+| `ui_md_quick.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_1796237262028.jpg` | 3950a1a50956c2b7… |
+| `ui_md_sandbox.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_ui_icons_2x2_1796235626496.jpg` | 2162248117c32c07… |
+| `ui_mut_combo.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skill_icons_2x2_v3_1796237295830.jpg` | 8a2c1d8aff6f8125… |
+| `ui_mut_dart.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `skill_icons_2x2_sheet_v2_1796237274768.jpg` | a7f09323df20afdb… |
+| `ui_mut_dash.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `skill_icons_2x2_sheet_v2_1796237274768.jpg` | a7f09323df20afdb… |
+| `ui_mut_lives.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_1796237262028.jpg` | 3950a1a50956c2b7… |
+| `ui_mut_mine.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skill_icons_2x2_v3_1796237295830.jpg` | 8a2c1d8aff6f8125… |
+| `ui_mut_poison.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `skill_icons_2x2_sheet_v2_1796237274768.jpg` | a7f09323df20afdb… |
+| `ui_mut_pounce.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skill_icons_2x2_v3_1796237295830.jpg` | 8a2c1d8aff6f8125… |
+| `ui_mut_roar.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `skill_icons_2x2_sheet_v2_1796237274768.jpg` | a7f09323df20afdb… |
+| `ui_mut_thorns.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_1796237262028.jpg` | 3950a1a50956c2b7… |
+| `ui_mut_yarn.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skill_icons_2x2_v3_1796237295830.jpg` | 8a2c1d8aff6f8125… |

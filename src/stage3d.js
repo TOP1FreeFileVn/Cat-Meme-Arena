@@ -252,16 +252,19 @@ export class Stage3D {
     this.lasers = [...Array(4)].map(() => { const m = mesh(flat(LASER, { uTime: { value: 0 }, uK: { value: 0 }, uPower: { value: 0 }, uLen: { value: 100 } }, PADD), 31, this.gA); m.visible = false; return m; });
     this.auras = [0, 1].map(() => { const m = mesh(flat(AURA_FX, { uTime: { value: 0 }, uK: { value: 0 } }, PADD), 18, this.gA); m.visible = false; return m; });
     this.boltList = []; this.boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true });
-    const skelTex = v => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 70); g.scale(1.55, 1.55);
-      const ink = '#140e12', bone = v === 'crack' ? '#d9c299' : '#ebdeba', red = v !== 'calm';
-      g.fillStyle = ink; g.beginPath(); g.arc(0, -15, 20, 0, TAU); g.fill(); g.fillStyle = bone; g.beginPath(); g.arc(0, -16, 17, 0, TAU); g.fill(); g.fillRect(-11, -7, 22, 11);
-      g.fillStyle = ink; g.beginPath(); g.arc(-7, -18, 5, 0, TAU); g.arc(7, -18, 5, 0, TAU); g.fill(); if (red) { g.fillStyle = '#d1384d'; g.beginPath(); g.arc(-7, -18, 2, 0, TAU); g.arc(7, -18, 2, 0, TAU); g.fill(); }
-      g.strokeStyle = bone; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 3); g.lineTo(0, 25); g.moveTo(-10, 9); g.lineTo(10, 9); g.moveTo(-10, 15); g.lineTo(10, 15);
-      for (const sd of [-1, 1]) { g.moveTo(sd * 8, 6); g.lineTo(sd * 21, 16); g.moveTo(0, 24); g.lineTo(sd * 12, 37); } g.stroke();
+    // bộ xương của Larry (_draw_skeleton gốc): 6 nhịp vung tay chân cho mỗi dạng; bị ném thì la hét, cắm đầu thì mắt chéo
+    const skelTex = (v, k) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 62); g.scale(1.42, 1.42);
+      const ink = '#140e12', scream = v === 'scream', dizzy = v === 'dizzy', bone = v === 'crack' ? '#d9c299' : '#ebdeba', fl = Math.sin(k / 6 * TAU) * (scream ? .9 : .35), dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+      dot(0, -15, 20, ink); dot(0, -16, 17, bone); g.fillRect(-11, -7, 22, 11); g.lineCap = 'round';
+      if (scream) { dot(-7, -19, 5.5, ink); dot(7, -19, 5.5, ink); dot(0, -6, 6, ink); }
+      else if (dizzy) { g.strokeStyle = ink; g.lineWidth = 2.5; for (const x of [-7, 7]) { g.beginPath(); g.moveTo(x - 4, -22); g.lineTo(x + 4, -14); g.moveTo(x + 4, -22); g.lineTo(x - 4, -14); g.stroke(); } }
+      else for (const x of [-7, 7]) { dot(x, -18, 5, ink); if (v !== 'calm') dot(x, -18, 2, '#d1384d'); }
+      const line = (col, w, ...p) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.stroke(); };
+      for (const [col, w] of [[ink, 4], [bone, 0]]) { line(col, 5 + w, 0, 3, 0, 25); for (const y of [9, 15]) line(col, 4 + w, -10, y, 10, y); for (const sd of [-1, 1]) { line(col, 5 + w, sd * 8, 6, sd * (19 + 6 * Math.abs(fl)), 20 - 16 * fl * sd); line(col, 5 + w, 0, 24, sd * 12, 37 + 6 * fl * sd); } }
       if (v === 'crack') { g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -33); g.lineTo(-1, -25); g.lineTo(-6, -20); g.stroke(); g.save(); g.rotate(-.5); g.fillStyle = '#f2c79a'; g.fillRect(3, -36, 20, 7); g.restore(); }
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; };
-    this.skelTex = { calm: skelTex('calm'), rage: skelTex('rage'), crack: skelTex('crack') };
-    this.skels = [...Array(10)].map(() => { const m = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map: this.skelTex.calm, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 19; m.frustumCulled = false; m.visible = false; this.gA.add(m);
+    this.skelTex = { dizzy: skelTex('dizzy', 0) }; for (const v of ['calm', 'rage', 'crack', 'scream']) for (let k = 0; k < 6; k++) this.skelTex[v + k] = skelTex(v, k);
+    this.skels = [...Array(10)].map(() => { const m = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map: this.skelTex.calm0, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 19; m.frustumCulled = false; m.visible = false; this.gA.add(m);
       const sh = mesh(flat(BLOB, { uAlpha: { value: .3 } }), 10, this.gA); sh.visible = false; m.sh = sh; return m; });
     // OIIA Cat: ảnh bản sao (dưới mèo), nét vòng/cung/vệt, thêm 6 vùng cảnh báo (mỗi lần xoay có tới 5 vòng đỏ)
     this.oiiaPh = [...Array(20)].map(() => this._cat(this.gA, 16));
@@ -294,6 +297,9 @@ export class Stage3D {
     this.gchCutM = [...Array(16)].map(() => { const m = mesh(flat(FIRECUT, { uHead: { value: 1 }, uFade: { value: 1 }, uBow: { value: 0 }, uThick: { value: .1 }, uInk: { value: 0 }, uTime: { value: 0 }, uSeed: { value: 0 } }), 36, this.gA); m.visible = false; return m; });
     this.gchGhost = [0, 1].map(() => this._cat(this.gA, 19, true)); this.gchData = [];
     this.gchBW = new GchBWPass(); this.composer.insertPass(this.gchBW, this.composer.passes.length - 1);
+    // tứ giác màu (vệt chém của src/rigs.js): một lưới động, toạ độ mô phỏng
+    { const n = this.qMax = 3000, g = this.qGeo = new THREE.BufferGeometry(); for (const [k, w] of [['position', 3], ['color', 4]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 6 * w), w).setUsage(THREE.DynamicDrawUsage));
+      this.qMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); this.qMesh.renderOrder = 33; this.qMesh.frustumCulled = false; this.qMesh.visible = false; this.gA.add(this.qMesh); }
     /*@CTOR*/
     // ---- khung trưng bày ----
     this.backdrop = mesh(flat(BACKDROP, { uTime: { value: 0 }, uAspect: { value: 2 } }, { transparent: false }), 0, this.gS);
@@ -337,10 +343,11 @@ export class Stage3D {
     o.cats.forEach((c, i) => {
       const cat = this.cats[i]; if (c.st && c.st !== cat.st) { this._set(cat, c.st); for (const g of this.ghosts[i]) this._set(g, c.st); }
       const st = cat.st, u = cat.m.material.uniforms; cat.m.visible = !!st && c.visible; cat.sh.visible = cat.m.visible && c.shadow; if (!st) return;
+      if (st.live && st.dirty) { this._texture(st).needsUpdate = true; st.dirty = false; } const bh = c.bh || c.h;            // mèo có khớp (src/rigs.js): hình vẽ lại mỗi khung, canvas rộng hơn thân
       const w = c.h * st.w / st.h; cat.m.position.set(X(c.x), Y(c.y), 0); cat.m.rotation.z = -c.rot; cat.m.scale.set((c.flip ? -1 : 1) * w * (1 + c.q), c.h * (1 - c.q), 1);
       u.uFlash.value = Math.max(0, Math.min(1, c.flash * 9)); u.uAlpha.value = c.alpha * (c.ghost ? .42 : 1); u.uGhost.value = c.ghost ? 1 : 0;
-      cat.sh.position.set(X(c.x), Y(c.y + c.h * .41), 0); cat.sh.scale.set(c.h * .72, c.h * .2, 1);
-      const sh = this.shields[i]; sh.visible = c.shield && c.visible; if (sh.visible) { sh.position.set(X(c.x), Y(c.y), 0); sh.scale.setScalar(c.h * .98); sh.material.uniforms.uTime.value = this.t; sh.material.uniforms.uHit.value = Math.max(0, c.flash * 7); }
+      cat.sh.position.set(X(c.x), Y(c.y + bh * .41), 0); cat.sh.scale.set(bh * .72, bh * .2, 1);
+      const sh = this.shields[i]; sh.visible = c.shield && c.visible; if (sh.visible) { sh.position.set(X(c.x), Y(c.y), 0); sh.scale.setScalar(bh * .98); sh.material.uniforms.uTime.value = this.t; sh.material.uniforms.uHit.value = Math.max(0, c.flash * 7); }
       const tr = o.trails[i]; this.ghosts[i].forEach((g, j) => { const p = tr[j]; g.m.visible = !!p && !!st; if (!p) return;
         g.m.position.set(X(p.x), Y(p.y), 0); g.m.scale.set((c.flip ? -1 : 1) * w, c.h, 1); const gu = g.m.material.uniforms; gu.uAlpha.value = .045 * (j + 1); gu.uGhost.value = c.ghost ? 1 : 0; gu.uTint.value.setRGB(c.ghost ? .1 : .5, c.ghost ? .25 : .32, c.ghost ? .6 : .1); });
     });
@@ -366,7 +373,7 @@ export class Stage3D {
     // bộ xương của Evil Larry: {x,y,rot,s,a,v:'calm'|'rage'|'crack',h}
     const sk = o.skels || [];
     this.skels.forEach((m, j) => { const q = sk[j]; m.visible = m.sh.visible = !!q; if (!q) return; if (m.material.map !== this.skelTex[q.v]) { m.material.map = this.skelTex[q.v]; m.material.needsUpdate = true; }
-      m.material.opacity = q.a; m.scale.setScalar(q.s); m.rotation.z = -q.rot; m.position.set(X(q.x), Y(q.y) + (q.h || 0), 0);
+      m.material.opacity = q.a; m.scale.setScalar(q.s * 1.09); m.rotation.z = -q.rot; m.position.set(X(q.x), Y(q.y) + (q.h || 0), 0);
       m.sh.position.set(X(q.x), Y(q.y) - q.s * .3, 0); m.sh.scale.set(q.s * .7 * (1 - (q.h || 0) / (q.s * 6)), q.s * .22, 1); m.sh.material.uniforms.uAlpha.value = .3 * q.a; });
     // sét: dải gấp khúc phát sáng, tự tắt sau ttl
     this.boltList = this.boltList.filter(b => { b.t += o.dt || .016; const k = 1 - b.t / b.ttl; if (k <= 0) { this.gA.remove(b.m); b.m.geometry.dispose(); return false; }
@@ -519,6 +526,11 @@ export class Stage3D {
     this.huhRoom.visible = room > 0; if (room > 0) { const u = this.huhRoom.material.uniforms; u.uK.value = room; u.uTime.value = this.t; }
   }
   gchSet(i, d) { d.t = this.t; this.gchData[i] = d; }            // Giga Cheems: vệt chém, ảo ảnh, lửa trên kiếm, độ đen trắng của khung này
+  quads(Q) {            // Q: [{p:[x,y × 4], c:[r,g,b,a] (sRGB 0..1)}]
+    const n = Math.min(Q.length, this.qMax), A = this.qGeo.attributes, P = A.position.array, C = A.color.array; this.qMesh.visible = n > 0; if (!n) return; let i = 0, j = 0;
+    for (let k = 0; k < n; k++) { const { p, c } = Q[k], r = c[0] ** 2.2, g = c[1] ** 2.2, b = c[2] ** 2.2; for (const v of [0, 1, 2, 0, 2, 3]) { P[i++] = p[v * 2] - 180; P[i++] = 180 - p[v * 2 + 1]; P[i++] = 0; C[j++] = r; C[j++] = g; C[j++] = b; C[j++] = c[3]; } }
+    this.qGeo.setDrawRange(0, n * 6); for (const a of [A.position, A.color]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 6 * a.itemSize); a.needsUpdate = true; }
+  }
   /*@METHODS*/
   emit(k, o = {}) {            // o.x, o.y theo toạ độ mô phỏng
     const x = (o.x ?? 180) - 180, y = 180 - (o.y ?? 180), G = this.glow, S = this.soft;

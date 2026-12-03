@@ -74,7 +74,8 @@ const CSS = `
 .giftbox{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
 .giftbox .row{gap:8px}
 .capline{display:block;font:800 12px system-ui;color:#0e3b54;margin-top:2px}
-#dailybtn{position:relative;padding:5px 9px;font-size:16px;line-height:1.1;min-width:38px}
+#dailybtn{position:relative;padding:4px 7px;min-width:38px;display:inline-flex;align-items:center;justify-content:center}
+#dailybtn img{width:24px;height:24px;object-fit:contain;display:block}
 #dailybtn .dot{position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--coral);border:2px solid var(--ink)}
 #daily-modal{position:fixed;inset:0;z-index:80;background:#071a26c8;display:grid;place-items:center;padding:14px}
 #daily-modal[hidden]{display:none!important}
@@ -506,7 +507,7 @@ export function initProgression(ctx) {
       btn.className = 'btn';
       btn.title = 'Tiến trình hôm nay / Daily Progress';
       btn.setAttribute('aria-label', 'Quà ngày');
-      btn.innerHTML = '🎁<i class="dot"></i>';
+      btn.innerHTML = '<img src="assets/ui/ui_md_gift.png" alt="" draggable="false"><i class="dot"></i>';
       btn.onclick = () => openDaily();
       const langBtn = document.getElementById('langbtn');
       top.insertBefore(btn, langBtn || document.getElementById('coins2') || null);

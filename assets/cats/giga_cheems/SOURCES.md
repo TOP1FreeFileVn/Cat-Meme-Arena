@@ -13,3 +13,5 @@ thân là ảnh Giga Cat dạng 4 (ảnh AI gigachad cat trên Pinterest), đầ
 (`index.html`, `src/stage3d.js`).
 Rủi ro bản quyền khi làm game: **cao** (theo `../catmeme/docs/risk_assessment.md`: meme Samurai Cheems của nurakid, chó Balltze (Cheems),
 thân từ ảnh gigachad cat; muốn bán thật thì vẽ lại nhân vật mới và đổi tên).
+
+`rig/*.webp` (2026-12-03): các lớp body, arm_l_*, arm_r_* trong `../catmeme/assets/cats/giga_cheems/rig/`, chỉ thu nhỏ; `src/rigs.js` ghép lại theo khớp. Nguồn và rủi ro như trên.

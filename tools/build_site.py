@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "dist"
-FILES = ["index.html", "privacy.html", "_headers"]
+FILES = ["index.html", "privacy.html", "manifest.webmanifest", "sw.js", "_headers"]
 DIRS = ["assets", "models", "src", "vendor"]
 SKIP = {".py", ".md", ".tsv", ".psd", ".blend"}            # notes and sources stay in the repo, not on the site
 

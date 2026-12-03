@@ -14,21 +14,22 @@ const META_KEY = 'catodyssey_meta_v1';
 const REROLL_COST = 10;
 
 const BADGES = [
-  { id: 'sam', vi: 'Hạ Samurai Cheems', en: 'Samurai Slayer', icon: '⚔️' },
-  { id: 'larry', vi: 'Hạ Evil Larry', en: 'Bone Breaker', icon: '💀' },
-  { id: 'ban', vi: 'Hạ Banana Cat', en: 'Tear Tamer', icon: '🍌' },
-  { id: 'giga', vi: 'Hạ Giga Cat', en: 'Giga Crusher', icon: '💪' },
-  { id: 'huh', vi: 'Hạ Huh Cat', en: 'UFO Survivor', icon: '🛸' },
-  { id: 'gch', vi: 'Diệt Giga Cheems', en: 'Giga Cheems Bane', icon: '🔥' },
-  { id: 'clear5', vi: 'Vượt 5 Ải Nhanh', en: 'Quick Run Clear', icon: '⭐' },
-  { id: 'clear10', vi: 'Phá Đảo Odyssey', en: 'Odyssey Champion', icon: '👑' },
+  { id: 'sam', vi: 'Hạ Samurai Cheems', en: 'Samurai Slayer', icon: 'assets/ui/ui_bg_sam.png' },
+  { id: 'larry', vi: 'Hạ Evil Larry', en: 'Bone Breaker', icon: 'assets/ui/ui_bg_larry.png' },
+  { id: 'ban', vi: 'Hạ Banana Cat', en: 'Tear Tamer', icon: 'assets/ui/ui_bg_ban.png' },
+  { id: 'giga', vi: 'Hạ Giga Cat', en: 'Giga Crusher', icon: 'assets/ui/ui_bg_giga.png' },
+  { id: 'huh', vi: 'Hạ Huh Cat', en: 'UFO Survivor', icon: 'assets/ui/ui_bg_huh.png' },
+  { id: 'gch', vi: 'Diệt Giga Cheems', en: 'Giga Cheems Bane', icon: 'assets/ui/ui_bg_gch.png' },
+  { id: 'clear5', vi: 'Vượt 5 Ải Nhanh', en: 'Quick Run Clear', icon: 'assets/ui/ui_bg_clear5.png' },
+  { id: 'clear10', vi: 'Phá Đảo Odyssey', en: 'Odyssey Champion', icon: 'assets/ui/ui_bg_clear10.png' },
 ];
 
 const CSS = `
 #scr-odyssey.on{display:flex;flex-direction:column;gap:12px}
 #scr-odyssey .topbar h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .ody-lobbyrow{display:flex;gap:8px;width:100%}
-.ody-lobbyrow .btn{flex:1;font-size:14px;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ody-lobbyrow .btn{flex:1;font-size:14px;padding:9px 8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ody-lobbyrow .btn img{width:24px;height:24px;object-fit:contain;flex:none}
 .ody-lobbybtn{background:linear-gradient(180deg,#ff9a85,var(--coral))!important;color:#fff!important;text-shadow:0 2px 0 var(--ink)}
 .ody-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#0e3b54;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;color:#fff;font:900 13px var(--head)}
 .ody-strip .pill{background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:2px 8px}
@@ -43,29 +44,36 @@ const CSS = `
 .ody-opp img{width:88px;height:88px;object-fit:contain;flex:none;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 0 #0004)}
 .ody-tag{display:inline-block;font:900 11px var(--head);padding:2px 8px;border-radius:8px;border:2px solid var(--ink);background:var(--gold);text-transform:uppercase;margin-bottom:4px}
 .ody-tag.boss{background:var(--coral);color:#fff}
-.ody-cards{display:grid;grid-template-columns:1fr;gap:10px}
-.ody-card{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .1s}
+.ody-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ody-card{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 6px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .1s}
 .ody-card:hover{transform:translateY(-2px)}.ody-card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ody-card img{width:64px;height:64px;object-fit:contain}
 .ody-card.rare{background:linear-gradient(180deg,#fff9df,#f7e7a8)}
 .ody-card.skill{background:linear-gradient(180deg,#e6f9ff,#c5ecfa)}
 .ody-card.curse{background:linear-gradient(180deg,#ffe4e1,#f8b8b0);border-color:#5a1414}
+.ody-card b{font:900 13px var(--head);color:var(--ink);line-height:1.15}
+.ody-card .statpill{font:900 11px var(--head);padding:2px 7px;border-radius:8px;border:2px solid var(--ink);background:var(--gold);color:var(--ink);white-space:nowrap}
+.ody-card.curse .statpill{background:var(--coral);color:#fff}
+.ody-card small{font:800 10px var(--head);text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
 .ody-card.curse small{color:#8c1d18}
-.ody-chip.curse{background:#ffd7d2;color:#6e1414}
-.ody-mode.purg{grid-column:1/-1;background:linear-gradient(180deg,#ff8c7a,#e8523f);color:#fff}
-.ody-mode.purg span{color:#fff0ed}
-.ody-card b{font:900 16px var(--head);color:var(--ink)}
-.ody-card span{font:600 13px system-ui;color:#2c3e4f}
-.ody-card small{font:800 10px var(--head);text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
 .ody-owned{display:flex;flex-wrap:wrap;gap:6px}
-.ody-chip{font:800 12px system-ui;padding:4px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff8dc;color:var(--ink)}
+.ody-chip{display:inline-flex;align-items:center;gap:4px;font:800 12px system-ui;padding:3px 8px 3px 4px;border-radius:999px;border:2px solid var(--ink);background:#fff8dc;color:var(--ink)}
+.ody-chip img{width:20px;height:20px;object-fit:contain}
 .ody-chip.skill{background:#d7f4ff}
+.ody-chip.curse{background:#ffd7d2;color:#6e1414}
 .ody-badges{display:flex;flex-wrap:wrap;gap:6px}
-.ody-badge{font:800 12px system-ui;padding:5px 9px;border-radius:10px;border:2px solid var(--ink);background:var(--gold);color:var(--ink)}
-.ody-badge.lock{background:#123d56;color:#7ca4bc;border-color:#0b2333;opacity:.7}
+.ody-badge{display:inline-flex;align-items:center;gap:5px;font:800 12px system-ui;padding:4px 9px 4px 5px;border-radius:10px;border:2px solid var(--ink);background:var(--gold);color:var(--ink)}
+.ody-badge img{width:22px;height:22px;object-fit:contain;flex:none}
+.ody-badge.lock{background:#123d56;color:#7ca4bc;border-color:#0b2333;opacity:.75}
+.ody-badge.lock img{filter:grayscale(.65) opacity(.8)}
 .ody-modegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ody-mode{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 5px 0 var(--ink);cursor:pointer;text-align:left}
+.ody-mode{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;padding:12px 10px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.ody-mode img{width:54px;height:54px;object-fit:contain}
 .ody-mode.main{background:linear-gradient(180deg,#ffe07d,var(--gold))}
-.ody-mode b{font:900 17px var(--head)}.ody-mode span{font:600 12px system-ui;color:#2d4050}
+.ody-mode.purg{grid-column:1/-1;flex-direction:row;text-align:left;gap:12px;background:linear-gradient(180deg,#ff8c7a,#e8523f);color:#fff}
+.ody-mode.purg img{width:56px;height:56px;flex:none;background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;padding:4px;box-sizing:border-box}
+.ody-mode b{font:900 16px var(--head)}.ody-mode span{font:800 12px system-ui;color:#2d4050}
+.ody-mode.purg span{color:#fff0ed}
 #ody-arena-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;background:#0e3b54;color:#fff;font:900 12px var(--head)}
 #ody-arena-bar[hidden]{display:none!important}
 @media(min-width:920px){
@@ -228,14 +236,17 @@ export function initOdyssey(ctx) {
 
   function curseLabel(id) {
     const c = CURSE_BY_ID[id];
-    if (!c) return { n: id, d: '', bonus: 0 };
+    if (!c) return { n: id, d: '', stat: '', icon: 'assets/ui/ui_md_purgatory.png', bonus: 0 };
     const en = getLang() === 'en';
-    return { n: en ? c.enN : c.n, d: en ? c.enD : c.d, bonus: Math.round((c.bonus || 0) * 100) };
+    return { n: en ? c.enN : c.n, d: en ? c.enD : c.d, stat: en ? c.enStat : c.stat, icon: c.icon, bonus: Math.round((c.bonus || 0) * 100) };
   }
 
   function ownedCursesHtml(curses) {
     if (!curses || !curses.length) return '';
-    return curses.map(id => `<span class="ody-chip curse">🔥 ${curseLabel(id).n}</span>`).join('');
+    return curses.map(id => {
+      const c = curseLabel(id);
+      return `<span class="ody-chip curse"><img src="${c.icon}" alt="">${c.n}</span>`;
+    }).join('');
   }
 
   // Create Odyssey screen
@@ -287,32 +298,31 @@ export function initOdyssey(ctx) {
   function updateLobbyBtn() {
     if (!lobbyBtn) return;
     const en = getLang() === 'en';
-    if (RUN && (RUN.phase === 'map' || RUN.phase === 'shop')) {
+    const ic = '<img src="assets/ui/ui_md_odyssey.png" alt="" draggable="false">';
+    if (RUN && (RUN.phase === 'map' || RUN.phase === 'shop' || RUN.phase === 'curse')) {
       const h = '♥'.repeat(Math.max(0, RUN.hearts));
-      lobbyBtn.textContent = en
-        ? `Odyssey · Stg ${RUN.stage + 1}/${RUN.stages.length} ${h}`
-        : `Hành trình · Ải ${RUN.stage + 1}/${RUN.stages.length} ${h}`;
+      lobbyBtn.innerHTML = `${ic}<span>${en ? `Odyssey ${RUN.stage + 1}/${RUN.stages.length} ${h}` : `Hành trình ${RUN.stage + 1}/${RUN.stages.length} ${h}`}</span>`;
     } else {
-      lobbyBtn.textContent = en ? 'Cat Odyssey' : 'Hành trình mèo';
+      lobbyBtn.innerHTML = `${ic}<span>${en ? 'Odyssey' : 'Hành trình'}</span>`;
     }
   }
 
   function cardLabel(id) {
     const c = CARD_BY_ID[id];
-    if (!c) return { n: id, d: '', group: 'core', rarity: 'common' };
+    if (!c) return { n: id, d: '', stat: '', icon: 'assets/ui/ui_bf_hp.png', group: 'core', rarity: 'common' };
     const en = getLang() === 'en';
-    return { n: en ? c.enN : c.n, d: en ? c.enD : c.d, group: c.group, rarity: c.rarity };
+    return { n: en ? c.enN : c.n, d: en ? c.enD : c.d, stat: en ? c.enStat : c.stat, icon: c.icon, group: c.group, rarity: c.rarity };
   }
 
   function ownedChipsHtml(cards) {
     if (!cards || !cards.length) {
-      return `<span class="note">${getLang() === 'en' ? 'No mutation cards yet.' : 'Chưa có thẻ đột biến nào.'}</span>`;
+      return `<span class="note">${getLang() === 'en' ? 'None' : 'Chưa có'}</span>`;
     }
     const counts = new Map();
     for (const id of cards) counts.set(id, (counts.get(id) || 0) + 1);
     return [...counts.entries()].map(([id, n]) => {
       const c = cardLabel(id);
-      return `<span class="ody-chip ${c.group === 'skill' ? 'skill' : ''}">${c.n}${n > 1 ? ' ×' + n : ''}</span>`;
+      return `<span class="ody-chip ${c.group === 'skill' ? 'skill' : ''}"><img src="${c.icon}" alt="">${c.n}${n > 1 ? ' ×' + n : ''}</span>`;
     }).join('');
   }
 
@@ -320,7 +330,7 @@ export function initOdyssey(ctx) {
     const en = getLang() === 'en';
     return BADGES.map(b => {
       const has = META.badges.includes(b.id);
-      return `<span class="ody-badge ${has ? '' : 'lock'}">${b.icon} ${en ? b.en : b.vi}</span>`;
+      return `<span class="ody-badge ${has ? '' : 'lock'}"><img src="${b.icon}" alt="" draggable="false"><span>${en ? b.en : b.vi}</span></span>`;
     }).join('');
   }
 
@@ -335,7 +345,7 @@ export function initOdyssey(ctx) {
     if (!RUN || RUN.phase === 'win' || RUN.phase === 'lose') {
       const finished = RUN && (RUN.phase === 'win' || RUN.phase === 'lose');
       const hasCat = !!(ST.cat && ST.cfg);
-      const catName = hasCat ? ST.name : (en ? 'No cat selected (will use Samurai Cheems trial)' : 'Chưa chọn mèo (sẽ dùng thử Samurai Cheems)');
+      const catName = hasCat ? ST.name : (en ? 'Trial: Samurai Cheems' : 'Dùng thử: Samurai Cheems');
       body.innerHTML = `
         <div class="ody-col1">
           ${finished ? `
@@ -346,25 +356,26 @@ export function initOdyssey(ctx) {
                 : `Đạt Ải ${Math.min(RUN.stage + (RUN.phase === 'win' ? 0 : 1), RUN.stages.length)}/${RUN.stages.length} · Nhận +${RUN.coinsEarned || 0} xu · ${RUN.cards.length} thẻ đột biến`}</p>
               <div class="ody-owned">${ownedChipsHtml(RUN.cards)}</div>
             </div>` : ''}
-          <div class="panel">
-            <b class="title" style="font-size:15px;text-transform:uppercase">${en ? 'Your Fighter' : 'Đấu sĩ tham gia'}</b>
-            <p style="margin:6px 0 8px;font:800 15px var(--head)">${catName.replace(/[<>&]/g, '')}</p>
-            <p class="note" style="margin:0">${en
-              ? `Start with 2 Hearts · Daily tickets: ${getProg ? getProg().odyTicketsLeft() : 3}/3. Beat stages to draft Mutation Cards and take down Giga Cheems!`
-              : `Khởi đầu với 2 Tim · Vé hôm nay: ${getProg ? getProg().odyTicketsLeft() : 3}/3. Thắng mỗi ải chọn Thẻ Đột Biến để hạ Đại Boss Giga Cheems!`}</p>
+          <div class="ody-strip">
+            <span class="pill gold">${catName.replace(/[<>&]/g, '')}</span>
+            <span class="pill hearts">♥♥</span>
+            <span class="pill" style="margin-left:auto">${en ? 'Tickets' : 'Vé'} ${getProg ? getProg().odyTicketsLeft() : 3}/3</span>
           </div>
           <div class="ody-modegrid">
             <button class="ody-mode main" id="ody-start10" type="button">
-              <b>${en ? '10 Stages (Full)' : 'Hành trình 10 ải'}</b>
-              <span>${en ? 'Draft opening buff · +120 clear bonus' : 'Chọn Buff ngay từ ải 1 · Thưởng +120 xu'}</span>
+              <img src="assets/ui/ui_md_odyssey.png" alt="" draggable="false">
+              <b>${en ? '10 Stages' : '10 Ải Chuẩn'}</b>
+              <span>+120 ${en ? 'coins' : 'xu'}</span>
             </button>
             <button class="ody-mode" id="ody-start5" type="button">
-              <b>${en ? '5 Stages (Quick)' : 'Thử nhanh 5 ải'}</b>
-              <span>${en ? 'Fast 3-min Boss rush · +60 clear bonus' : 'Đánh nhanh 3 phút · Thưởng +60 xu'}</span>
+              <img src="assets/ui/ui_md_quick.png" alt="" draggable="false">
+              <b>${en ? '5 Stages' : '5 Ải Nhanh'}</b>
+              <span>+60 ${en ? 'coins' : 'xu'}</span>
             </button>
             <button class="ody-mode purg" id="ody-startpurg" type="button">
-              <b>🔥 ${en ? 'Purgatory (Buffs + Curses)' : 'Luyện Ngục (Chọn Buff + Lời Nguyền)'}</b>
-              <span>${en ? 'Pick enemy & arena curses (Meteor Rain, Super Bounce...) for up to 2.5x coin rewards!' : 'Tự chọn Lời Nguyền cho địch & sân đấu (Thiên thạch, Siêu nảy...) để nhân thưởng tới x2,5 xu!'}</span>
+              <img src="assets/ui/ui_md_purgatory.png" alt="" draggable="false">
+              <div><b>${en ? 'Purgatory' : 'Luyện Ngục'}</b>
+              <span style="display:block;margin-top:2px">${en ? 'Buffs + Curses · Up to ×2.5 coins' : 'Chọn Buff + Lời Nguyền · Thưởng tới ×2,5 xu'}</span></div>
             </button>
           </div>
         </div>
@@ -391,7 +402,8 @@ export function initOdyssey(ctx) {
     const heartsStr = '♥'.repeat(RUN.hearts) + '♡'.repeat(Math.max(0, RUN.maxHearts - RUN.hearts));
     const trackHtml = RUN.stages.map((s, i) => {
       const cls = ['ody-node', i < RUN.stage ? 'done' : i === RUN.stage ? 'cur' : '', s.boss ? 'boss' : ''].filter(Boolean).join(' ');
-      return `<div class="${cls}" title="${en ? 'Stage' : 'Ải'} ${i + 1}">${i < RUN.stage ? '✓' : s.boss ? '👑' : (i + 1)}</div>`;
+      const inner = i < RUN.stage ? '✓' : s.boss ? '<img src="assets/ui/ui_bg_clear10.png" alt="" style="width:18px;height:18px;object-fit:contain">' : (i + 1);
+      return `<div class="${cls}" title="${en ? 'Stage' : 'Ải'} ${i + 1}">${inner}</div>`;
     }).join('');
 
     if (RUN.phase === 'curse') {
@@ -405,19 +417,20 @@ export function initOdyssey(ctx) {
         </div>
         <div class="ody-track">${trackHtml}</div>
         <div class="ody-col1" style="grid-column:1/-1">
-          <h3 style="margin:0;color:#ffb4a8">🔥 ${en ? 'Choose 1 Purgatory Curse (Buff Enemy / Arena)' : 'Chọn 1 Lời Nguyền Luyện Ngục (Tăng thưởng xu)'}</h3>
+          <h3 style="margin:0;color:#ffb4a8">${en ? 'Pick 1 Curse' : 'Chọn 1 Lời Nguyền'}</h3>
           <div class="ody-cards" id="ody-curse-offer">
             ${offer.map((id, idx) => {
               const c = curseLabel(id);
-              return `<button class="ody-card curse" type="button" data-cpick="${idx}">
-                <small>🔥 ${en ? `CURSE · +${c.bonus}% COINS` : `LỜI NGUYỀN · +${c.bonus}% XU`}</small>
+              return `<button class="ody-card curse" type="button" data-cpick="${idx}" title="${c.d}">
+                <small>+${c.bonus}% ${en ? 'COINS' : 'XU'}</small>
+                <img src="${c.icon}" alt="" draggable="false">
                 <b>${c.n}</b>
-                <span>${c.d}</span>
+                <span class="statpill">${c.stat}</span>
               </button>`;
             }).join('')}
           </div>
           <div class="panel">
-            <b class="title" style="font-size:13px;text-transform:uppercase">${en ? 'Active Buffs & Curses' : 'Buff & Lời Nguyền đang có'}</b>
+            <b class="title" style="font-size:12px;text-transform:uppercase">${en ? 'Active' : 'Đang có'}</b>
             <div class="ody-owned" style="margin-top:6px">${ownedChipsHtml(RUN.cards)}${ownedCursesHtml(RUN.curses)}</div>
           </div>
         </div>
@@ -451,11 +464,12 @@ export function initOdyssey(ctx) {
           <div class="ody-cards" id="ody-offer">
             ${offer.map((id, idx) => {
               const c = cardLabel(id);
-              const tag = c.group === 'skill' ? (en ? 'SKILL MUTATION' : 'ĐỘT BIẾN CHIÊU') : (c.rarity === 'rare' ? (en ? 'RARE' : 'HIẾM') : (en ? 'CORE' : 'CƠ BẢN'));
-              return `<button class="ody-card ${c.group === 'skill' ? 'skill' : c.rarity}" type="button" data-pick="${idx}">
+              const tag = c.group === 'skill' ? (en ? 'SKILL' : 'CHIÊU') : (c.rarity === 'rare' ? (en ? 'RARE' : 'HIẾM') : 'BUFF');
+              return `<button class="ody-card ${c.group === 'skill' ? 'skill' : c.rarity}" type="button" data-pick="${idx}" title="${c.d}">
                 <small>${tag}</small>
+                <img src="${c.icon}" alt="" draggable="false">
                 <b>${c.n}</b>
-                <span>${c.d}</span>
+                <span class="statpill">${c.stat}</span>
               </button>`;
             }).join('')}
           </div>
@@ -500,13 +514,13 @@ export function initOdyssey(ctx) {
           </div>
         </div>
         <button class="btn primary xl playbtn" id="ody-fight" type="button">
-          <img src="assets/ui/nav_fight.png" alt="" draggable="false"><span>${en ? `Fight Stage ${RUN.stage + 1}` : `Đấu Ải ${RUN.stage + 1}`}</span>
+          <img src="assets/ui/ui_md_duel.png" alt="" draggable="false"><span>${en ? `Fight Stage ${RUN.stage + 1}` : `Đấu Ải ${RUN.stage + 1}`}</span>
         </button>
         ${!ST.isPreset && ST.cat ? `<button class="btn" id="ody-edit" type="button">${en ? 'Edit Cat Build (Workshop)' : 'Chỉnh build mèo (Xưởng)'}</button>` : ''}
       </div>
       <div class="ody-col2">
         <div class="panel">
-          <b class="title" style="font-size:14px;text-transform:uppercase">${en ? 'Active Buffs & Curses' : 'Thẻ đột biến & Lời nguyền'} (${RUN.cards.length}${(RUN.curses && RUN.curses.length) ? ' · 🔥' + RUN.curses.length : ''})</b>
+          <b class="title" style="font-size:14px;text-transform:uppercase">${en ? 'Active Buffs & Curses' : 'Thẻ đột biến & Lời nguyền'} (${RUN.cards.length}${(RUN.curses && RUN.curses.length) ? ' · <img src="assets/ui/ui_md_purgatory.png" alt="" style="width:15px;height:15px;vertical-align:-2px"> ' + RUN.curses.length : ''})</b>
           <div class="ody-owned" style="margin-top:8px">${ownedChipsHtml(RUN.cards)}${ownedCursesHtml(RUN.curses)}</div>
         </div>
       </div>

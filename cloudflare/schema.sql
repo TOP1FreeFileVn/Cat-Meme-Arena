@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS cats (
   drawn INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS cats_state ON cats (state, time);
+-- players' reports of approved cats; one per address per cat, 3 of them send the cat back to review (api/report)
+CREATE TABLE IF NOT EXISTS reports (cat_id TEXT NOT NULL, who TEXT NOT NULL, reason TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (cat_id, who));
 CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, t INTEGER NOT NULL);   -- submissions per address in the last hour
 CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, t);
 

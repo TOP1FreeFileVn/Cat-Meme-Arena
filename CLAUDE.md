@@ -49,6 +49,8 @@ Không chạy `wrangler pages dev/deploy` thẳng trong thư mục OneDrive này
 - 2026-11-30: "muốn vác mèo đánh online phải duyệt". Đấu trên máy mình thì tự do và không gửi gì đi. Đấu online (đấu với mèo của
   người chơi khác, người khác thấy ảnh mình) chỉ được sau khi chủ dự án duyệt ảnh, tên và câu gáy. Đổi một trong ba thứ đó thì
   phải duyệt lại. Chỉ số, chiêu, dáng vẻ đổi tự do. Mèo có sẵn không gửi duyệt được. Ảnh chưa duyệt không ai khác xem được.
+  2026-12-03: "cho đấu online thì dùng cả mèo mình có sẵn": mèo có sẵn đấu online ngay (gặp mèo đã duyệt của người khác), không cần duyệt,
+  không gửi gì lên. Phụ kiện: "nên cho mình tự setup vì máy tự set up không chuẩn" → người chơi tự đặt (kéo, đổi cỡ, xoay, lật) ở tab Dáng vẻ.
 
 - 2026-11-30: "mấy mèo cố định không được sửa, kĩ năng máu nó phải giống dự án gốc". Mèo có sẵn (Pop Cat, Black Cat Clapping, Giga
   Cat) dùng đúng máu, tốc độ, kích thước và chiêu của `../catmeme` (đọc `fighters/<mèo>.tres` và `scripts/skills/*.gd`, đổi độ dài theo
@@ -74,7 +76,7 @@ Không chạy `wrangler pages dev/deploy` thẳng trong thư mục OneDrive này
 ## Kế hoạch
 
 Chiến lược, thứ tự các bước, điều kiện xong và nhật ký ở `docs/ROADMAP.md`. Làm xong bước nào thì cập nhật trạng thái và
-nhật ký ở đó. Trước khi báo xong: `python tools/smoke_test.py` (thêm `--mobile` để giả lập điện thoại).
+nhật ký ở đó. Trước khi báo xong: `python tools/check_syntax.py` rồi `python tools/smoke_test.py` (thêm `--mobile` để giả lập điện thoại).
 
 ## Quy tắc
 

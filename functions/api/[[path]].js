@@ -18,12 +18,12 @@ function same(a, b) {            // constant-time string compare
   a = String(a || ''); b = String(b || ''); if (!a || a.length !== b.length) return false;
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0;
 }
-import { isAdmin } from '../../cloudflare/lib.js';
+import { isAdmin, sha256, limited, sameOrigin } from '../../cloudflare/lib.js';
 
 function cleanLook(look) {
   look = look && typeof look === 'object' ? look : {};
   const num = (v, lo, hi, d) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
-  const acc = (Array.isArray(look.acc) ? look.acc : []).slice(0, 2).filter(a => a && ACCS.has(a.id)).map(a => ({ id: a.id, dx: num(a.dx, -.4, .4, 0), dy: num(a.dy, -.3, .3, 0), s: num(a.s, .5, 2.2, 1) }));
+  const acc = (Array.isArray(look.acc) ? look.acc : []).slice(0, 2).filter(a => a && ACCS.has(a.id)).map(a => ({ id: a.id, dx: num(a.dx, -.7, .7, 0), dy: num(a.dy, -.6, 1, 0), s: num(a.s, .3, 3, 1), r: num(a.r, -3.1416, 3.1416, 0), f: a.f === true }));
   return { rim: RIMS.has(look.rim) ? look.rim : 'white', aura: AURAS.has(look.aura) ? look.aura : 'none', acc };
 }
 const row = r => r && { ...r, look: JSON.parse(r.look || '{}'), drawn: !!r.drawn };
@@ -52,7 +52,7 @@ export async function onRequest({ request: req, env }) {
       if (!(await isAdmin(req, env))) return json({ error: 'forbidden' }, 403);
       const { results: c } = await db.prepare('SELECT state, COUNT(*) n FROM cats GROUP BY state').all();
       const counts = { pending: 0, approved: 0, rejected: 0 }; for (const x of c) counts[x.state] = x.n;
-      const { results } = await db.prepare('SELECT id, name, say, code, look, state, reason, time, drawn FROM cats WHERE state = ? ORDER BY time').bind(url.searchParams.get('state') || 'pending').all();
+      const { results } = await db.prepare(`SELECT id, name, say, code, look, state, reason, time, drawn, (SELECT GROUP_CONCAT(r.reason, ' · ') FROM reports r WHERE r.cat_id = cats.id) reports FROM cats WHERE state = ? ORDER BY time`).bind(url.searchParams.get('state') || 'pending').all();
       return json({ reasons: REASONS, counts, items: results.map(row) });
     }
     const m = p.match(/^\/api\/img\/([0-9a-f]{10})\.png$/);
@@ -87,6 +87,16 @@ export async function onRequest({ request: req, env }) {
       db.prepare('INSERT INTO hits (ip, t) VALUES (?, ?)').bind(ip, now)]);
     return json({ id, key, state: 'pending' });
   }
+  if (p === '/api/report') {            // a player reports an approved cat; the address is kept only as a hash
+    if (!sameOrigin(req)) return json({ error: 'forbidden' }, 403);
+    const ip = req.headers.get('CF-Connecting-IP') || 'local', id = String(d.id || ''); if (!ID.test(id)) return json({ error: 'not found' }, 404);
+    if (await limited(db, 'report:' + ip, 20)) return json({ error: 'Báo cáo quá nhiều lần. Thử lại sau.' }, 429);
+    const r = await db.prepare("SELECT id FROM cats WHERE id = ? AND state = 'approved'").bind(id).first(); if (!r) return json({ error: 'not found' }, 404);
+    await db.prepare('INSERT OR IGNORE INTO reports (cat_id, who, reason, t) VALUES (?, ?, ?, ?)').bind(id, await sha256(id + ip), String(d.reason || '').slice(0, 60), Math.floor(Date.now() / 1000)).run();
+    const n = (await db.prepare('SELECT COUNT(*) n FROM reports WHERE cat_id = ?').bind(id).first()).n;
+    if (n >= 3) await db.prepare("UPDATE cats SET state = 'pending' WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
   if (p === '/api/update') {
     const r = await db.prepare('SELECT key, state FROM cats WHERE id = ?').bind(String(d.id || '')).first();
     if (!r || !same(d.key, r.key)) return json({ error: 'not found' }, 404);
@@ -100,7 +110,8 @@ export async function onRequest({ request: req, env }) {
     const id = String(d.id || ''); if (!ID.test(id)) return json({ error: 'not found' }, 404);
     const r = await db.prepare('SELECT id FROM cats WHERE id = ?').bind(id).first();
     if (!r) return json({ error: 'not found' }, 404);
-    if (p.endsWith('delete')) { await env.PHOTOS.delete(id + '.png'); await db.prepare('DELETE FROM cats WHERE id = ?').bind(id).run(); return json({ deleted: id }); }
+    if (p.endsWith('delete')) { await env.PHOTOS.delete(id + '.png'); await db.batch([db.prepare('DELETE FROM cats WHERE id = ?').bind(id), db.prepare('DELETE FROM reports WHERE cat_id = ?').bind(id)]); return json({ deleted: id }); }
+    await db.prepare('DELETE FROM reports WHERE cat_id = ?').bind(id).run();            // reviewed again: old reports no longer count
     const ok = d.ok === true, state = ok ? 'approved' : 'rejected';
     await db.prepare('UPDATE cats SET state = ?, reason = ? WHERE id = ?').bind(state, ok ? '' : String(d.reason || '').slice(0, 80), id).run();
     return json({ state });

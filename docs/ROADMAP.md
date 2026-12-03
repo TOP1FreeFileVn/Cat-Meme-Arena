@@ -536,3 +536,49 @@ Trước: chỉ tính khi thả thanh trượt, hiện màn chờ "Đang cân l�
 - Tỉ lệ thắng đo dần (nhường máy sau mỗi trận); ảnh mèo chỉ mã hoá PNG một lần cho mỗi ảnh.
 Kiểm tra `tools/live_stats_test.py` (kéo chuột thật): máy tính: 2 thanh kia đổi theo 17/25 bước, số đổi cả 25 bước, việc dài nhất 98 ms, lực chiến cuối trong
 950..1050; giả lập điện thoại (CPU chậm 4 lần): việc dài nhất 222 ms. Smoke test máy tính qua; điện thoại qua mọi bước trừ giải mã tiếng (24/70) lúc máy bận.
+
+### Tự đặt phụ kiện, đấu online bằng mèo có sẵn, 2026-12-03
+
+Chủ dự án: "cái icon gắn với mèo thì nên cho mình tự setup vì máy tự set up không chuẩn với lại cho đấu online thì dùng cả mèo mình có sẵn".
+- Phụ kiện: ba thanh trượt (ngang, dọc, cỡ, phạm vi hẹp) thay bằng khung đặt trực tiếp trên hình mèo ở tab Dáng vẻ: kéo phụ kiện để đặt, kéo góc vàng
+  đổi cỡ, kéo núm tròn xoay, nút Lật / Đặt lại / Bỏ; bấm phụ kiện kia để chọn nó. Thêm góc xoay `r` và lật `f`; phạm vi dx -0,7..0,7, dy -0,6..1,
+  cỡ 0,3..3 (đặt được ra ngoài viền mèo); khung ảnh mèo tự nới vừa đủ chứa phụ kiện. Cùng bộ kẹp ở game (`accClean`), `tools/serve.py` và
+  `functions/api/[[path]].js`. Lệnh `adjust_acc` nhận thêm r, f, reset.
+- Đấu online: mèo có sẵn đấu ngay với mèo đã duyệt của người khác, không duyệt, không gửi gì lên (lệnh `online_fight`, nút Online không bị tắt nữa).
+- `tools/serve.py`: hàng chờ kết nối 5 → 256. Hàng chờ mặc định từ chối kết nối khi trang tải ~200 file cùng lúc, đó là nguyên nhân các lỗi chập chờn
+  trong kiểm tra mấy ngày qua ("network error", thiếu tiếng, không tải được module three.js, link thách đấu không hiện). Sau khi sửa: smoke test máy tính
+  và điện thoại qua (70/70 tiếng).
+- Mới: `tools/check_syntax.py` (kiểm tra cú pháp mọi script, kể cả script trong index.html), `tools/acc_online_test.py` (kéo chuột thật để đặt, đổi cỡ,
+  lật, đặt lại phụ kiện; mèo có sẵn đấu online với một mèo thử đã duyệt rồi xoá nó). Cả hai qua.
+
+### Bù động tác còn thiếu của mèo có sẵn, 2026-12-03
+
+Chủ dự án: "anm hay skill bạn chuyển thể từ game gốc sang nó đang chưa đủ như con cheem có rút kiếm hay gì đó vài con nó chưa đủ". Soát cả 11 con với
+`../catmeme`; luật trận đã đủ, thiếu phần hình. Các dòng "khác bản gốc" cũ ở trên về rig, khăn, đầu lâu, 0,9 giây GIGACHAD không còn đúng.
+- **Samurai Cheems, Giga Cheems**: `src/rigs.js` chép bộ khớp của `samurai_cheems_fx.gd` và `giga_cheems_view.gd` (số gốc), vẽ lại con mèo từ các lớp
+  hình gốc mỗi khung (`assets/cats/<mèo>/rig/`, xuất bằng `rig_layers()` trong `tools/build_cat_frames.py`). Samurai: kiếm trượt khỏi bao, bao mờ đi, thụt
+  lùi lấy đà, lao theo nhát chém, tra kiếm, nón rơi khi hoá lửa, vệt chém lưỡi liềm (thay dấu cào và dải trắng). Giga Cheems: rút kiếm ở hông, vung theo
+  vai / khuỷu / cổ tay, xoay người, lộn nhào nhấc khỏi sàn, lưỡi kiếm cháy, vệt lửa theo đúng đường mũi kiếm. Vệt chém là tứ giác màu: three.js `GL.quads`,
+  bản 2D tô bằng canvas.
+- **Giga Cat**: thanh tiến hoá 4 nấc; lên GIGACHAD dừng hình đen trắng 2,4 s như bản gốc (trước là 0,9 s).
+- **Ninja Cat**: khăn quàng, mắt sáng khi ám kích, đầu lâu khi phát độc, giọt mồ hôi khi hở sườn. **Evil Larry**: vòng triệu hồi, xương vung tay chân, la hét khi
+  bị ném, mắt chéo khi cắm đầu.
+- Còn thiếu so với gốc: Samurai không có ảo ảnh lúc lướt và tia loé trên lưỡi kiếm (quy tắc không bóng); Giga Cheems lúc biến mất vẫn hiện thanh máu;
+  vệt nước nối vũng của Banana; bàn điều khiển trong phòng đĩa bay của Huh; tiếng không rõ nguồn. "Bắt Tay" của Clap mặc định tắt ở bản gốc nên không mang sang.
+- Kiểm tra: `python tools/rig_test.py [mèo] [--2d]` chụp từng khoảnh khắc của chiêu vào `out/rig/`. GPU tích hợp: Pop / Clap 131 khung/giây, Samurai / Clap 107,
+  Giga Cheems / Samurai 71. Chói nhất 1,2%. Smoke test qua.
+
+### Chuyển hướng sang app Android, 2026-12-03
+
+Chủ dự án: "dùng tài khoản viện đăng app... làm web ít lợi nhuận"; "ăn chia doanh thu nhưng tôi phải xong game". Ngừng làm tính năng riêng cho web; app dùng lại
+game này và máy chủ Cloudflare. Cần văn bản của viện trước khi đăng (đồng ý đăng, game thuộc về chủ dự án, cách chia tiền).
+
+Danh sách để xong bản đăng store:
+- [x] Cài được như ứng dụng, chạy toàn màn hình, mở lại và đấu được khi mất mạng (`manifest.webmanifest`, `sw.js`, `assets/app/`). Máy thử: thêm `?sw=1`.
+- [x] Báo cáo và chặn mèo của người khác (Google Play đòi với nội dung người dùng gửi): 3 người báo thì mèo rời online, quay lại hàng chờ duyệt kèm lý do.
+      `tools/report_test.py`. Bảng mới `reports`: chạy `schema.sql --remote` TRƯỚC khi deploy, không thì trang duyệt lỗi.
+- [ ] Đóng gói Android và thử trên điện thoại thật (máy chưa có JDK / Android SDK; chờ chủ dự án đồng ý cài và nhận giấy phép SDK).
+- [ ] Bản store tắt mèo rủi ro cao (`HIDE_RISK`), đủ chơi với mèo còn lại và mèo tự làm.
+- [ ] Mua xu bằng Google Play Billing; xu do máy chủ giữ (hiện sửa được trong trình duyệt).
+- [ ] Điền tên người vận hành và email vào `privacy.html`; trang điều khoản.
+- [ ] Các chế độ chơi của phiên song song: chốt chế độ nào vào bản đầu.

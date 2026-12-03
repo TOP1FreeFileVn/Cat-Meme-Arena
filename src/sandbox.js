@@ -38,10 +38,13 @@ const CSS = `
 .sb-lobbybtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
 .sb-mods{display:flex;flex-direction:column;gap:8px}
 .sb-mods summary{cursor:pointer;font:900 13px var(--head);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
-.sb-modchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.sb-mchip{font:800 11px system-ui;padding:5px 9px;border-radius:999px;border:2px solid var(--ink);background:#fffaf0;color:var(--ink);cursor:pointer;user-select:none}
-.sb-mchip.on{background:var(--gold)}
-.sb-mchip.curse.on{background:#ff8c7a;color:#fff}
+.sb-modchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.sb-mchip{display:flex;flex-direction:column;align-items:center;gap:3px;font:900 10px var(--head);padding:6px 4px;border-radius:12px;border:2px solid var(--ink);background:#fffaf0;color:var(--ink);cursor:pointer;user-select:none;text-align:center;line-height:1.1}
+.sb-mchip img{width:38px;height:38px;object-fit:contain}
+.sb-mchip small{font:800 9px system-ui;color:var(--mut)}
+.sb-mchip.on{background:var(--gold);box-shadow:0 3px 0 var(--ink);transform:translateY(-1px)}
+.sb-mchip.curse.on{background:#ff8c7a;color:#fff;box-shadow:0 3px 0 var(--ink);transform:translateY(-1px)}
+.sb-mchip.curse.on small{color:#fff0ed}
 @media(min-width:920px){
   #scr-sandbox.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,1fr);gap:14px 24px;align-items:start}
   #scr-sandbox .topbar{grid-column:1/-1}
@@ -186,7 +189,7 @@ export function initSandbox(ctx) {
         <button class="btn" id="sb-sim10" type="button">Đấu 10 trận</button>
       </div>
       <button class="btn primary xl playbtn" id="sb-fight" type="button">
-        <img src="assets/ui/nav_fight.png" alt="" draggable="false"><span>Đấu ngay</span>
+        <img src="assets/ui/ui_md_duel.png" alt="" draggable="false"><span>Đấu ngay</span>
       </button>
       <div class="panel sb-sim" id="sb-simbox" hidden>
         <div class="sb-simrow"><span id="sb-s-left"></span><span id="sb-s-right"></span></div>
@@ -219,7 +222,7 @@ export function initSandbox(ctx) {
     btn.id = 'lobbysandbox';
     btn.type = 'button';
     btn.className = 'btn ghost sb-lobbybtn';
-    btn.textContent = 'Kèo tự do (X vs Y)';
+    btn.innerHTML = '<img src="assets/ui/ui_md_sandbox.png" alt="" draggable="false"><span>Kèo tự do</span>';
     btn.onclick = () => openSandbox();
     codebox.parentNode.insertBefore(btn, codebox);
   }
@@ -308,13 +311,13 @@ export function initSandbox(ctx) {
     const mb = $('sb-modsbody');
     mb.innerHTML = `
       <div class="sb-modchips">
-        ${coreCards.map(c => `<button class="sb-mchip ${sideCards.includes(c.id) ? 'on' : ''}" type="button" data-sb-card="${c.id}" title="${en ? c.enD : c.d}">${en ? c.enN : c.n}</button>`).join('')}
+        ${coreCards.map(c => `<button class="sb-mchip ${sideCards.includes(c.id) ? 'on' : ''}" type="button" data-sb-card="${c.id}" title="${en ? c.enD : c.d}"><img src="${c.icon}" alt="" draggable="false"><span>${en ? c.enN : c.n}</span><small>${en ? c.enStat : c.stat}</small></button>`).join('')}
       </div>
-      <p class="note" style="margin:8px 0 2px;font-weight:800">🔥 ${en ? 'Arena & Purgatory Curses:' : 'Lời Nguyền Sân & Địch:'}</p>
+      <p class="note" style="margin:8px 0 2px;font-weight:900">${en ? 'Purgatory Curses' : 'Lời Nguyền'}</p>
       <div class="sb-modchips">
-        ${PURGATORY_CURSES.map(c => `<button class="sb-mchip curse ${SB.curses.includes(c.id) ? 'on' : ''}" type="button" data-sb-curse="${c.id}" title="${en ? c.enD : c.d}">${en ? c.enN : c.n}</button>`).join('')}
+        ${PURGATORY_CURSES.map(c => `<button class="sb-mchip curse ${SB.curses.includes(c.id) ? 'on' : ''}" type="button" data-sb-curse="${c.id}" title="${en ? c.enD : c.d}"><img src="${c.icon}" alt="" draggable="false"><span>${en ? c.enN : c.n}</span><small>${en ? c.enStat : c.stat}</small></button>`).join('')}
       </div>
-      ${totalMods ? `<button class="btn" id="sb-modsclear" type="button" style="margin-top:8px;font-size:12px;padding:5px 10px">${en ? 'Clear all buffs' : 'Xoá hết buff'}</button>` : ''}
+      ${totalMods ? `<button class="btn" id="sb-modsclear" type="button" style="margin-top:8px;font-size:12px;padding:5px 10px">${en ? 'Clear' : 'Xoá buff'}</button>` : ''}
     `;
     mb.querySelectorAll('[data-sb-card]').forEach(b => {
       b.onclick = () => {

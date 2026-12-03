@@ -9,39 +9,39 @@
 
 export const ODYSSEY_CARDS = [
   // Group A — Universal (8 cards, any cat)
-  { id: 'giant_hp', group: 'core', rarity: 'common', n: 'Máu Khổng Lồ', d: '+25% máu tối đa (cộng dồn)', enN: 'Giant HP', enD: '+25% Max HP (stacks)' },
-  { id: 'sharp_fang', group: 'core', rarity: 'common', n: 'Nanh Sắc', d: '+20% sát thương mọi đòn', enN: 'Sharp Fangs', enD: '+20% damage on all attacks' },
-  { id: 'wind_wheel', group: 'core', rarity: 'common', n: 'Bánh Xe Gió', d: '+18% tốc độ chạy và lực đâm', enN: 'Wind Wheel', enD: '+18% movement & ram speed' },
-  { id: 'rapid_cd', group: 'core', rarity: 'rare', n: 'Hồi Chiêu Thần Tốc', d: 'Giảm 20% thời gian hồi chiêu', enN: 'Rapid Cooldown', enD: '-20% skill cooldowns' },
-  { id: 'open_shield', group: 'core', rarity: 'common', n: 'Khiên Mở Màn', d: 'Vào trận nhận giáp ảo 250 máu', enN: 'Opening Shield', enD: 'Start battle with a 250 HP shield' },
-  { id: 'vampiric', group: 'core', rarity: 'rare', n: 'Hút Máu Điên Cuồng', d: 'Hồi máu bằng 15% sát thương gây ra', enN: 'Vampiric Claws', enD: 'Heal for 15% of damage dealt' },
-  { id: 'first_strike', group: 'core', rarity: 'rare', n: 'Nhất Kích Mở Trận', d: 'Đòn trúng đầu tiên gây sát thương x2', enN: 'First Strike', enD: 'First hit landed deals 2x damage' },
-  { id: 'iron_stance', group: 'core', rarity: 'common', n: 'Chống Văng', d: 'Giảm 50% lực bị hất văng', enN: 'Iron Stance', enD: 'Take 50% less knockback' },
+  { id: 'giant_hp', group: 'core', rarity: 'common', icon: 'assets/ui/ui_bf_hp.png', stat: '+25% HP', enStat: '+25% HP', n: 'Máu Khổng Lồ', d: '+25% máu tối đa', enN: 'Giant HP', enD: '+25% Max HP' },
+  { id: 'sharp_fang', group: 'core', rarity: 'common', icon: 'assets/ui/ui_bf_fang.png', stat: '+20% ST', enStat: '+20% ATK', n: 'Nanh Sắc', d: '+20% sát thương', enN: 'Sharp Fangs', enD: '+20% Attack' },
+  { id: 'wind_wheel', group: 'core', rarity: 'common', icon: 'assets/ui/ui_bf_wind.png', stat: '+18% SPD', enStat: '+18% SPD', n: 'Bánh Xe Gió', d: '+18% tốc độ chạy', enN: 'Wind Wheel', enD: '+18% Speed' },
+  { id: 'rapid_cd', group: 'core', rarity: 'rare', icon: 'assets/ui/ui_bf_cd.png', stat: '-20% CD', enStat: '-20% CD', n: 'Hồi Chiêu Nhanh', d: '-20% thời gian hồi', enN: 'Rapid CD', enD: '-20% Cooldown' },
+  { id: 'open_shield', group: 'core', rarity: 'common', icon: 'assets/ui/ui_bf_shield.png', stat: '+250 Giáp', enStat: '+250 Shield', n: 'Khiên Mở Màn', d: 'Giáp ảo 250 máu', enN: 'Start Shield', enD: '250 HP shield' },
+  { id: 'vampiric', group: 'core', rarity: 'rare', icon: 'assets/ui/ui_bf_vamp.png', stat: '15% Hút', enStat: '15% Leech', n: 'Hút Máu', d: 'Hồi 15% sát thương', enN: 'Vampiric', enD: '15% Lifesteal' },
+  { id: 'first_strike', group: 'core', rarity: 'rare', icon: 'assets/ui/ui_bf_first.png', stat: '×2 Đòn đầu', enStat: '2× First', n: 'Nhất Kích', d: 'Đòn đầu tiên ×2', enN: 'First Strike', enD: '2× first hit' },
+  { id: 'iron_stance', group: 'core', rarity: 'common', icon: 'assets/ui/ui_bf_iron.png', stat: '-50% Văng', enStat: '-50% KB', n: 'Chống Văng', d: 'Giảm 50% hất văng', enN: 'Iron Stance', enD: '-50% Knockback' },
 
-  // Group B — Skill Mutations (10 cards, offered when cat owns the skill)
-  { id: 'dart_fan', group: 'skill', skill: 'dart', rarity: 'rare', n: 'Mưa Phi Tiêu', d: 'Ném 3 phi tiêu hình quạt (mỗi tia 60% sát thương)', enN: 'Shuriken Fan', enD: 'Throw 3 shurikens in a fan (60% dmg each)' },
-  { id: 'dash_stun', group: 'skill', skill: 'dash', rarity: 'rare', n: 'Húc Xuyên Phá', d: 'Húc trúng gây choáng 0,45 s và giảm 30% hồi chiêu', enN: 'Breaker Dash', enD: 'Dash hit stuns 0.45s & refunds 30% cooldown' },
-  { id: 'roar_quake', group: 'skill', skill: 'roar', rarity: 'rare', n: 'Gầm Chấn Động', d: 'Tầm gầm +35%, đẩy văng mạnh hơn và đập tường mất thêm 90 máu', enN: 'Quake Roar', enD: '+35% roar range, stronger push & +90 wall slam dmg' },
-  { id: 'toxic_stack', group: 'skill', skill: 'poison', rarity: 'rare', n: 'Kịch Độc', d: 'Độc cộng dồn tối đa 3 tầng và làm chậm 20%', enN: 'Venom Stack', enD: 'Poison stacks up to 3x and slows enemy' },
-  { id: 'yarn_bounce', group: 'skill', skill: 'yarn', rarity: 'rare', n: 'Đạn Len Nảy Điên', d: 'Cuộn len nảy tới 6 lần, mỗi lần nảy +20% sát thương', enN: 'Hyper Yarn', enD: 'Yarn bounces up to 6x, +20% dmg per bounce' },
-  { id: 'pounce_reset', group: 'skill', skill: 'pounce', rarity: 'rare', n: 'Vồ Liên Hoàn', d: 'Vồ trúng lập tức hồi 50% thời gian chờ cú kế tiếp', enN: 'Chain Pounce', enD: 'Landing Pounce refunds 50% cooldown instantly' },
-  { id: 'mine_sea', group: 'skill', skill: 'mine', rarity: 'rare', n: 'Biển Bẫy Cá', d: 'Tối đa 5 bẫy cá, tầm nổ +30%, bị đánh rơi thêm 1 bẫy', enN: 'Minefield', enD: 'Up to 5 fish mines, +30% radius, drop one when hit' },
-  { id: 'combo_over', group: 'skill', skill: 'combo', rarity: 'rare', n: 'Liên Hoàn Quá Tải', d: 'Chỉ cần 2 va chạm (thay vì 3) để nổ đòn 220%', enN: 'Overdrive Combo', enD: 'Trigger 220% combo blow every 2nd bump' },
-  { id: 'thorns_venom', group: 'skill', skill: 'thorns', rarity: 'rare', n: 'Giáp Gai Độc', d: 'Phản sát thương lên 50% và gắn Độc 2 s', enN: 'Venom Thorns', enD: 'Reflect 50% contact damage & inflict 2s poison' },
-  { id: 'lives_evo', group: 'skill', skill: 'lives', rarity: 'rare', n: 'Chín Mạng Tiến Hoá', d: 'Sống lại với 45% máu, +30% tốc độ & sát thương trong 5 s', enN: 'Ascended Nine Lives', enD: 'Revive at 45% HP with +30% speed & dmg for 5s' },
+  // Group B — Skill Mutations (10 cards, dedicated mutated Style C icons)
+  { id: 'dart_fan', group: 'skill', skill: 'dart', rarity: 'rare', icon: 'assets/ui/ui_mut_dart.png', stat: '×3 Tia', enStat: '×3 Fan', n: 'Mưa Phi Tiêu', d: 'Ném 3 phi tiêu quạt', enN: 'Shuriken Fan', enD: '3-way fan throw' },
+  { id: 'dash_stun', group: 'skill', skill: 'dash', rarity: 'rare', icon: 'assets/ui/ui_mut_dash.png', stat: 'Choáng +CD', enStat: 'Stun -30%CD', n: 'Húc Xuyên Phá', d: 'Choáng 0,45s, -30% CD', enN: 'Breaker Dash', enD: '0.45s stun, -30% CD' },
+  { id: 'roar_quake', group: 'skill', skill: 'roar', rarity: 'rare', icon: 'assets/ui/ui_mut_roar.png', stat: '+35% Tầm', enStat: '+35% Range', n: 'Gầm Chấn Động', d: '+35% tầm, +90 đập tường', enN: 'Quake Roar', enD: '+35% range, +90 slam' },
+  { id: 'toxic_stack', group: 'skill', skill: 'poison', rarity: 'rare', icon: 'assets/ui/ui_mut_poison.png', stat: '×3 Độc', enStat: '3× Stack', n: 'Kịch Độc', d: 'Độc ×3 tầng + làm chậm', enN: 'Venom Stack', enD: '3× poison + slow' },
+  { id: 'yarn_bounce', group: 'skill', skill: 'yarn', rarity: 'rare', icon: 'assets/ui/ui_mut_yarn.png', stat: '6 Nảy', enStat: '6 Bounces', n: 'Len Nảy Điên', d: 'Nảy 6 lần, +20%/nảy', enN: 'Hyper Yarn', enD: '6 bounces, +20% each' },
+  { id: 'pounce_reset', group: 'skill', skill: 'pounce', rarity: 'rare', icon: 'assets/ui/ui_mut_pounce.png', stat: '-50% CD', enStat: '-50% CD', n: 'Vồ Liên Hoàn', d: 'Vồ trúng hồi 50% CD', enN: 'Chain Pounce', enD: 'Hit refunds 50% CD' },
+  { id: 'mine_sea', group: 'skill', skill: 'mine', rarity: 'rare', icon: 'assets/ui/ui_mut_mine.png', stat: '5 Bẫy cá', enStat: '5 Mines', n: 'Biển Bẫy Cá', d: '5 bẫy, +30% tầm nổ', enN: 'Minefield', enD: '5 mines, +30% radius' },
+  { id: 'combo_over', group: 'skill', skill: 'combo', rarity: 'rare', icon: 'assets/ui/ui_mut_combo.png', stat: 'Mỗi 2 đòn', enStat: 'Every 2nd', n: 'Liên Hoàn ×2', d: 'Nổ 220% mỗi 2 va chạm', enN: 'Overdrive', enD: '220% every 2nd hit' },
+  { id: 'thorns_venom', group: 'skill', skill: 'thorns', rarity: 'rare', icon: 'assets/ui/ui_mut_thorns.png', stat: '50% + Độc', enStat: '50% + Toxic', n: 'Giáp Gai Độc', d: 'Phản 50% + Độc 2s', enN: 'Venom Thorns', enD: '50% reflect + 2s toxic' },
+  { id: 'lives_evo', group: 'skill', skill: 'lives', rarity: 'rare', icon: 'assets/ui/ui_mut_lives.png', stat: '45% + Buff', enStat: '45% + Buff', n: 'Chín Mạng+', d: 'Hồi 45% HP, +30% 5s', enN: 'Ascended 9', enD: '45% HP +30% 5s' },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(ODYSSEY_CARDS.map(c => [c.id, c]));
 
 export const PURGATORY_CURSES = [
-  { id: 'iron_hide', bonus: 0.25, n: 'Giáp Sắt', d: 'Địch nhận ít hơn 20% sát thương', enN: 'Iron Hide', enD: 'Enemy takes 20% less damage' },
-  { id: 'hyper_foe', bonus: 0.25, n: 'Cuồng Tốc', d: 'Địch chạy nhanh +20%, hồi chiêu nhanh +15%', enN: 'Hyper Foe', enD: 'Enemy +20% speed & -15% cooldowns' },
-  { id: 'giant_foe', bonus: 0.30, n: 'Khổng Lồ Hoá', d: 'Địch +30% máu tối đa và to hơn 12%', enN: 'Titan Foe', enD: 'Enemy +30% Max HP & +12% size' },
-  { id: 'super_bounce', bonus: 0.30, n: 'Sân Trơn Siêu Nảy', d: 'Hất văng x1,8; đập tường mất 40 máu', enN: 'Super Bounce', enD: '1.8x knockback; wall slams deal 40 dmg' },
-  { id: 'meteor_rain', bonus: 0.35, n: 'Thiên Thạch Rơi', d: 'Cứ 4 s rơi thiên thạch nổ 120 máu trên sân', enN: 'Meteor Rain', enD: 'Every 4s a meteor strikes for 120 dmg' },
-  { id: 'no_heal', bonus: 0.25, n: 'Cấm Hồi Máu', d: 'Mọi hiệu ứng hồi máu của bạn giảm 70%', enN: 'Healing Ban', enD: 'Your healing effects are reduced by 70%' },
-  { id: 'glass_start', bonus: 0.30, n: 'Bắt Đầu Khó Khăn', d: 'Mèo bạn vào trận với 80% máu', enN: 'Wounded Start', enD: 'Your cat starts battle at 80% HP' },
-  { id: 'foe_shield', bonus: 0.25, n: 'Địch Có Khiên', d: 'Địch vào trận với giáp ảo 200 máu', enN: 'Armored Foe', enD: 'Enemy starts battle with 200 shield HP' },
+  { id: 'iron_hide', bonus: 0.25, icon: 'assets/ui/ui_cu_iron.png', stat: 'Địch -20% ST', enStat: '-20% Taken', n: 'Giáp Sắt', d: 'Địch nhận ít 20% ST', enN: 'Iron Hide', enD: 'Foe -20% dmg taken' },
+  { id: 'hyper_foe', bonus: 0.25, icon: 'assets/ui/ui_cu_speed.png', stat: 'Địch +20% SPD', enStat: 'Foe +20% SPD', n: 'Cuồng Tốc', d: 'Địch nhanh +20%', enN: 'Hyper Foe', enD: 'Foe +20% speed' },
+  { id: 'giant_foe', bonus: 0.30, icon: 'assets/ui/ui_cu_giant.png', stat: 'Địch +30% HP', enStat: 'Foe +30% HP', n: 'Khổng Lồ', d: 'Địch +30% máu', enN: 'Titan Foe', enD: 'Foe +30% HP' },
+  { id: 'super_bounce', bonus: 0.30, icon: 'assets/ui/ui_cu_bounce.png', stat: '×1,8 Văng', enStat: '1.8× Bounce', n: 'Siêu Nảy', d: 'Đập tường -40 HP', enN: 'Super Bounce', enD: 'Wall slam -40 HP' },
+  { id: 'meteor_rain', bonus: 0.35, icon: 'assets/ui/ui_cu_meteor.png', stat: '120 ST / 4s', enStat: '120 DMG / 4s', n: 'Thiên Thạch', d: 'Nổ 120 ST mỗi 4s', enN: 'Meteor Rain', enD: '120 dmg every 4s' },
+  { id: 'no_heal', bonus: 0.25, icon: 'assets/ui/ui_cu_noheal.png', stat: '-70% Hồi', enStat: '-70% Heal', n: 'Cấm Hồi Máu', d: 'Giảm 70% hồi máu', enN: 'Healing Ban', enD: '-70% healing' },
+  { id: 'glass_start', bonus: 0.30, icon: 'assets/ui/ui_cu_glass.png', stat: '80% HP đầu', enStat: '80% Start HP', n: 'Máu Mỏng', d: 'Vào trận 80% HP', enN: 'Wounded', enD: 'Start at 80% HP' },
+  { id: 'foe_shield', bonus: 0.25, icon: 'assets/ui/ui_cu_shield.png', stat: 'Địch +200 Giáp', enStat: 'Foe +200 Shd', n: 'Địch Có Khiên', d: 'Địch +200 giáp ảo', enN: 'Armored Foe', enD: 'Foe +200 shield' },
 ];
 
 export const CURSE_BY_ID = Object.fromEntries(PURGATORY_CURSES.map(c => [c.id, c]));

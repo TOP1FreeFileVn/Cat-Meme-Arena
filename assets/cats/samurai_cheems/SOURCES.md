@@ -11,3 +11,5 @@ Nguồn gốc theo `../catmeme/assets/cats/samurai_cheems/README.md`: các lớp
 ảnh tham khảo đăng lại trên mạng (không phải tranh mã mở); việc tạo ảnh không xác lập quyền với ảnh tham khảo gốc.
 Rủi ro bản quyền khi làm game: **vừa** (theo `../catmeme/docs/risk_assessment.md`; meme Samurai Cheems của Benson/BensonHub, chó Cheems).
 Chủ dự án chấp nhận rủi ro tạm thời (2026-12-01): "giờ tôi sẽ chấp nhận rủi ro vài con khi có tiền rồi xóa sau".
+
+`rig/*.webp` (2026-12-03): các lớp body, hat, sheath, grip, blade, paw trong `../catmeme/assets/cats/samurai_cheems/layers/`, chỉ thu nhỏ; `src/rigs.js` ghép lại theo khớp. Nguồn và rủi ro như trên.

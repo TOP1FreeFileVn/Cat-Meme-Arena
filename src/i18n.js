@@ -213,6 +213,7 @@ const VI_TO_EN = {
 
   // Future Game Modes (M1–M6)
   'Sàn kèo tự do': 'Sandbox X vs Y',
+  'Kèo tự do': 'Sandbox',
   'Kèo tự do (X vs Y)': 'Sandbox (X vs Y)',
   'Sàn kèo tự do (X vs Y)': 'Sandbox (X vs Y)',
   'Chép link': 'Copy Link',

@@ -24,6 +24,7 @@ data/admin_token.txt (made on first run, printed at start). This is a prototype 
 per-address rate limit, nothing encrypted. The real version needs a proper host, storage and login for the reviewer.
 """
 import base64
+import hashlib
 import json
 import re
 import secrets
@@ -65,7 +66,7 @@ def clean_look(look) -> dict:
     for a in (look.get("acc") if isinstance(look.get("acc"), list) else [])[:2]:
         if isinstance(a, dict) and a.get("id") in ACCS:
             num = lambda k, lo, hi, d: max(lo, min(hi, float(a.get(k, d)))) if isinstance(a.get(k, d), (int, float)) else d
-            acc.append({"id": a["id"], "dx": num("dx", -.4, .4, 0), "dy": num("dy", -.3, .3, 0), "s": num("s", .5, 2.2, 1)})
+            acc.append({"id": a["id"], "dx": num("dx", -.7, .7, 0), "dy": num("dy", -.6, 1, 0), "s": num("s", .3, 3, 1), "r": num("r", -3.1416, 3.1416, 0), "f": a.get("f") is True})
     return {"rim": look.get("rim") if look.get("rim") in RIMS else "white", "aura": look.get("aura") if look.get("aura") in AURAS else "none", "acc": acc}
 
 
@@ -82,9 +83,14 @@ def all_records():
     return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(DATA.glob("*.json"))]
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 256          # the default (5) refused connections while a page loaded ~200 files at once: random missing sounds,
+    daemon_threads = True             # 'network error' and a failed three.js import in tests (2026-12-03)
+
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".mjs": "text/javascript", ".js": "text/javascript",
-                      ".wasm": "application/wasm", ".onnx": "application/octet-stream"}
+                      ".wasm": "application/wasm", ".onnx": "application/octet-stream", ".webmanifest": "application/manifest+json"}
 
     def end_headers(self):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
@@ -150,7 +156,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply({"error": "forbidden"}, 403)
             recs = all_records()
             return self.reply({"reasons": REASONS, "counts": {s: sum(r["state"] == s for r in recs) for s in ("pending", "approved", "rejected")},
-                               "items": [{k: r.get(k) for k in ("id", "name", "say", "code", "look", "state", "reason", "time", "drawn")} for r in recs if r["state"] == q.get("state", ["pending"])[0]]})
+                               "items": [{k: r.get(k) for k in ("id", "name", "say", "code", "look", "state", "reason", "time", "drawn")} | {"reports": " · ".join(r.get("reports", {}).values())} for r in recs if r["state"] == q.get("state", ["pending"])[0]]})
         m = re.match(r"^/api/img/([0-9a-f]{10})\.png$", p)
         if m:
             r = load(m.group(1))
@@ -193,6 +199,15 @@ class Handler(SimpleHTTPRequestHandler):
             store(rec)
             recent[ip].append(now)
             return self.reply({"id": rec["id"], "key": rec["key"], "state": "pending"})
+        if p == "/api/report":            # same rule as functions/api: one report per address, 3 send the cat back to review
+            r = load(str(d.get("id", "")))
+            if not r or r["state"] != "approved":
+                return self.reply({"error": "not found"}, 404)
+            r.setdefault("reports", {}).setdefault(hashlib.sha256((r["id"] + self.client_address[0]).encode()).hexdigest(), str(d.get("reason", ""))[:60])
+            if len(r["reports"]) >= 3:
+                r["state"] = "pending"
+            store(r)
+            return self.reply({"ok": True})
         if p == "/api/update":
             r = load(str(d.get("id", "")))
             if not r or not secrets.compare_digest(str(d.get("key", "")), r["key"]):
@@ -217,6 +232,7 @@ class Handler(SimpleHTTPRequestHandler):
                 for ext in ("json", "png"):
                     (DATA / f"{r['id']}.{ext}").unlink(missing_ok=True)
                 return self.reply({"deleted": r["id"]})
+            r.pop("reports", None)
             r["state"] = "approved" if d.get("ok") is True else "rejected"
             r["reason"] = "" if d.get("ok") is True else str(d.get("reason", ""))[:80]
             store(r)
@@ -230,7 +246,7 @@ def main():
     if "--port" in sys.argv:
         PORT = int(sys.argv[sys.argv.index("--port") + 1])
     DATA.mkdir(parents=True, exist_ok=True)
-    srv = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", PORT), partial(Handler, directory=str(ROOT)))
+    srv = Server(("0.0.0.0" if lan else "127.0.0.1", PORT), partial(Handler, directory=str(ROOT)))
     print(f"game:   http://127.0.0.1:{PORT}/")
     print(f"review: http://127.0.0.1:{PORT}/admin?token={admin_token()}")
     if lan:

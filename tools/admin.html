@@ -35,6 +35,7 @@ async function load(){const d=await api('/api/admin/pending?state='+state);if(d.
   $('grid').innerHTML=d.items.map(it=>`<div class="card" data-id="${it.id}"><div class="pic"><img src="/api/img/${it.id}.png${token?'?token='+encodeURIComponent(token):''}" alt=""></div><div class="body">
     <div class="name">${esc(it.name)}${it.drawn?' <span style="background:#5fd6a0;border:2px solid #14202b;border-radius:8px;padding:1px 6px;font-size:12px">Tranh vẽ</span>':''}</div><div class="say">${it.say?'“'+esc(it.say)+'”':'(không có câu gáy)'}</div>
     <div class="meta">${esc(it.code)} · viền ${esc(it.look.rim)} · hào quang ${esc(it.look.aura)} · ${it.look.acc.map(a=>esc(a.id)).join(', ')||'không phụ kiện'} · ${new Date(it.time*1000).toLocaleString('vi-VN')}</div>
+    ${it.reports?`<div class="meta" style="color:#c0392b;font-weight:800">Bị báo cáo: ${esc(it.reports)}</div>`:''}
     ${it.state==='rejected'?`<div class="meta">Lý do: ${esc(it.reason)}</div>`:''}
     ${it.state!=='approved'?'<button class="ok" data-act="ok">Duyệt</button>':''}
     ${it.state!=='rejected'?`<select>${reasons.map(r=>`<option>${esc(r)}</option>`).join('')}</select><button class="no" data-act="no">${it.state==='approved'?'Thu hồi (từ chối)':'Từ chối'}</button>`:''}

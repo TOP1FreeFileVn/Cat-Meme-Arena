@@ -159,6 +159,22 @@ for _n in ("tier_2", "tier_3", "charge_b", "charge_c", "charge_d", "release_01",
 SAMURAI = [("idle/000.png",), ("body", "blade", "grip", "paw", "hat"), ("body", "sheath", "grip"), ("body", "blade", "grip", "paw")]
 
 
+def rig_layers() -> None:
+    """Layers of the two jointed cats (src/rigs.js redraws them every frame, 2026-12-03: "con cheem có rút kiếm hay gì đó"). Every layer of a
+    cat shares one canvas (Samurai 680x647, Giga 572x700), so only the size changes; the joints in src/rigs.js are in source pixels."""
+    sam = SRC / "assets" / "cats" / "samurai_cheems" / "layers"
+    gch = SRC / "assets" / "cats" / "giga_cheems" / "rig"
+    jobs = [("samurai_cheems", sam, ("body", "hat", "sheath", "grip", "blade", "paw"), .62),
+            ("giga_cheems", gch, ("body", "arm_l_upper", "arm_l_fore", "arm_l_hand", "arm_r_upper", "arm_r_fore", "arm_r_hand"), .5)]
+    for cat, src, names, k in jobs:
+        out = ROOT / "assets" / "cats" / cat / "rig"
+        out.mkdir(parents=True, exist_ok=True)
+        for n in names:
+            im = Image.open(src / f"{n}.png").convert("RGBA")
+            im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(out / f"{n}.webp", "WEBP", quality=90, method=6)
+        print(f"{cat} rig: {len(names)} layers, {sum(f.stat().st_size for f in out.glob('*.webp')) // 1024} KB")
+
+
 def sticker(im: Image.Image) -> Image.Image:
     """The picture at height H with a white rim and a dark edge, the same recipe as sticker() in index.html."""
     w = round(H * im.width / im.height)
@@ -233,6 +249,7 @@ def main() -> None:
     for _n in ("cow", "ufo"):            # Huh Cat: bò và đĩa bay (Fluent Emoji 3D của Microsoft, MIT), ảnh đứng yên của Huh
         shutil.copyfile(SRC / "assets" / "huh_items" / f"{_n}.png", ROOT / "assets" / "cats" / "huh_cat" / f"{_n}.png")
     shutil.copyfile(SRC / "assets" / "cats" / "huh_cat" / "000.png", ROOT / "assets" / "cats" / "huh_cat" / "000.png")
+    rig_layers()            # Samurai Cheems and Giga Cheems: jointed pictures
     gch_frames()            # Giga Cheems: three composed pictures + the roster picture
     # @COPIES
     (ROOT / "assets" / "cats" / "evil_larry").mkdir(parents=True, exist_ok=True)            # Evil Larry: one picture (frames_dir evil_larry_meme)
