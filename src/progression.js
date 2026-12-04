@@ -15,6 +15,7 @@
  */
 
 import { getLang } from './i18n.js';
+import { track } from './telemetry.js';
 
 const PROG_KEY = 'catprog_v1';
 const ODY_META_KEY = 'catodyssey_meta_v1';
@@ -55,6 +56,9 @@ export const SKILL_PRICES = {
   combo: 150,
   dodge: 160,
   lives: 200,
+  // passives, batch 1 (2026-12-04): whet and rico are free
+  corner: 140,
+  molt: 180,
 };
 
 // Promo Gift Codes (1-time per player; rotate/add new ones per YouTube Short)
@@ -204,6 +208,7 @@ export function initProgression(ctx) {
     saveWallet();
     saveProg();
     toast(en ? `Day ${dayNum} Check-in: +${reward} coins!` : `Điểm danh Ngày ${dayNum}: nhận +${reward} xu!`);
+    track('daily_claim', { type: 'checkin', day: dayNum, coins: reward });
     if (dailyModal && !dailyModal.hidden) renderDailyModal();
     return { ok: true, day: dayNum, reward, coins: WALLET.coins };
   }
@@ -233,6 +238,7 @@ export function initProgression(ctx) {
     saveWallet();
     saveProg();
     toast(en ? `Quest reward: +${q.reward} coins!` : `Nhiệm vụ hoàn tất: +${q.reward} xu!`);
+    track('daily_claim', { type: 'quest', id, coins: q.reward });
     if (dailyModal && !dailyModal.hidden) renderDailyModal();
     return { ok: true, id, reward: q.reward, coins: WALLET.coins };
   }
@@ -264,6 +270,14 @@ export function initProgression(ctx) {
     P.odyUsed = (P.odyUsed || 0) + 1;
     saveProg();
     return true;
+  }
+
+  function grantExtraOdyTicket() {
+    syncDay();
+    P.odyUsed = Math.max(-2, (P.odyUsed || 0) - 1);
+    saveProg();
+    if (dailyModal && !dailyModal.hidden) renderDailyModal();
+    return odyTicketsLeft();
   }
 
   // ---- Cat & Skill Unlocks ----
@@ -302,6 +316,7 @@ export function initProgression(ctx) {
     WALLET.owned.push('cat:' + id);
     saveWallet();
     toast(en ? `Unlocked ${pre.name}! (-${price} coins)` : `Đã mở ${pre.name}! (trừ ${price} xu)`);
+    track('cat_unlock', { id, price, discounted: !!disc });
     if (rosterRender) rosterRender();
     if (sandbox && ST.screen === 'sandbox') sandbox.render();
     return true;
@@ -333,6 +348,7 @@ export function initProgression(ctx) {
     WALLET.owned.push('sk:' + skill);
     saveWallet();
     toast(en ? `Unlocked skill! (-${price} coins)` : `Đã mở chiêu "${nm}"! (trừ ${price} xu)`);
+    track('skill_unlock', { id: skill, price });
     if (showCard && ST.cfg) showCard();
     return true;
   }
@@ -350,6 +366,8 @@ export function initProgression(ctx) {
       saveWallet();
       saveProg();
     }
+    const firstFight = !(P.qProg && P.qProg.fight > 1);
+    track(firstFight ? 'ftue_first_fight_end' : 'match_end', { won: !!won, gain });
     return { gain, capped: left <= 0, earned: P.earned, cap: DAILY_COIN_CAP };
   }
 
@@ -647,6 +665,7 @@ export function initProgression(ctx) {
     unlockSkill,
     odyTicketsLeft,
     consumeOdyTicket,
+    grantExtraOdyTicket,
     recordProgress,
     claimCheckin,
     claimQuest,

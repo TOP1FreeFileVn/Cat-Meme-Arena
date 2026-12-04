@@ -8,6 +8,7 @@
 
 import { ODYSSEY_CARDS, CARD_BY_ID, PURGATORY_CURSES, CURSE_BY_ID, curseMultiplier, compileRunMods } from './run_mods.js';
 import { applyI18n, getLang } from './i18n.js';
+import { track } from './telemetry.js';
 
 const RUN_KEY = 'catodyssey_run_v1';
 const META_KEY = 'catodyssey_meta_v1';
@@ -111,7 +112,7 @@ function saveJSON(key, val) {
 }
 
 export function initOdyssey(ctx) {
-  const { $, ST, PRE, CMDS, go, startFight, sticker, mySticker, real, toast, WALLET, saveWallet, normalize, BASE8, getProg } = ctx;
+  const { $, ST, PRE, CMDS, go, startFight, sticker, mySticker, real, toast, WALLET, saveWallet, normalize, BASE8, getProg, getMon } = ctx;
 
   if (!document.getElementById('odyssey-css')) {
     const st = document.createElement('style');
@@ -143,30 +144,73 @@ export function initOdyssey(ctx) {
     return { cfg, elite };
   }
 
+  const hasPre = id => PRE.some(p => p.id === id);
+  const pickPre = (pref, r, fallbackMod = null, fallbackName = null) => {
+    const alive = pref.filter(hasPre);
+    if (alive.length) {
+      const id = alive[(r() * alive.length) | 0];
+      return { kind: 'preset', id };
+    }
+    return {
+      kind: 'dummy',
+      seed: ((r() * 1e6) | 0) + 17,
+      elite: true,
+      name: fallbackName ? fallbackName[0] : 'Mèo Tinh Anh',
+      enName: fallbackName ? fallbackName[1] : 'Elite Cat',
+      enemyMod: fallbackMod || { hpMult: 1.15, dmgMult: 1.1 },
+    };
+  };
+
+  function visibleBadges() {
+    return BADGES.filter(b => b.id === 'clear5' || b.id === 'clear10' || hasPre(b.id));
+  }
+
+  function trialPreset() {
+    return PRE.find(p => p.id === 'sam') || PRE.find(p => p.id === 'giga') || PRE[0];
+  }
+
   function buildStages(mode, seed) {
     const r = seededRng(seed);
-    const pick = arr => arr[(r() * arr.length) | 0];
     if (mode === '5' || mode === 'purgatory') {
       const purg = mode === 'purgatory';
+      const s1 = pickPre(['clap', 'ninja', 'pop'], r);
+      const s2 = pickPre(['sam', 'oiia', 'ban'], r, { hpMult: 1.15, dmgMult: 1.1 }, ['Thủ Lĩnh Đấu Trường', 'Arena Captain']);
+      const s3 = pickPre(['larry', 'ban', 'ninja'], r, { hpMult: 1.2, dmgMult: 1.12 }, ['Chiến Binh Bóng Đêm', 'Shadow Fighter']);
+      const s4 = pickPre(['giga', 'mew', 'sam'], r, { hpMult: 1.25, dmgMult: 1.15 }, ['Siêu Mèo Tinh Anh', 'Apex Elite']);
+      const s5 = hasPre('gch')
+        ? { kind: 'preset', id: 'gch' }
+        : pickPre(['giga', 'sam', 'ban'], r, { hpMult: 1.35, dmgMult: 1.18 }, ['Trùm Cuối Odyssey', 'Odyssey Overlord']);
+      if (s5.kind === 'preset' && s5.id !== 'gch') s5.enemyMod = { hpMult: 1.35, dmgMult: 1.18 };
       return [
-        { kind: 'preset', id: 'clap', role: 'normal', pts: 15, coins: purg ? 20 : 15, boss: false },
-        { kind: 'preset', id: 'sam', role: 'miniboss', pts: 25, coins: purg ? 40 : 30, boss: true, badge: 'sam' },
-        { kind: 'preset', id: 'larry', role: 'miniboss', pts: 30, coins: purg ? 45 : 35, boss: true, heal: 1, badge: 'larry' },
-        { kind: 'preset', id: 'giga', role: 'elite', pts: 30, coins: purg ? 55 : 40, boss: false, badge: 'giga', picks: 2 },
-        { kind: 'preset', id: 'gch', role: 'final', pts: 0, coins: purg ? 90 : 60, boss: true, badge: 'gch' },
+        { ...s1, role: 'normal', pts: 15, coins: purg ? 20 : 15, boss: false },
+        { ...s2, role: 'miniboss', pts: 25, coins: purg ? 40 : 30, boss: true, badge: s2.id || null },
+        { ...s3, role: 'miniboss', pts: 30, coins: purg ? 45 : 35, boss: true, heal: 1, badge: s3.id || null },
+        { ...s4, role: 'elite', pts: 30, coins: purg ? 55 : 40, boss: false, badge: s4.id || null, picks: 2 },
+        { ...s5, role: 'final', pts: 0, coins: purg ? 90 : 60, boss: true, badge: s5.id || null },
       ];
     }
+    const st2 = pickPre(['clap', 'ninja', 'pop'], r);
+    const st3 = pickPre(['oiia', 'clap', 'pop'], r);
+    const st4 = pickPre(['sam', 'ban', 'oiia'], r, { hpMult: 1.15, dmgMult: 1.1 }, ['Thủ Lĩnh Ải 4', 'Stage 4 Boss']);
+    const st5 = pickPre(['pop', 'mew', 'ninja'], r);
+    const st7 = pickPre(['larry', 'ban', 'oiia'], r, { hpMult: 1.22, dmgMult: 1.12 }, ['Thủ Lĩnh Ải 7', 'Stage 7 Boss']);
+    const st8 = pickPre(['giga', 'sam', 'ban'], r, { hpMult: 1.25, dmgMult: 1.14 }, ['Chiến Thần Ải 8', 'Stage 8 Champion']);
+    const st9 = pickPre(['huh', 'ban', 'ninja'], r, { hpMult: 1.28, dmgMult: 1.15 }, ['Hộ Vệ Cổng Trùm', 'Gatekeeper']);
+    const st10 = hasPre('gch')
+      ? { kind: 'preset', id: 'gch' }
+      : pickPre(['giga', 'sam', 'ban'], r, { hpMult: 1.4, dmgMult: 1.2 }, ['Trùm Cuối Odyssey', 'Odyssey Overlord']);
+    if (st10.kind === 'preset' && st10.id !== 'gch') st10.enemyMod = { hpMult: 1.4, dmgMult: 1.2 };
     return [
       { kind: 'dummy', seed: seed + 11, name: 'Mèo Lính Mới', enName: 'Rookie Cat', role: 'normal', pts: 10, coins: 10, boss: false },
-      { kind: 'preset', id: pick(['clap', 'ninja']), role: 'normal', pts: 15, coins: 15, boss: false },
-      { kind: 'preset', id: 'oiia', role: 'normal', pts: 15, coins: 15, boss: false },
-      { kind: 'preset', id: 'sam', role: 'miniboss', pts: 25, coins: 30, boss: true, badge: 'sam' },
-      { kind: 'preset', id: pick(['pop', 'mew']), role: 'normal', pts: 20, coins: 20, boss: false },
+      { ...st2, role: 'normal', pts: 15, coins: 15, boss: false },
+      { ...st3, role: 'normal', pts: 15, coins: 15, boss: false },
+      { ...st4, role: 'miniboss', pts: 25, coins: 30, boss: true, badge: st4.id || null },
+      { ...st5, role: 'normal', pts: 20, coins: 20, boss: false },
       { kind: 'dummy', seed: seed + 61, elite: true, name: 'Mèo Tinh Anh', enName: 'Elite Cat', role: 'elite', pts: 20, coins: 25, boss: false, enemyMod: { hpMult: 1.15, dmgMult: 1.1 } },
-      { kind: 'preset', id: pick(['larry', 'ban']), role: 'miniboss', pts: 30, coins: 35, boss: true, heal: 1 },
-      { kind: 'preset', id: 'giga', role: 'elite', pts: 25, coins: 40, boss: false, badge: 'giga' },
-      { kind: 'preset', id: 'huh', role: 'elite', pts: 30, coins: 45, boss: false, badge: 'huh', picks: 2 },
-      { kind: 'preset', id: 'gch', role: 'final', pts: 0, coins: 120, boss: true, badge: 'gch' },
+      { ...st7, role: 'miniboss', pts: 30, coins: 35, boss: true, heal: 1, badge: st7.id || null },
+      { ...st8, role: 'elite', pts: 25, coins: 40, boss: false, badge: st8.id || null },
+      { ...st9, role: 'elite', pts: 30, coins: 45, boss: false, badge: st9.id || null, picks: 2 },
+      { ...st10, role: 'final', pts: 0, coins: 120, boss: true, badge: st10.id || null },
     ];
   }
 
@@ -328,7 +372,7 @@ export function initOdyssey(ctx) {
 
   function badgesHtml() {
     const en = getLang() === 'en';
-    return BADGES.map(b => {
+    return visibleBadges().map(b => {
       const has = META.badges.includes(b.id);
       return `<span class="ody-badge ${has ? '' : 'lock'}"><img src="${b.icon}" alt="" draggable="false"><span>${en ? b.en : b.vi}</span></span>`;
     }).join('');
@@ -345,7 +389,14 @@ export function initOdyssey(ctx) {
     if (!RUN || RUN.phase === 'win' || RUN.phase === 'lose') {
       const finished = RUN && (RUN.phase === 'win' || RUN.phase === 'lose');
       const hasCat = !!(ST.cat && ST.cfg);
-      const catName = hasCat ? ST.name : (en ? 'Trial: Samurai Cheems' : 'Dùng thử: Samurai Cheems');
+      const tr = trialPreset();
+      const catName = hasCat ? ST.name : (en ? `Trial: ${tr.name}` : `Dùng thử: ${tr.name}`);
+      const visBadges = visibleBadges();
+      const ownedVis = visBadges.filter(b => META.badges.includes(b.id)).length;
+      const mon = getMon && getMon();
+      const ticketsLeft = getProg ? getProg().odyTicketsLeft() : 3;
+      const canRevive = !!(finished && RUN.phase === 'lose' && RUN.stage >= 1 && !RUN.revived && mon && mon.adsEnabled());
+      const canAdTicket = !!(ticketsLeft <= 0 && mon && mon.canAdTicket());
       body.innerHTML = `
         <div class="ody-col1">
           ${finished ? `
@@ -355,11 +406,13 @@ export function initOdyssey(ctx) {
                 ? `Reached Stage ${Math.min(RUN.stage + (RUN.phase === 'win' ? 0 : 1), RUN.stages.length)}/${RUN.stages.length} · Earned +${RUN.coinsEarned || 0} coins · ${RUN.cards.length} cards`
                 : `Đạt Ải ${Math.min(RUN.stage + (RUN.phase === 'win' ? 0 : 1), RUN.stages.length)}/${RUN.stages.length} · Nhận +${RUN.coinsEarned || 0} xu · ${RUN.cards.length} thẻ đột biến`}</p>
               <div class="ody-owned">${ownedChipsHtml(RUN.cards)}</div>
+              ${canRevive ? `<button class="btn mon-rvbtn" id="ody-revive-ad" type="button" style="margin-top:8px;width:100%">${en ? 'Watch Ad · Revive +1 Heart' : 'Xem QC · Hồi +1 Tim đánh tiếp'}</button>` : ''}
             </div>` : ''}
           <div class="ody-strip">
             <span class="pill gold">${catName.replace(/[<>&]/g, '')}</span>
             <span class="pill hearts">♥♥</span>
-            <span class="pill" style="margin-left:auto">${en ? 'Tickets' : 'Vé'} ${getProg ? getProg().odyTicketsLeft() : 3}/3</span>
+            <span class="pill" style="margin-left:auto">${en ? 'Tickets' : 'Vé'} ${ticketsLeft}/3</span>
+            ${canAdTicket ? `<button class="btn mon-rvbtn" id="ody-ticket-ad" type="button" style="padding:3px 9px;font-size:12px">${en ? '+1 Ticket (Ad)' : '+1 Vé (QC)'}</button>` : ''}
           </div>
           <div class="ody-modegrid">
             <button class="ody-mode main" id="ody-start10" type="button">
@@ -381,7 +434,7 @@ export function initOdyssey(ctx) {
         </div>
         <div class="ody-col2">
           <div class="panel">
-            <b class="title" style="font-size:14px;text-transform:uppercase">${en ? 'Boss Badges' : 'Huy hiệu diệt Boss'} (${META.badges.length}/${BADGES.length})</b>
+            <b class="title" style="font-size:14px;text-transform:uppercase">${en ? 'Boss Badges' : 'Huy hiệu diệt Boss'} (${ownedVis}/${visBadges.length})</b>
             <div class="ody-badges" style="margin-top:8px">${badgesHtml()}</div>
             <p class="note" style="margin:8px 0 0">${en
               ? `Best: ${META.best10}/10 (Full) · ${META.best5}/5 (Quick) · Clears: ${META.clears}`
@@ -392,6 +445,25 @@ export function initOdyssey(ctx) {
       $('ody-start10').onclick = () => startRun({ mode: '10' });
       $('ody-start5').onclick = () => startRun({ mode: '5' });
       $('ody-startpurg').onclick = () => startRun({ mode: 'purgatory' });
+      const revBtn = $('ody-revive-ad');
+      if (revBtn && mon) {
+        revBtn.onclick = () => mon.showRewarded('revive', () => {
+          RUN.hearts = 1;
+          RUN.phase = 'map';
+          RUN.revived = true;
+          persistRun();
+          render();
+          toast(en ? 'Revived with +1 Heart!' : 'Đã hồi +1 Tim! Chiến tiếp nào!');
+        });
+      }
+      const tickBtn = $('ody-ticket-ad');
+      if (tickBtn && mon) {
+        tickBtn.onclick = () => mon.showRewarded('ticket', () => {
+          if (getProg) getProg().grantExtraOdyTicket();
+          render();
+          toast(en ? '+1 Odyssey Ticket!' : 'Đã nhận +1 Vé Hành Trình!');
+        });
+      }
       if (en) applyI18n(sec);
       return;
     }
@@ -448,6 +520,8 @@ export function initOdyssey(ctx) {
       const badgeText = RUN.stage === 0
         ? (en ? `STAGE 1/${RUN.stages.length} · OPENING BUFF` : `ẢI 1/${RUN.stages.length} · BUFF MỞ MÀN`)
         : `${en ? 'STAGE' : 'ẢI'} ${RUN.stage}/${RUN.stages.length} ✓`;
+      const mon = getMon && getMon();
+      const canAdReroll = !!(mon && mon.adsEnabled());
       body.innerHTML = `
         <div class="ody-strip">
           <span class="pill gold">${badgeText}</span>
@@ -457,9 +531,12 @@ export function initOdyssey(ctx) {
         </div>
         <div class="ody-track">${trackHtml}</div>
         <div class="ody-col1" style="grid-column:1/-1">
-          <div class="row" style="justify-content:space-between">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap">
             <h3 style="margin:0">${en ? 'Mutation Card Shop' : 'Shop Thẻ Đột Biến'}</h3>
-            <button class="btn" id="ody-reroll" type="button" ${canReroll ? '' : 'disabled'}>${en ? `Reroll (${REROLL_COST} pts)` : `Đổi thẻ (${REROLL_COST} điểm)`}</button>
+            <div class="row" style="gap:6px">
+              ${canAdReroll ? `<button class="btn mon-rvbtn" id="ody-reroll-ad" type="button">${en ? 'Free Reroll (Ad)' : 'Đổi miễn phí (QC)'}</button>` : ''}
+              <button class="btn" id="ody-reroll" type="button" ${canReroll ? '' : 'disabled'}>${en ? `Reroll (${REROLL_COST} pts)` : `Đổi thẻ (${REROLL_COST} điểm)`}</button>
+            </div>
           </div>
           <div class="ody-cards" id="ody-offer">
             ${offer.map((id, idx) => {
@@ -480,6 +557,15 @@ export function initOdyssey(ctx) {
         </div>
       `;
       $('ody-reroll').onclick = () => rerollShop();
+      const rrAd = $('ody-reroll-ad');
+      if (rrAd && mon) {
+        rrAd.onclick = () => mon.showRewarded('reroll', () => {
+          RUN.rolls = (RUN.rolls || 0) + 1;
+          RUN.offer = draftCards(RUN);
+          persistRun();
+          render();
+        });
+      }
       body.querySelectorAll('[data-pick]').forEach(b => {
         b.onclick = () => pickCard({ index: +b.dataset.pick });
       });
@@ -555,6 +641,7 @@ export function initOdyssey(ctx) {
     };
     RUN.offer = draftCards(RUN);
     persistRun();
+    track('ody_run_start', { mode: RUN.mode, ticket_left: prog ? prog.odyTicketsLeft() : 3 });
     go('odyssey');
     render();
     return { mode: RUN.mode, stages: RUN.stages.length, hearts: RUN.hearts, phase: RUN.phase, offer: [...RUN.offer] };
@@ -577,9 +664,9 @@ export function initOdyssey(ctx) {
       try { await enemy.img.decode(); } catch (e) {}
     }
 
-    // Use player's cat if available; otherwise fallback to Samurai Cheems trial
+    // Use player's cat if available; otherwise fallback to an active trial preset
     const hasCat = !!(ST.cat && ST.cfg);
-    const trial = PRE.find(p => p.id === 'sam') || PRE[0];
+    const trial = trialPreset();
     if (!hasCat && trial.img && !trial.img.complete) {
       try { await trial.img.decode(); } catch (e) {}
     }
@@ -619,6 +706,7 @@ export function initOdyssey(ctx) {
     if (!RUN) return;
     const en = getLang() === 'en';
     const againBtn = $('again');
+    track('ody_stage_result', { mode: RUN.mode, stage: RUN.stage + 1, won: !!won, hearts: won ? RUN.hearts : Math.max(0, RUN.hearts - 1) });
     if (won) {
       const prog = getProg && getProg();
       const stageKey = `${RUN.mode}:${RUN.stage}`;
@@ -655,6 +743,27 @@ export function initOdyssey(ctx) {
         $('rtext').textContent += en ? ` +${gain} coins · +${st.pts} Shop pts.` : ` Nhận +${gain} xu · +${st.pts} điểm Shop.`;
         if (againBtn) againBtn.textContent = en ? 'Pick Mutation Card →' : 'Chọn Thẻ Đột Biến →';
       }
+      const mon = getMon && getMon();
+      let x2 = document.getElementById('ody-x2-ad');
+      if (x2) x2.remove();
+      if (st.boss && gain > 0 && mon && mon.adsEnabled() && againBtn && againBtn.parentNode) {
+        x2 = document.createElement('button');
+        x2.id = 'ody-x2-ad';
+        x2.type = 'button';
+        x2.className = 'btn mon-rvbtn';
+        x2.textContent = en ? `Watch Ad · +${gain} Bonus Coins (×2)` : `Xem QC · Nhận thêm +${gain} xu (×2)`;
+        x2.onclick = () => {
+          x2.disabled = true;
+          mon.showRewarded('x2_boss', () => {
+            WALLET.coins += gain;
+            saveWallet();
+            if (RUN) { RUN.coinsEarned = (RUN.coinsEarned || 0) + gain; persistRun(); }
+            x2.remove();
+            toast(en ? `Boss Bonus +${gain} coins!` : `Thưởng ×2 Boss: +${gain} xu!`);
+          }).then(r => { if (!r || !r.ok) x2.disabled = false; });
+        };
+        againBtn.parentNode.insertBefore(x2, againBtn);
+      }
     } else {
       RUN.hearts = Math.max(0, RUN.hearts - 1);
       if (RUN.hearts <= 0) {
@@ -675,6 +784,7 @@ export function initOdyssey(ctx) {
     const chosen = id && CARD_BY_ID[id] ? id : RUN.offer[index ?? 0];
     if (!chosen) return false;
     RUN.cards.push(chosen);
+    track('ody_buff_pick', { card_id: chosen, stage: RUN.stage + 1 });
     RUN.picksLeft = Math.max(0, (RUN.picksLeft || 1) - 1);
     if (RUN.picksLeft > 0) {
       RUN.rolls = (RUN.rolls || 0) + 1;
@@ -699,6 +809,7 @@ export function initOdyssey(ctx) {
     if (!chosen) return false;
     if (!RUN.curses) RUN.curses = [];
     RUN.curses.push(chosen);
+    track('ody_curse_pick', { card_id: chosen, stage: RUN.stage + 1 });
     RUN.curseOffer = [];
     RUN.phase = 'map';
     persistRun();

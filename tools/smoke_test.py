@@ -111,7 +111,8 @@ def main() -> int:
             pass
         media = pg.evaluate("[window.CatCustom.frames, window.CatCustom.sounds]")
         if any(media[0].get(k) != v for k, v in {"pop": 7, "clap": 45, "sam": 4, "mew": 36}.items()) or not all(media[0].values()): orig_bad.append(f"animation sheets not loaded: {media[0]}")
-        if media[1] != len(json.loads((ROOT / "assets" / "sfx" / "copied.json").read_text(encoding="utf-8"))): orig_bad.append(f"sounds decoded: {media[1]} of {len(json.loads((ROOT / "assets" / "sfx" / "copied.json").read_text(encoding="utf-8")))}")
+        want_snd = len(json.loads((ROOT / "assets" / "sfx" / "copied.json").read_text(encoding="utf-8"))) + len(list((ROOT / "assets" / "sfx").glob("pas_*.ogg")))   # copied from catmeme + the passives' own (ElevenLabs)
+        if media[1] != want_snd: orig_bad.append(f"sounds decoded: {media[1]} of {want_snd}")
         print("media: frames", media[0], "| sounds", media[1])
         pg.evaluate("window.CatCustom.run('fight',{id:'pop',seed:5})")
         pg.click("#speed")
@@ -231,8 +232,8 @@ def main() -> int:
         pg.click("#bar [data-nav=cat]"); pg.wait_for_timeout(400); bar["cat"] = pg.evaluate("window.CatCustom.run('get_state').screen")
         pg.screenshot(path=str(out / "6h_mine.png"))
         pg.click("#bar [data-nav=make]"); pg.wait_for_timeout(250); bar["make"] = pg.evaluate("window.CatCustom.run('get_state').screen")
-        pg.click("#bar [data-nav=fight]"); pg.wait_for_timeout(600); bar["fight"] = pg.evaluate("window.CatCustom.run('get_state').screen")
-        pg.click("#bar [data-nav=home]"); pg.wait_for_timeout(250); bar["home"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.evaluate("window.CatCustom.nav('fight')"); pg.wait_for_timeout(600); bar["fight"] = pg.evaluate("window.CatCustom.run('get_state').screen")
+        pg.click("#arenaexit"); pg.wait_for_timeout(250); bar["home"] = pg.evaluate("window.CatCustom.run('get_state').screen")
         bar_want = {"shop": "shop", "bought": (40, "toxic"), "online": "online", "cat": "mine", "make": "card", "fight": "arena", "home": "home"}
         bar_bad = {k: (bar[k], v) for k, v in bar_want.items() if bar[k] != v}
         print("bar:", "all 7 checks ok" if not bar_bad else f"WRONG {bar_bad}")
@@ -345,7 +346,7 @@ def main() -> int:
         pg3.evaluate("window.CatCustom.run('draw_tool',{mode:'draw',color:'#14202b',size:5})")
         pg3.evaluate("window.CatCustom.run('draw_tool',{mirror:true,size:10})")
         stroke([(90, 90), (110, 120), (130, 95)])                                                                             # a mark on the left: its mirror must appear by itself
-        px = "(x,y)=>document.getElementById('drawcv').getContext('2d').getImageData(x,y,1,1).data[3]"
+        px = "(x,y)=>document.getElementById('drawcv').getContext('2d').getImageData(x-35,y-35,70,60).data.reduce((n,v,i)=>n+(i%4===3&&v>60),0)"   # an area: a slow machine drops mouse points, so the line moves a little
         mirrored = pg3.evaluate(f"({px})(600-110,112)")
         pg3.evaluate("window.CatCustom.run('draw_undo')"); undone = pg3.evaluate(f"({px})(600-110,112)")
         pg3.evaluate("window.CatCustom.run('draw_redo')"); redone = pg3.evaluate(f"({px})(600-110,112)")

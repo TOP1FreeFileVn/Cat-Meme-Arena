@@ -8,6 +8,7 @@
  */
 
 import { applyI18n, getLang, t } from './i18n.js';
+import { track } from './telemetry.js';
 import { ODYSSEY_CARDS, PURGATORY_CURSES, compileRunMods } from './run_mods.js';
 
 const CSS = `
@@ -64,6 +65,9 @@ function makeThumbUrl(img, canvas) {
 
 export function initSandbox(ctx) {
   const { $, ST, PRE, CMDS, go, startFight, sticker, mySticker, decode, newSim, step, real, toast, Q, getProg } = ctx;
+  // Bản giới thiệu (ctx.demo = danh sách id mèo): chỉ các mèo đó, không mèo tự làm, không mã, không buff.
+  const DEMO = Array.isArray(ctx.demo) ? ctx.demo : null;
+  const ROSTER = DEMO ? DEMO.map(id => PRE.find(p => p.id === id)).filter(Boolean) : PRE;
 
   // Inject scoped stylesheet once
   if (!document.getElementById('sandbox-css')) {
@@ -74,16 +78,26 @@ export function initSandbox(ctx) {
   }
 
   // Order presets so channel stars (Samurai Cheems, Giga Cheems, Giga Cat...) appear first
-  const orderedPresets = [
+  const orderedPresets = DEMO ? ROSTER : [
     ...FEATURED_ORDER.map(id => PRE.find(p => p.id === id)).filter(Boolean),
     ...PRE.filter(p => !FEATURED_ORDER.includes(p.id)),
   ];
 
+  const pickAlive = (pref, exclude) => {
+    for (const id of pref) {
+      if (id !== exclude && ROSTER.some(p => p.id === id)) return id;
+    }
+    const any = ROSTER.find(p => p.id !== exclude) || ROSTER[0];
+    return any ? any.id : 'pop';
+  };
+  const defLeft = pickAlive(['sam', 'giga', 'clap', 'pop'], null);
+  const defRight = pickAlive(['gch', 'giga', 'ban', 'clap', 'pop'], defLeft);
+
   // State: each side is `{ type: 'preset', id }` | `{ type: 'mine' }` | `{ type: 'code', code }`
   const SB = {
     active: 'left',
-    left: { type: 'preset', id: 'sam' },
-    right: { type: 'preset', id: 'gch' },
+    left: { type: 'preset', id: defLeft },
+    right: { type: 'preset', id: defRight },
     leftCards: [],
     rightCards: [],
     curses: [],
@@ -93,10 +107,11 @@ export function initSandbox(ctx) {
   function resolveToken(tok) {
     if (!tok) return null;
     const raw = String(tok).trim();
-    if (raw === 'mine' && ST.cat && ST.cfg) return { type: 'mine' };
+    if (raw === 'mine' && !DEMO && ST.cat && ST.cfg) return { type: 'mine' };
     const low = raw.toLowerCase();
-    const pre = PRE.find(p => p.id === low || p.cfg.orig === low);
+    const pre = ROSTER.find(p => p.id === low || p.cfg.orig === low);
     if (pre) return { type: 'preset', id: pre.id };
+    if (DEMO) return null;
     const dec = decode(raw);
     if (dec) return { type: 'code', code: raw.toUpperCase() };
     return null;
@@ -109,7 +124,7 @@ export function initSandbox(ctx) {
   }
 
   function resolveFighter(spec) {
-    if (spec.type === 'mine' && ST.cat && ST.cfg) {
+    if (spec.type === 'mine' && !DEMO && ST.cat && ST.cfg) {
       return {
         cfg: ST.cfg,
         name: ST.name || 'Mèo',
@@ -120,7 +135,7 @@ export function initSandbox(ctx) {
         hp: real(ST.cfg).maxhp,
       };
     }
-    if (spec.type === 'code') {
+    if (spec.type === 'code' && !DEMO) {
       const cfg = decode(spec.code);
       if (cfg) {
         const fb = PRE.find(p => p.id === 'pop') || PRE[0];
@@ -135,7 +150,7 @@ export function initSandbox(ctx) {
         };
       }
     }
-    const p = PRE.find(x => x.id === spec.id) || PRE[0];
+    const p = ROSTER.find(x => x.id === spec.id) || ROSTER[0];
     return {
       cfg: p.cfg,
       name: p.name,
@@ -257,7 +272,7 @@ export function initSandbox(ctx) {
 
     const grid = $('sb-grid');
     const items = [];
-    if (ST.cat && ST.cfg && !ST.isPreset) {
+    if (!DEMO && ST.cat && ST.cfg && !ST.isPreset) {
       items.push({
         spec: { type: 'mine' },
         key: 'mine',
@@ -271,9 +286,9 @@ export function initSandbox(ctx) {
     const lk = tokenOf(SB.left), rk = tokenOf(SB.right);
     const prog = getProg && getProg();
     grid.innerHTML = items.map(it => {
-      const locked = prog && it.key !== 'mine' && !prog.ownsCat(it.key);
+      const locked = !DEMO && prog && it.key !== 'mine' && !prog.ownsCat(it.key);
       const pr = locked ? prog.catPrice(it.key) : null;
-      const tag = locked ? `<span class="locktag ${pr.disc ? 'disc' : ''}">🔒 ${pr.price}</span>` : '';
+      const tag = locked ? `<span class="locktag ${pr.disc ? 'disc' : ''}"><img src="assets/ui/ui_coin.png" alt="">${pr.price}</span>` : '';
       const cls = ['sb-pick', it.key === lk ? 'sel-a' : '', it.key === rk ? 'sel-b' : '', locked ? 'locked' : ''].filter(Boolean).join(' ');
       return `<button class="${cls}" type="button" data-sb-pick="${it.key}">${tag}<img src="${it.thumb}" alt="" draggable="false"><b>${it.name.replace(/[<>&]/g, '')}</b></button>`;
     }).join('');
@@ -376,6 +391,7 @@ export function initSandbox(ctx) {
     ST.oppName = R.name;
     go('arena');
     const hasMods = SB.leftCards.length || SB.rightCards.length || SB.curses.length;
+    track('sandbox_fight', { left: tokenOf(SB.left), right: tokenOf(SB.right), buff_cnt: SB.leftCards.length + SB.rightCards.length + SB.curses.length });
     const mods = hasMods ? compileRunMods({ playerCards: SB.leftCards, enemyCards: SB.rightCards, curses: SB.curses }) : null;
     startFight(R.cfg, R.st, R.name, seed, {
       leftCfg: L.cfg,
@@ -406,6 +422,7 @@ export function initSandbox(ctx) {
     const count = Math.max(2, Math.min(40, Math.round(n) || 10));
     let leftWins = 0, totalT = 0;
     const hasMods = SB.leftCards.length || SB.rightCards.length || SB.curses.length;
+    track('sandbox_fight', { left: tokenOf(SB.left), right: tokenOf(SB.right), buff_cnt: SB.leftCards.length + SB.rightCards.length + SB.curses.length });
     for (let i = 0; i < count; i++) {
       const flip = i % 2 === 1;
       const mods = hasMods ? compileRunMods({
@@ -448,7 +465,7 @@ export function initSandbox(ctx) {
     render();
   };
   $('sb-rand').onclick = () => {
-    const pool = [...PRE];
+    const pool = [...ROSTER];
     const i = (Math.random() * pool.length) | 0;
     let j = (Math.random() * (pool.length - 1)) | 0;
     if (j >= i) j++;
@@ -512,6 +529,7 @@ export function initSandbox(ctx) {
     d: 'Đặt danh sách thẻ Buff hoặc Lời nguyền cho Sàn kèo tự do',
     a: { side: 'left|right|curse', cards: 'string[]' },
     run: ({ side = 'left', cards = [] } = {}) => {
+      if (DEMO) return false;
       const arr = Array.isArray(cards) ? [...cards] : [];
       if (side === 'right') SB.rightCards = arr;
       else if (side === 'curse') SB.curses = arr;

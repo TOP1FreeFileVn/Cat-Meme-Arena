@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cat Meme Arena — Báo Cáo Tiến Độ Sprint 7 Ngày</title>
+<style>
+  :root{
+    --bg:#0d3145;--bg2:#12425c;--cream:#f6ecd2;--cream2:#fffaf0;--ink:#14202b;
+    --gold:#ffc93c;--mint:#5fd6a0;--coral:#ff6f59;--sky:#8fd6ff;--mut:#556575;
+    --head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 20% 0%,#16506f,var(--bg) 65%);color:var(--ink);font:600 15px/1.5 var(--head);padding:20px 14px 48px}
+  .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--cream);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:18px 20px}
+  .card.dark{background:#0e3b54;color:#fff}
+  .hero{display:grid;grid-template-columns:108px 1fr auto;gap:16px;align-items:center;background:linear-gradient(180deg,#ffe07d,var(--gold))}
+  .hero img.appicon{width:104px;height:104px;border-radius:24px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:#fccb37}
+  .hero h1{margin:0;font-size:26px;font-weight:900;line-height:1.15}
+  .hero p{margin:4px 0 0;font-size:14px;color:#2b3a47}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;background:#fff;white-space:nowrap}
+  .badge.done{background:var(--mint)}
+  .badge.wip{background:var(--gold)}
+  .badge.todo{background:#ffd7d2;color:#7a1812}
+  .badge.sky{background:var(--sky)}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:var(--cream2);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 4px 0 var(--ink)}
+  .kpi small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;color:var(--mut)}
+  .kpi b{display:block;font-size:26px;font-weight:900;margin-top:2px;line-height:1.1}
+  .kpi span{font-size:12px;color:#2e4050}
+  .pbar{height:18px;background:#0e3b54;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:10px}
+  .pbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),#8ef0c0);border-right:3px solid var(--ink);transition:width .3s}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  h2{margin:0 0 12px;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  h3{margin:12px 0 6px;font-size:14px;font-weight:900;text-transform:uppercase;color:#12425c}
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;gap:10px;align-items:flex-start;background:var(--cream2);border:2px solid var(--ink);border-radius:13px;padding:9px 12px}
+  .item .st{flex:none;margin-top:1px}
+  .item b{display:block;font-size:14px;font-weight:900}
+  .item small{display:block;font-size:12.5px;color:#334656;margin-top:2px}
+  code{background:#e7dcc0;padding:1px 5px;border-radius:6px;font:700 12px Consolas,monospace;color:#14202b}
+  .dark code{background:#16506f;color:#ffe699}
+  .art-showcase{display:grid;grid-template-columns:minmax(280px,1.25fr) 1fr;gap:14px;align-items:center}
+  .banner-box{border:3px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 5px 0 var(--ink);background:#124a68}
+  .banner-box img{display:block;width:100%;height:auto}
+  .icon-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ic-tile{background:var(--cream2);border:2px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center}
+  .ic-tile img{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto 4px}
+  .ic-tile span{font-size:10.5px;font-weight:800;display:block;color:#2b3a47}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .day{background:var(--cream2);border:2.5px solid var(--ink);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;gap:6px}
+  .day.cur{background:linear-gradient(180deg,#fff7d6,#ffe58f);box-shadow:0 4px 0 var(--ink)}
+  .day.done{background:#dff8ec}
+  .day b{font-size:13px;font-weight:900}
+  .day label{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.3;cursor:pointer}
+  .day input{margin-top:2px;flex:none;accent-color:#124a68}
+  pre{margin:8px 0 0;background:#0a2230;color:#dff6ff;border:2px solid var(--ink);border-radius:12px;padding:12px;overflow:auto;font:600 12.5px/1.45 Consolas,monospace}
+  .tests{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tbox{background:var(--cream2);border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+  .tbox b{display:block;font-size:13px;margin-bottom:4px}
+  .tbox small{font-size:12px;color:#334656}
+  .handoff{background:linear-gradient(180deg,#e9f8ff,#d2effc)}
+  @media(max-width:860px){
+    .hero{grid-template-columns:76px 1fr}
+    .hero .meta-col{grid-column:1/-1}
+    .kpi-row,.grid2,.art-showcase,.tests{grid-template-columns:1fr}
+    .days{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO HEADER -->
+  <section class="card hero">
+    <img class="appicon" src="../assets/app/icon-512.png" alt="Cat Meme Arena Icon">
+    <div>
+      <h1>CAT MEME ARENA — BÁO CÁO TIẾN ĐỘ SPRINT 7 NGÀY</h1>
+      <p>Mục tiêu: Hoàn thiện bản Android Google Play v1.0 (tài khoản Tổ chức của Trường · cách ly tuyệt đối GA YouTube) &amp; sẵn sàng chạy UA.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <span class="badge done">Cập nhật: 03/12/2026 · 21:06</span>
+        <span class="badge sky">2 Phiên phối hợp: Antigravity + Claude</span>
+        <span class="badge wip">Tiến độ v1.0 Store: ~82%</span>
+      </div>
+    </div>
+    <div class="meta-col" style="text-align:right">
+      <div class="badge done" style="font-size:14px;padding:6px 12px">Đích: 10/12/2026</div>
+    </div>
+  </section>
+
+  <!-- TOP KPI CARDS -->
+  <section class="kpi-row">
+    <div class="kpi">
+      <small>Tổng tiến độ bản Store v1.0</small>
+      <b>82%</b>
+      <span>Còn đóng gói Android `.aab` &amp; gắn SDK thật</span>
+      <div class="pbar"><i style="width:82%"></i></div>
+    </div>
+    <div class="kpi">
+      <small>Icon &amp; Đồ họa Style C mới</small>
+      <b>40 + 1</b>
+      <span>40 icon UI/Buff/Curse/Badge + Banner 1024×500</span>
+    </div>
+    <div class="kpi">
+      <small>Chế độ &amp; Giữ chân D1–D7</small>
+      <b>4 / 4</b>
+      <span>Hành trình 10/5 ải · Luyện Ngục · Kèo X vs Y · Quà 7 ngày</span>
+    </div>
+    <div class="kpi">
+      <small>Kiếm tiền &amp; Đo lường UA</small>
+      <b>Sẵn sàng</b>
+      <span>4 điểm Rewarded Ad · 4 gói IAP · 14 sự kiện Firebase</span>
+    </div>
+  </section>
+
+  <!-- STORE VISUAL SHOWCASE -->
+  <section class="card">
+    <h2>Bộ tài nguyên hình ảnh Style C vừa hoàn thiện <span class="badge done">100% Sạch bản quyền Store</span></h2>
+    <div class="art-showcase">
+      <div>
+        <div class="banner-box">
+          <img src="../assets/app/feature-1024x500.png" alt="Google Play Feature Graphic 1024x500">
+        </div>
+        <small style="display:block;margin-top:6px;color:#334656">
+          <code>assets/app/feature-1024x500.png</code> (chuẩn Google Play 1024×500 · đồng bộ <code>icon-512.png</code> · không dính ảnh mặt người thật).
+        </small>
+      </div>
+      <div class="icon-strip">
+        <div class="ic-tile"><img src="../assets/ui/ui_md_odyssey.png" alt=""><span>10 Ải</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_md_quick.png" alt=""><span>5 Ải Nhanh</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_md_purgatory.png" alt=""><span>Luyện Ngục</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_md_sandbox.png" alt=""><span>Kèo X vs Y</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_bf_hp.png" alt=""><span>Buff Máu</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_cu_meteor.png" alt=""><span>Thiên Thạch</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_mut_dart.png" alt=""><span>Đột Biến</span></div>
+        <div class="ic-tile"><img src="../assets/ui/ui_bg_clear10.png" alt=""><span>Huy Hiệu</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2-LANE COORDINATION BOARD -->
+  <section class="grid2">
+    <!-- LANE A: ANTIGRAVITY -->
+    <div class="card">
+      <h2>Phiên Antigravity (Gameplay · Kinh tế · Art · Bridge) <span class="badge done">Đã xong đợt 1</span></h2>
+      <ul class="list">
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>Tương thích 100% <code>HIDE_RISK</code> cho bản Google Play</b>
+            <small>Sửa <code>odyssey.js</code>, <code>sandbox.js</code>, <code>progression.js</code>: tự lọc Boss, Huy hiệu, mèo dùng thử và kèo mặc định theo <code>PRE</code> còn lại — bật <code>HIDE_RISK = 'high'</code> không lỗi ải Boss hay huy hiệu chết.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>Cầu nối Quảng cáo &amp; Gói nạp Android (<code>src/monetize.js</code>)</b>
+            <small>Khoá Interstitial 2 trận đầu (chống Ad Hell), giãn cách ≥3 trận &amp; ≥90s; gắn đủ <b>4 điểm Rewarded Ads</b> (Hồi +1 Tim Odyssey, +1 Vé/ngày, ×2 xu Boss, Đổi thẻ Buff miễn phí) + 4 gói IAP (<code>starter_pack</code>, <code>remove_ads</code>, <code>coins_500</code>, <code>coins_1500</code>). Tự ẩn trên web thường, bật test bằng <code>?adtest=1</code>.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>Đo lường 14 sự kiện UA/Firebase (<code>src/telemetry.js</code>)</b>
+            <small>Gắn đủ móc theo dõi FTUE, ải Odyssey, chọn Buff/Lời nguyền, mở khóa mèo/chiêu, Quà ngày, Ad &amp; IAP; chuyển tiếp tự động sang <code>window.CatBridge.logEvent</code> khi bọc Android.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>40 Icon Style C mới + Feature Graphic 1024×500</b>
+            <small>Thay sạch toàn bộ icon dùng lại &amp; emoji (8 Buff, 8 Lời nguyền, 10 Đột biến chiêu, 6 Chế độ/Nút, 8 Huy hiệu Boss + Banner Store), ghi đầy đủ nguồn trong <code>SOURCES.md</code>.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>Tài liệu GDD Đối chiếu &amp; Pitch UA (<code>docs/GDD_BENCHMARK.md</code>)</b>
+            <small>Bóc tách 5 game Weapon Ball thực tế, 12 công thức Earclacks, bảng kinh tế 7 ngày, mốc KPI ROAS và Pitch 1 trang gửi Thầy/Trường.</small>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- LANE B: CLAUDE -->
+    <div class="card">
+      <h2>Phiên Claude (Hạ tầng · PWA · Rig · Android SDK) <span class="badge wip">Đang phối hợp</span></h2>
+      <ul class="list">
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>PWA chạy toàn màn hình &amp; chơi Offline</b>
+            <small><code>manifest.webmanifest</code>, <code>sw.js</code>, <code>assets/app/icon-192.png</code>, <code>icon-512.png</code>, <code>maskable-512.png</code>.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>Báo cáo &amp; Chặn mèo Online (chuẩn UGC Google Play)</b>
+            <small>3 người báo cáo tự gỡ mèo khỏi online đưa về hàng chờ <code>/admin</code>; kiểm thử qua <code>tools/report_test.py</code>.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge done st">XONG</span>
+          <div>
+            <b>Rig khớp động Samurai Cheems &amp; Giga Cheems + Sửa serve.py</b>
+            <small><code>src/rigs.js</code> chạy 71–131 FPS, tăng hàng đợi <code>serve.py</code> lên 256, thêm <code>tools/check_syntax.py</code>.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge todo st">CẦN LÀM</span>
+          <div>
+            <b>Cài JDK / Android SDK &amp; Đóng gói file <code>.aab</code></b>
+            <small>Bọc web vào Android (Capacitor/TWA), nối <code>window.CatBridge</code> vào AdMob + Google Play Billing + Firebase Analytics của tài khoản Trường.</small>
+          </div>
+        </li>
+        <li class="item">
+          <span class="badge todo st">CẦN LÀM</span>
+          <div>
+            <b>Ví xu phía Server + Điền <code>privacy.html</code> &amp; Điều khoản</b>
+            <small>Chuyển kiểm soát xu/mua IAP lên Cloudflare D1, chạy <code>schema.sql --remote</code>, điền thông tin đơn vị vận hành (Trường/Team).</small>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HANDOFF NOTES FOR CLAUDE -->
+  <section class="card handoff">
+    <h2>3 Điểm Bàn Giao Nhanh Sang Phiên Claude (Để gộp 100% mượt)</h2>
+    <ul class="list">
+      <li class="item">
+        <span class="badge sky st">1</span>
+        <div>
+          <b>Mở rộng Cloud Save (<code>localSave()</code> trong <code>index.html</code>)</b>
+          <small>Thêm <code>catprog_v1</code>, <code>catodyssey_meta_v1</code>, <code>catmon_v1</code> cạnh <code>catcustom</code> &amp; <code>catwallet</code> để người chơi đổi máy không mất mèo đã mở khóa, chuỗi 7 ngày và trạng thái Remove Ads.</small>
+        </div>
+      </li>
+      <li class="item">
+        <span class="badge sky st">2</span>
+        <div>
+          <b>Cập nhật danh sách cache Offline trong <code>sw.js</code></b>
+          <small>Đảm bảo <code>sw.js</code> cache đủ 40 file <code>assets/ui/ui_*.png</code> mới để màn Hành trình / Buff / Luyện Ngục hiển thị sắc nét kể cả khi mất mạng.</small>
+        </div>
+      </li>
+      <li class="item">
+        <span class="badge sky st">3</span>
+        <div>
+          <b>Nối Android Native SDK vào đúng 1 đối tượng <code>window.CatBridge</code></b>
+          <small>Phía UI game đã gắn sẵn hết — phía Android chỉ cần tiêm object <code>window.CatBridge</code> theo hợp đồng bên dưới là AdMob + Play Billing + Firebase chạy tức thì:</small>
+          <pre>window.CatBridge = {
+  ads: true,
+  billing: true,
+  logEvent(name, params) { /* FirebaseAnalytics.logEvent */ },
+  async showRewarded(placement) { /* 'revive' | 'ticket' | 'x2_boss' | 'reroll' -> return { ok: true } */ },
+  async showInterstitial(placement) { /* 'regular_end' -> return { ok: true } */ },
+  async purchase(sku) { /* 'starter_pack' | 'remove_ads' | 'coins_500' | 'coins_1500' -> return { ok: true } */ },
+};</pre>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- AUTOMATED TEST STATUS -->
+  <section class="card">
+    <h2>Kết Quả Kiểm Thử Tự Động Mới Nhất</h2>
+    <div class="tests">
+      <div class="tbox">
+        <b>Cú pháp JS (<code>check_syntax.py</code>)</b>
+        <span class="badge done">PASS · 16/16</span>
+        <small style="display:block;margin-top:6px">Toàn bộ script trong <code>index.html</code> và <code>src/*.js</code> sạch 0 lỗi.</small>
+      </div>
+      <div class="tbox">
+        <b>Ads / IAP / Firebase (<code>verify_mon_telem.py</code>)</b>
+        <span class="badge done">PASS</span>
+        <small style="display:block;margin-top:6px">Đã kiểm: khoá Interstitial 2 trận đầu, mua <code>starter_pack</code> (+300 xu + Samurai + Remove Ads), đủ sự kiện Telemetry.</small>
+      </div>
+      <div class="tbox">
+        <b>Giao diện 40 Icon Mobile (<code>verify_icons_ui.py</code>)</b>
+        <span class="badge done">PASS · 0 lỗi</span>
+        <small style="display:block;margin-top:6px">Đã soi trực tiếp 7 ảnh chụp <code>390×844</code>: Sảnh, Hành trình, Buff, Lời nguyền, Sandbox, Shop IAP, Reroll QC.</small>
+      </div>
+      <div class="tbox">
+        <b>Hồi quy toàn dự án (<code>smoke_test.py</code>)</b>
+        <span class="badge done" id="smoke-badge">PASS · 100%</span>
+        <small style="display:block;margin-top:6px" id="smoke-note">Tải trang 1,2s · 11 mèo · 70/70 âm thanh · cắt ảnh AI 3,6s · duyệt online 12/12 · bảng vẽ OK.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-DAY SPRINT TIMELINE -->
+  <section class="card">
+    <h2>Kế Hoạch Nước Rút 7 Ngày Ra Bản Google Play v1.0 <small style="font-size:12px;color:var(--mut)">(Tích vào ô để tự lưu tiến độ trên máy bạn)</small></h2>
+    <div class="days" id="sprint-days">
+      <div class="day done">
+        <b>Ngày 1 (03/12)</b>
+        <label><input type="checkbox" checked data-k="d1a">40 icon Style C + Banner 1024×500</label>
+        <label><input type="checkbox" checked data-k="d1b">HIDE_RISK-safe cho Odyssey/Sandbox</label>
+        <label><input type="checkbox" checked data-k="d1c">Code <code>monetize.js</code> + <code>telemetry.js</code></label>
+      </div>
+      <div class="day cur">
+        <b>Ngày 2 (04/12)</b>
+        <label><input type="checkbox" data-k="d2a">Gửi GDD Pitch chốt thỏa thuận với Thầy/Trường</label>
+        <label><input type="checkbox" data-k="d2b">Chốt cấu hình <code>HIDE_RISK</code> bản Store</label>
+        <label><input type="checkbox" data-k="d2c">Bàn giao 3 điểm sync cho Claude (<code>sw.js</code>, <code>localSave</code>)</label>
+      </div>
+      <div class="day">
+        <b>Ngày 3 (05/12)</b>
+        <label><input type="checkbox" data-k="d3a">Cài JDK/Android SDK &amp; đóng gói Capacitor</label>
+        <label><input type="checkbox" data-k="d3b">Nối <code>CatBridge</code> vào AdMob Test + Firebase</label>
+        <label><input type="checkbox" data-k="d3c">Chạy thử APK trên máy Android thật</label>
+      </div>
+      <div class="day">
+        <b>Ngày 4 (06/12)</b>
+        <label><input type="checkbox" data-k="d4a">Nối Google Play Billing + ví xu server D1</label>
+        <label><input type="checkbox" data-k="d4b">Điền <code>privacy.html</code>, Điều khoản, Data Safety</label>
+        <label><input type="checkbox" data-k="d4c">Test mua IAP test &amp; xem Rewarded Ad thật</label>
+      </div>
+      <div class="day">
+        <b>Ngày 5 (07/12)</b>
+        <label><input type="checkbox" data-k="d5a">Chụp 6–8 ảnh Store Listing (EN + VI)</label>
+        <label><input type="checkbox" data-k="d5b">Quay dựng 3 Video Ad 15s (Hook UA)</label>
+        <label><input type="checkbox" data-k="d5c">QA toàn bộ trên 3 máy Android (online + offline)</label>
+      </div>
+      <div class="day">
+        <b>Ngày 6 (08/12)</b>
+        <label><input type="checkbox" data-k="d6a">Thầy/Trường điền AdMob ID thật &amp; ký <code>.aab</code></label>
+        <label><input type="checkbox" data-k="d6b">Nộp Internal / Production Review trên tài khoản Trường</label>
+        <label><input type="checkbox" data-k="d6c">Deploy bản Web song song lên <code>catarena.pages.dev</code></label>
+      </div>
+      <div class="day">
+        <b>Ngày 7 (09–10/12)</b>
+        <label><input type="checkbox" data-k="d7a">Lên kệ Google Play &amp; bật chiến dịch UA test 1K tải</label>
+        <label><input type="checkbox" data-k="d7b">Đăng Short kéo traffic + Gift Code từ <code>@CatMemeArena</code></label>
+        <label><input type="checkbox" data-k="d7c">Đọc số CPI / D1 / RV Opt-in → chốt v1.1 (Fusion)</label>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+const KEY = 'catarena_sprint7_checks_v1';
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
+document.querySelectorAll('#sprint-days input[data-k]').forEach(cb => {
+  if (cb.dataset.k in saved) cb.checked = !!saved[cb.dataset.k];
+  cb.addEventListener('change', () => {
+    saved[cb.dataset.k] = cb.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

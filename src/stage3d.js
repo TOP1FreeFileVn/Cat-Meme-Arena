@@ -236,6 +236,7 @@ export class Stage3D {
     // ---- sân đấu ----
     this.court = mesh(flat(COURT, { uTime: { value: 0 } }, { transparent: false }), 0, this.gA); this.court.scale.set(380, 380, 1);
     this.cats = [0, 1].map(i => this._cat(this.gA, 20 + i));
+    this.pawT = new Map(); this.pawM = [...Array(4)].map(() => this._paw(this.gA));            // tay mèo của mèo tự làm (src/paws.js): hình, vị trí do index.html tính
     this.ghosts = [0, 1].map(() => [...Array(6)].map(() => this._cat(this.gA, 15, true)));
     this.shields = [0, 1].map(() => { const m = mesh(flat(SHIELD, { uTime: { value: 0 }, uHit: { value: 0 } }, ADD), 30, this.gA); m.visible = false; return m; });
     const star = new THREE.Shape(); for (let q = 0; q < 8; q++) { const rr = q % 2 ? 4 : 12, a = q / 8 * TAU; q ? star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -303,9 +304,10 @@ export class Stage3D {
     /*@CTOR*/
     // ---- khung trưng bày ----
     this.backdrop = mesh(flat(BACKDROP, { uTime: { value: 0 }, uAspect: { value: 2 } }, { transparent: false }), 0, this.gS);
+    this.sceneP = mesh(new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false }), 1, this.gS); this.sceneP.visible = false; this.sceneT = {}; this.base = -118;            // cảnh vẽ sẵn sau lưng mèo (assets/bg)
     this.rays = mesh(flat(RAYS, { uTime: { value: 0 } }, ADD), 5, this.gS);
     this.disc = mesh(flat(DISC, { uTime: { value: 0 }, uColor: { value: new THREE.Color(1.6, 1.3, .5) } }, ADD), 6, this.gS);
-    this.showCats = [...Array(3)].map((_, i) => this._cat(this.gS, 20 + i));
+    this.showCats = [...Array(3)].map((_, i) => this._cat(this.gS, 20 + i)); this.showPaw = [0, 1].map(() => this._paw(this.gS));
     this.vs = mesh(new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }), 40, this.gS); this.vs.visible = false;
     // ---- hiệu ứng dùng chung ----
     this.soft = new Particles(260, false); this.glow = new Particles(700, true); this.soft.obj.renderOrder = 12; this.glow.obj.renderOrder = 34; this.gFx.add(this.soft.obj, this.glow.obj);
@@ -322,6 +324,8 @@ export class Stage3D {
     return { m, sh, st: null };
   }
   _texture(st) { let t = this.tex.get(st.c); if (!t) { t = new THREE.CanvasTexture(st.c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; this.tex.set(st.c, t); } return t; }
+  _paw(parent) { const m = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 23; m.frustumCulled = false; m.visible = false; parent.add(m); return m; }
+  _pawSet(m, img) { let t = this.pawT.get(img); if (!t) { t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; this.pawT.set(img, t); } if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; } }
   _set(cat, st) { cat.st = st; if (st) cat.m.material.uniforms.map.value = this._texture(st); }
 
   // ---- gắn canvas vào một khung ----
@@ -351,6 +355,8 @@ export class Stage3D {
       const tr = o.trails[i]; this.ghosts[i].forEach((g, j) => { const p = tr[j]; g.m.visible = !!p && !!st; if (!p) return;
         g.m.position.set(X(p.x), Y(p.y), 0); g.m.scale.set((c.flip ? -1 : 1) * w, c.h, 1); const gu = g.m.material.uniforms; gu.uAlpha.value = .045 * (j + 1); gu.uGhost.value = c.ghost ? 1 : 0; gu.uTint.value.setRGB(c.ghost ? .1 : .5, c.ghost ? .25 : .32, c.ghost ? .6 : .1); });
     });
+    const pw = o.paws || []; this.pawM.forEach((m, j) => { const p = pw[j]; m.visible = !!p && p.a > 0; if (!m.visible) return; this._pawSet(m, p.img); const w = p.h * p.img.naturalWidth / p.img.naturalHeight;
+      m.position.set(X(p.x), Y(p.y), 0); m.rotation.z = -p.rot; m.scale.set((p.mir ? -1 : 1) * w, p.h, 1); m.material.opacity = p.a; });
     const bs = o.shots.filter(s => s.ty);
     this.balls.forEach((m, j) => { const s = bs[j]; m.visible = !!s; if (!s) return; const yarn = s.ty === 'yarn'; m.position.set(X(s.x), Y(s.y), 0); m.scale.setScalar(yarn ? 8 : 7);
       m.material.color.setRGB(...(yarn ? [2, .55, .45] : [.6, 1.5, .5])); if (Math.random() < .5) this.soft.add({ x: X(s.x), y: Y(s.y), vx: 0, vy: 6, ttl: .3, size: rnd(5, 9), r: yarn ? 1 : .5, g: yarn ? .45 : .9, b: .4, a: .5 }); });
@@ -550,27 +556,40 @@ export class Stage3D {
     else if (k === 'ko') { ring(185, [1.3, .58, .15], .55, .055, 16); ring(125, [1.35, .95, .38], .42, .07, 10); burst(36, 560, [1.4, .55, .12], 11, .7); burst(10, 260, [1.3, 1.05, .5], 11, .32); this.kick = .09; }
     else if (k === 'confetti') { const cols = [[1, .79, .24], [1, .44, .35], [.37, .84, .63], [.96, .93, .82], [.56, .84, 1]];
       for (let i = 0; i < 100; i++) { const a = Math.PI / 2 + rnd(-1.15, 1.15), v = rnd(200, 520), c = cols[i % 5]; this.conf.push({ x: rnd(-40, 40), y: -170, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rx: rnd(TAU), ry: rnd(TAU), rz: rnd(TAU), wx: rnd(-9, 9), wy: rnd(-9, 9), wz: rnd(-5, 5), c, ttl: rnd(1.7, 2.8) }); } }
+    else if (k === 'chips') { const c = o.grey ? [.7, .74, .8] : [1.2, .95, .4]; for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + rnd(-1, 1), v = rnd(90, 190); G.add({ x: x + rnd(-10, 10), y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ttl: rnd(.25, .42), size: rnd(5, 8), r: c[0], g: c[1], b: c[2], drag: 2, grav: 420 }); } }            // Mài vuốt: mạt đá
+    else if (k === 'shock') { ring(o.r ?? 80, o.col ?? [1, .9, .6], .4, .09, 14); this.kick = Math.max(this.kick, .03); }
+    else if (k === 'debris') { for (let i = 0; i < (o.n ?? 10); i++) { const a = rnd(TAU), v = rnd(60, 200); S.add({ x: x + rnd(-8, 8), y: y + rnd(-8, 8), vx: Math.cos(a) * v, vy: Math.sin(a) * v + 40, ttl: rnd(.4, .75), size: rnd(7, 15), grow: .4, r: .62, g: .5, b: .4, a: .8, drag: 3, grav: 300 }); } ring(46, [.85, .78, .66], .3, .08); this.kick = Math.max(this.kick, .04); }            // đập tường: vụn gạch
+    else if (k === 'shed') { ring(o.r ?? 150, [.45, 1.05, .75], .45, .07, 20); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + rnd(.2), v = rnd(120, 260); S.add({ x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ttl: rnd(.45, .8), size: rnd(10, 18), grow: .8, r: .93, g: .9, b: .82, a: .6, drag: 3.5 }); } this.kick = Math.max(this.kick, .045); }            // Lột xác: lông bay
     else if (k === 'sparkle') { burst(o.n ?? 34, o.speed ?? 300, o.col ?? [1.1, .9, .45], 8, .9, { grav: 90 }); ring(o.r ?? 150, [.9, .75, .35], .6, .06, 30); }
   }
   // ---- khung trưng bày: list = [{st,x,h,phase,flip}] theo đơn vị thế giới (khung cao 300) ----
   setShow(list, opts = {}) {
     this.show = list; this.showOpts = opts;
     this.showCats.forEach((c, i) => { const s = list[i]; this._set(c, s ? s.st : null); c.m.visible = c.sh.visible = !!(s && s.st); });
-    if (opts.vs) { if (!this.vsTex) { this.vsTex = new THREE.CanvasTexture(opts.vs); this.vsTex.colorSpace = THREE.SRGBColorSpace; this.vs.material.map = this.vsTex; this.vs.material.needsUpdate = true; } this.vs.visible = true; this.vs.scale.set(opts.vs.width / opts.vs.height * 46, 46, 1); this.vs.position.set(0, 96, 5); } else this.vs.visible = false;
-    this.rays.visible = this.disc.visible = !!opts.spot;
+    if (opts.vs) { if (!this.vsTex) { this.vsTex = new THREE.CanvasTexture(opts.vs); this.vsTex.colorSpace = THREE.SRGBColorSpace; this.vs.material.map = this.vsTex; this.vs.material.needsUpdate = true; } this.vs.visible = true; const vh = opts.vsH || 46; this.vs.scale.set(opts.vs.width / opts.vs.height * vh, vh, 1); this.vs.position.set(0, opts.vsY ?? 96, 5); } else this.vs.visible = false;
+    const sc = opts.scene; this.sceneP.visible = false; this.rays.visible = this.disc.visible = !!opts.spot && !sc; this.base = -118;
+    if (sc) { let t = this.sceneT[sc.src]; if (!t) { t = this.sceneT[sc.src] = new THREE.TextureLoader().load(sc.src); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
+      if (this.sceneP.material.map !== t) { this.sceneP.material.map = t; this.sceneP.material.needsUpdate = true; } }
   }
   showFrame(tilt = 0, dt = .016) {
     const t = this.t, asp = this.w / this.h, cam = this.camS; cam.aspect = asp; cam.position.set(tilt * 70, 6, 300 / 2 / Math.tan(cam.fov * Math.PI / 360)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     const bw = 300 * asp * 1.25; this.backdrop.position.set(0, 0, -60); this.backdrop.scale.set(bw * 1.3, 300 * 1.3, 1); this.backdrop.material.uniforms.uTime.value = t; this.backdrop.material.uniforms.uAspect.value = asp;
-    this.show.forEach((s, i) => { const c = this.showCats[i]; if (!s || !c.st) return; if (s.anim && s.anim.length) { const fr = s.anim[Math.floor(this.t * (s.fps || 8)) % s.anim.length]; if (fr && c.st !== fr) this._set(c, fr); } const st = c.st, b = Math.sin(t * 2.3 + (s.phase || 0)), w = s.h * st.w / st.h, base = -118;
+    const sc = this.showOpts.scene, im = sc && this.sceneT[sc.src].image; this.sceneP.visible = !!im; this.backdrop.visible = !im;
+    if (im) {            // phủ kín khung; điểm chân mèo trong ảnh (foot) nằm ở độ cao sc.at của khung
+      const F = (cam.position.z + 60) / cam.position.z, H = 300 * F, ai = im.width / im.height, ph = Math.max(H, H * asp / ai) * 1.05, lim = (ph - H) / 2, off = ph * (.5 - sc.foot);
+      const cy = Math.max(-lim, Math.min(lim, (150 - 300 * sc.at) * F - off)); this.sceneP.position.set(0, cy, -60); this.sceneP.scale.set(ph * ai, ph, 1); this.base = (cy + off) / F; }
+    this.show.forEach((s, i) => { const c = this.showCats[i]; if (!s || !c.st) return; if (s.anim && s.anim.length) { const fr = s.anim[Math.floor(this.t * (s.fps || 8)) % s.anim.length]; if (fr && c.st !== fr) this._set(c, fr); } const st = c.st, b = Math.sin(t * 2.3 + (s.phase || 0)), w = s.h * st.w / st.h, base = this.base;
       c.m.position.set(s.x, base + s.h / 2 + 6 + b * 3.5, 0); c.m.scale.set((s.flip ? -1 : 1) * w * (1 + b * .014), s.h * (1 - b * .014), 1);
       c.m.rotation.set(0, Math.sin(t * .9 + (s.phase || 0)) * .16 + tilt * .5, Math.sin(t * 1.15 + (s.phase || 0)) * .028);
       const u = c.m.material.uniforms; u.uShine.value = ((t * .45 + (s.phase || 0) * .2) % 2.6) - .5; u.uAlpha.value = 1; u.uFlash.value = Math.max(0, u.uFlash.value - .05); u.uGhost.value = 0;
       c.sh.position.set(s.x, base + 2, -1); c.sh.scale.set(w * .82 * (1 - b * .05), s.h * .13, 1); c.sh.material.uniforms.uAlpha.value = .42; });
+    { const s = this.show[0], c = this.showCats[0], img = this.showOpts.paw, ok = !!(img && img.naturalWidth > 0 && s && c.st);            // hai tay của mèo tự làm; tay phải lâu lâu giơ lên vẫy
+      this.showPaw.forEach((m, j) => { m.visible = ok; if (!ok) return; this._pawSet(m, img); const R = s.h / 2.75, sx = j ? 1 : -1, b = Math.sin(t * 2.3 + (s.phase || 0)), wv = j && (t % 6) < 1.3 ? Math.sin(Math.PI * (t % 6) / 1.3) : 0, h = R * .95, w = h * img.naturalWidth / img.naturalHeight;
+        m.position.set(s.x + sx * R * (.9 + .1 * wv), this.base + s.h / 2 + 6 + b * 3.5 - R * (.58 - 1.3 * wv), 2); m.rotation.z = -(sx * .3 + wv * Math.sin(t * 11) * .4); m.scale.set(sx * w, h, 1); m.material.opacity = 1; }); }
     if (this.showOpts.spot) { const s = this.show[0], h = s ? s.h : 200; this.rays.position.set(0, 16, -20); this.rays.scale.set(h * 1.9, 320, 1); this.rays.material.uniforms.uTime.value = t;
       this.disc.position.set(0, -116, -2); this.disc.scale.set(h * 1.25, h * .3, 1); this.disc.material.uniforms.uTime.value = t;
-      if (Math.random() < .35) this.glow.add({ x: rnd(-h * .55, h * .55), y: rnd(-110, 40), z: rnd(-10, 20), vx: rnd(-5, 5), vy: rnd(10, 26), ttl: rnd(1.4, 2.6), size: rnd(3, 7), r: 1.4, g: 1.25, b: .8, a: .7 });
-      if (s && this.showOpts.aura) this.aura(this.showOpts.aura, 0, -112 + s.h / 2, s.h, dt); }
+      if (!sc && Math.random() < .35) this.glow.add({ x: rnd(-h * .55, h * .55), y: rnd(-110, 40), z: rnd(-10, 20), vx: rnd(-5, 5), vy: rnd(10, 26), ttl: rnd(1.4, 2.6), size: rnd(3, 7), r: 1.4, g: 1.25, b: .8, a: .7 });
+      if (s && this.showOpts.aura) this.aura(this.showOpts.aura, 0, this.base + 6 + s.h / 2, s.h, dt); }
   }
   flashShow() { for (const c of this.showCats) c.m.material.uniforms.uFlash.value = .45; }
   // ---- mỗi khung hình ----

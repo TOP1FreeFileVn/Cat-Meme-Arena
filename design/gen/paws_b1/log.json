@@ -1,0 +1,11 @@
+{
+ "tool": "tools/gen_image.py via 9router",
+ "route": "ag/gemini-3.1-flash-image",
+ "size": "1024x1024",
+ "background": "opaque",
+ "date": "2026-12-04",
+ "status": "generated",
+ "returned_model": "not reported",
+ "sha256": "b0611f2b7cedeee726a87591d533eba4c2ba899086af975427216dda108aaa35",
+ "seconds": 8.5
+}

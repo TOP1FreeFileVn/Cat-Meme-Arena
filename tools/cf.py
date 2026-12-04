@@ -46,6 +46,13 @@ def main() -> None:
         cmd = ["node", str(WRANGLER), "pages", "dev", "--port", "8790", "--persist-to", str(ROOT / ".wrangler" / "state")]
     elif what == "deploy":
         STAGE = stage("deploy", False)
+        if "--demo" in sys.argv:                                                         # showcase build: only the sandbox with a few cats (DEMO in index.html)
+            page, mark = STAGE / "dist" / "index.html", "Q.get('demo')==='1'/*@DEMO*/"
+            src = page.read_text(encoding="utf-8")
+            if src.count(mark) != 1:
+                sys.exit("demo marker not found in the staged index.html")
+            page.write_text(src.replace(mark, "true"), encoding="utf-8", newline="\n")
+            print("demo build: everything locked except the sandbox")
         cmd = ["node", str(WRANGLER), "pages", "deploy", "--branch", "main", "--commit-dirty=true"]
     else:
         sys.exit(__doc__)

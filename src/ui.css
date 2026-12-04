@@ -1,0 +1,235 @@
+/* Giao diện kiểu game di động, 2026-12-03. Ghi đè phần CSS cũ trong index.html và của các module; màu theo phong cách C (viền nâu đen ấm, màu phẳng, không vệt bóng). */
+:root{--ink:#2a1a14;--cream:#fff0cf;--cream2:#f1d9a6;--gold:#ffc53a;--gold2:#e79a1c;--coral:#ef5a43;--mint:#5fc76b;--mut:#7d6552;--wood:#4a2d20;--wood2:#34201a;
+ --ol:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 -2px 0 var(--ink),0 2px 0 var(--ink),-2px 0 0 var(--ink),2px 0 0 var(--ink),0 4px 0 var(--ink);--ol1:-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),1px 1px 0 var(--ink),0 -1.5px 0 var(--ink),0 1.5px 0 var(--ink),-1.5px 0 0 var(--ink),1.5px 0 0 var(--ink),0 2.5px 0 var(--ink);--w:min(100vw,640px)}
+@media (min-aspect-ratio:3/4){:root{--w:min(100vw,62svh)}}
+body{background:#2f5a63}
+.app{max-width:none;width:var(--w);background:#3d7d92;box-shadow:0 0 0 4px var(--ink)}
+/* cảnh nền từng màn */
+.app::before{content:'';position:fixed;top:0;bottom:0;left:50%;width:var(--w);transform:translateX(-50%);background:#4f8ea0 center/cover no-repeat;z-index:0}
+.app>*{z-index:1}.screen{position:relative}
+body[data-scr=make] .app::before,body[data-scr=draw] .app::before,body[data-scr=cut] .app::before,body[data-scr=card] .app::before,body[data-scr=mine] .app::before{background-image:url(../assets/bg/make.webp)}
+body[data-scr=shop] .app::before{background-image:url(../assets/bg/shop.webp)}
+body[data-scr=online] .app::before,body[data-scr=arena] .app::before,body[data-scr=sandbox] .app::before{background-image:url(../assets/bg/fight.webp)}
+body[data-scr=odyssey] .app::before{background-image:url(../assets/bg/map.webp)}
+.screen{padding:calc(12px + env(safe-area-inset-top)) 14px 104px}
+/* chữ trên cảnh luôn có viền */
+.screen>.hint,.screen>.note,.screen>h3,#shopnote,#status,#cuthint{color:#fff;font:800 13px/1.4 system-ui;text-shadow:0 1px 0 var(--ink),0 0 4px var(--ink),0 0 4px var(--ink)}
+/* ruy băng tiêu đề */
+.screen>h2,.ribbon,.rosterh{position:relative;align-self:center;margin:2px auto 8px;padding:7px 26px 8px;background:var(--gold);border:3px solid var(--ink);border-radius:6px;color:#fff;font:900 20px/1.1 var(--head);text-shadow:var(--ol);clip-path:none;box-shadow:0 4px 0 var(--gold2),0 7px 0 var(--ink);text-transform:uppercase;letter-spacing:.4px}
+.ribbon{font-size:15px;align-self:flex-start;margin:8px 0 2px}
+/* nút: mặt phẳng, mép dưới sậm */
+.btn{border-radius:14px;background:var(--cream);box-shadow:inset 0 -4px 0 var(--cream2),0 3px 0 var(--ink)}
+.btn:active,.btn.xl:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 var(--cream2),0 0 0 var(--ink)}
+.btn.primary{background:var(--gold);color:#fff;text-shadow:var(--ol);box-shadow:inset 0 -5px 0 var(--gold2),0 4px 0 var(--ink)}
+.btn.xl{border-radius:20px;font-size:24px;padding:13px;box-shadow:inset 0 -6px 0 var(--gold2),0 5px 0 var(--ink)}
+.btn.ghost{background:#4d93c9;box-shadow:inset 0 -4px 0 #356f9e,0 3px 0 var(--ink);text-shadow:var(--ol)}
+.btn.round{width:44px;height:44px;padding:0;border-radius:13px;background:var(--coral);color:#fff;box-shadow:inset 0 -4px 0 #b93a2a,0 3px 0 var(--ink)}
+.panel{border-radius:18px;background:var(--cream);box-shadow:inset 0 -5px 0 var(--cream2),0 4px 0 var(--ink)}
+.coins,#hudcoins{display:flex;align-items:center;background:var(--wood2);color:#fff;border-radius:999px;padding:5px 14px 5px 6px;font:900 15px var(--head);text-transform:none;box-shadow:0 3px 0 var(--ink)}
+.coins .coinpic,#hudcoins .coinpic{width:26px;height:26px;margin:-3px 6px -3px 0;vertical-align:middle}
+#hudcoins{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:calc(50vw - var(--w)/2 + 12px);display:none}
+body[data-scr=make] #hudcoins,body[data-scr=mine] #hudcoins,body[data-scr=shop] #hudcoins,body[data-scr=online] #hudcoins{display:flex}
+body[data-scr=make] .screen>h2,body[data-scr=mine] .screen>h2,body[data-scr=shop] .screen>h2,body[data-scr=online] .screen>h2{align-self:flex-start;margin-left:0;font-size:18px;padding:6px 18px 7px}
+
+/* ===== Sảnh ===== */
+#scr-home.on{height:100svh;min-height:560px;overflow:hidden;padding-bottom:calc(98px + env(safe-area-inset-bottom));animation:none}
+#scr-home>*{z-index:2}
+#scr-home #heroslot{position:absolute;inset:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;z-index:0}#scr-home #hero{height:100%}
+.lobbytop{position:relative;gap:8px;align-items:flex-start}.lobbytop .logo{text-align:left;text-shadow:none}
+.lobbytop .logo span{font-size:13px;letter-spacing:2px;color:#fff;text-shadow:var(--ol)}.lobbytop .logo b{font-size:34px;-webkit-text-stroke:0;color:var(--gold);text-shadow:var(--ol);letter-spacing:.5px;margin-top:3px}
+.lobbytop .btn{padding:6px 10px;font-size:13px}#langbtn{min-width:40px!important;border-radius:999px}.lobbytop .coins{padding:4px 13px 4px 5px}
+.lobbyrow{display:none}
+.side{position:absolute;top:calc(92px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:14px}.side.l{left:12px}.side.r{right:12px;align-items:flex-end}
+.sbtn,.lobbytop .sbtn,#dailybtn.sbtn{appearance:none;position:relative;display:grid;place-items:center;width:62px;height:62px;min-width:0;padding:0;border:3px solid var(--ink);border-radius:18px;background:var(--cream);box-shadow:inset 0 -5px 0 var(--cream2),0 3px 0 var(--ink);cursor:pointer;list-style:none;overflow:visible}
+.sbtn::-webkit-details-marker{display:none}.sbtn img,#dailybtn.sbtn img{width:46px;height:46px;object-fit:contain;margin-top:-8px}
+.sbtn em{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:900 12px/1 var(--head);color:#fff;text-shadow:var(--ol1);white-space:nowrap;text-transform:none}
+#dailybtn .dot{top:-6px;right:-6px;width:17px;height:17px;border-width:3px}
+.codebox{border:0;padding:0;position:relative}.codebox .row{position:absolute;right:0;top:78px;width:min(270px,74vw);padding:12px;background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);margin:0;z-index:5}
+.heroplate{position:absolute;left:50%;top:65.5%;bottom:auto;background:none;border:0;box-shadow:none;flex-direction:column;gap:5px;padding:0}
+.heroplate b{font-size:25px;line-height:1.15;color:#fff;text-shadow:var(--ol);padding:2px 6px 5px}.heroplate span{background:var(--coral);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+.playrow{margin-top:auto;display:grid;grid-template-columns:82px 1fr 82px;gap:10px;align-items:end}
+.playrow .playbtn{height:82px;font-size:31px!important;padding:0 6px!important;gap:6px;border-radius:24px}.playbtn img{width:58px;height:58px;margin:0}.playrow .playbtn span{text-shadow:var(--ol)}
+.playrow .ody-lobbybtn,.playrow .sb-lobbybtn,.playrow #lobbysandbox,.playrow #lobbyodyssey{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:82px;height:82px;padding:0 0 12px;border-radius:22px;font:900 12.5px/1 var(--head);text-transform:none;color:#fff;text-shadow:var(--ol1);gap:0;white-space:nowrap}
+.playrow #lobbyodyssey{background:#63b85c!important;box-shadow:inset 0 -5px 0 #438a40,0 4px 0 var(--ink)}.playrow #lobbysandbox{background:#8d63c4;box-shadow:inset 0 -5px 0 #66439a,0 4px 0 var(--ink)}
+.playrow #lobbysandbox img,.playrow #lobbyodyssey img{width:54px;height:54px;margin:-8px 0 -2px}
+#chal{position:absolute;inset:auto 12px calc(100px + env(safe-area-inset-bottom));max-height:70svh;overflow:auto;z-index:6!important}
+
+/* ===== thanh dưới ===== */
+#bar{width:var(--w);grid-template-columns:repeat(5,1fr);background:var(--wood);border-top:4px solid var(--ink);box-shadow:inset 0 4px 0 #6b4432;height:calc(82px + env(safe-area-inset-bottom));align-items:stretch}
+#bar button{color:#e7cfb1;font-size:11.5px;padding:8px 2px 8px;justify-content:flex-end;border-right:3px solid var(--wood2)}#bar button:last-child{border-right:0}
+#bar button .ic{width:42px;height:42px}#bar button.on{background:#f2a93b;color:#fff;text-shadow:var(--ol1);font-size:13px;box-shadow:inset 0 -5px 0 #c77d1d}
+#bar button.on img.art{transform:translateY(-9px) scale(1.42)}#bar button.off{opacity:1}#bar button.off img.art{filter:none;opacity:.55}
+#bar [data-nav=shop]{order:1}#bar [data-nav=cat]{order:2}#bar [data-nav=home]{order:3}#bar [data-nav=make]{order:4}#bar [data-nav=online]{order:5;border-right:0}#bar [data-nav=fight]{display:none}#bar [data-nav=shop] .badge{display:none}
+body[data-scr=arena] #bar{display:none}#toast{bottom:104px;background:var(--wood2);border:3px solid var(--ink);font-weight:800;z-index:90}
+
+/* ===== Chọn mèo ===== */
+#minecard,#minenote{display:none}#scr-mine{gap:8px}
+.minehero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px;align-items:end;min-height:min(34svh,300px)}
+.minehero .cat{width:100%;height:min(32svh,280px);object-fit:contain;object-position:50% 100%}
+.minehero .info{align-self:center;display:flex;flex-direction:column;gap:8px;min-width:0}.minehero .nm{font:900 24px/1.12 var(--head);color:#fff;text-shadow:var(--ol)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chips span{display:inline-flex;align-items:center;gap:5px;background:var(--wood2);color:#fff;border:3px solid var(--ink);border-radius:999px;font:900 15px var(--head);padding:2px 12px 2px 4px}
+.chips span::before{content:'';width:26px;height:26px;margin:-5px 0;background:center/contain no-repeat}.lcx::before{background-image:url(../assets/ui/nav_fight.png)!important}.hpx::before{background-image:url(../assets/ui/ui_bf_hp.png)!important}
+.minehero p{margin:0;font:700 12.5px/1.4 system-ui;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:8px 10px;}
+.mv{display:flex;gap:8px}.mv span{position:relative;width:70px;height:70px;display:grid;place-items:center;background:#7fc4e8;border:3px solid var(--ink);border-radius:16px;box-shadow:inset 0 -5px 0 #5a9cc2}.mv img{width:50px;margin-top:-8px}.mv i{position:absolute;bottom:-5px;font:900 11.5px/1 var(--head);color:#fff;text-shadow:var(--ol1);white-space:nowrap}
+#minefight{font-size:26px!important;padding:8px!important}#minefight img{width:48px;height:48px}#minecode{gap:7px}#minecode .btn{font-size:12px;padding:8px 4px 10px}
+.tray{flex:1;margin:6px -14px -104px;padding:4px 14px 118px;background:var(--wood);border-top:4px solid var(--ink);box-shadow:inset 0 4px 0 #6b4432;display:flex;flex-direction:column;gap:10px}
+.tray .rosterh{align-self:flex-start;margin:8px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:15px;color:#ffdf9b}
+.roster{grid-template-columns:repeat(auto-fill,minmax(max(98px,22%),1fr));gap:12px 9px}
+.rcard,.sb-pick{--c:#69b65f;--d:#478b41;position:relative;background:var(--c);border-radius:16px;padding:6px 4px 20px;box-shadow:inset 0 -7px 0 var(--d),0 3px 0 var(--ink)}
+.rcard b,.sb-pick b{position:absolute;left:2px;right:2px;bottom:3px;width:auto;background:none;border:0;padding:0;color:#fff;text-shadow:var(--ol1);font:900 12px/1.05 var(--head);white-space:normal;overflow:visible}
+.sb-pick b{font-size:11px}.rcard img{height:82px;filter:none}
+[data-cat=ninja],[data-cat=oiia],[data-cat=mew]{--c:#4f9fdb;--d:#3273a8}[data-cat=sam],[data-cat=larry],[data-cat=ban]{--c:#9a6bd1;--d:#6d449f}[data-cat=huh],[data-cat=gch]{--c:#f08a3c;--d:#bd5e1c}
+.rcard.new{--c:#fff0cf;--d:#f1d9a6;border-style:solid}.rcard.on{outline:4px solid #fff;outline-offset:0}.rcard.on::after{content:'✓';top:-9px;right:-7px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:#fff;border:3px solid var(--ink);font-size:14px;padding:0}
+.rcard.locked img,.sb-pick.locked img{filter:brightness(.42) saturate(.6)}
+.locktag,.move.locked .mprice{display:inline-flex;align-items:center;gap:3px;background:var(--wood2);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 8px 1px 2px}.rcard .locktag{top:auto;bottom:34px;right:auto;left:50%;transform:translateX(-50%);font-size:13px}.locktag img,.mprice img,.rcard .locktag img{width:19px!important;height:19px!important;filter:none!important;margin:0}
+.move.locked .mprice img{width:13px!important;height:13px!important;padding:0;border:0}
+
+/* ===== Làm mèo ===== */
+.steps3{display:none}.makecards{margin-top:auto;gap:14px 12px}#scr-make.on{min-height:100svh}
+.makecard{border-radius:22px;box-shadow:inset 0 -7px 0 var(--cream2),0 4px 0 var(--ink);font-size:12.5px}.makecard.main{background:var(--gold);box-shadow:inset 0 -8px 0 var(--gold2),0 5px 0 var(--ink)}
+.makecard b{font-size:19px}.makecard.main b{font-size:25px;color:#fff;text-shadow:var(--ol)}.makecard.main img{width:min(168px,20svh);height:min(168px,20svh)}.makecard img{width:104px;height:104px}.makecard.main span{color:var(--ink)}
+#scr-make>.hint{display:none}
+
+/* ===== xưởng, cắt, vẽ ===== */
+#cardpanel{overflow:clip}.tabs{border-color:var(--ink);background:var(--wood)}.tab{background:var(--wood);color:#e7cfb1;font-size:12.5px;border-color:var(--wood2)}.tab.on{background:var(--cream);color:var(--ink)}
+.lc{background:var(--coral);color:#fff;border-radius:14px}.move{border-width:3px;border-radius:14px}.move .ic,.trait .ic{border-radius:10px}.frame{background:#34201a}.topbar .btn{box-shadow:inset 0 -3px 0 var(--cream2),0 3px 0 var(--ink)}
+.topbar h2,.topbar .title{color:#fff;text-shadow:var(--ol)}.steps i{background:var(--wood2)}.steps i.on{background:var(--gold)}
+
+/* ===== Cửa hàng ===== */
+.coinbar{background:var(--cream);box-shadow:inset 0 -5px 0 var(--cream2),0 4px 0 var(--ink);padding:8px 12px}.coinbar span{color:var(--mut)}
+.sgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.scard{border-radius:16px;box-shadow:0 4px 0 var(--ink)}.sart{height:88px;background:#8fcbe6;border-bottom:0}#shop-aura .sart{background:#b690df}#shop-rim .sart{background:#f3b056}
+.scard b{font-size:13px;padding:6px 3px 2px}.price{margin:3px 7px 9px;background:var(--mint);color:#fff;text-shadow:var(--ol);border:2px solid var(--ink);border-radius:10px;font-size:15px}.scard.own .price{background:var(--cream2);color:var(--ink);text-shadow:none;font-size:12px}
+
+/* ===== Online ===== */
+.onlvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:auto 0 4px}.onlvs>b{font:900 46px var(--head);color:var(--gold);text-shadow:var(--ol)}
+.onlvs span{height:min(30svh,230px);display:grid;place-items:center;border:4px solid var(--ink);border-radius:24px;background:#4f9fdb;box-shadow:inset 0 -9px 0 #3273a8,0 5px 0 var(--ink);overflow:hidden}.onlvs .who{background:var(--coral);box-shadow:inset 0 -9px 0 #b93a2a,0 5px 0 var(--ink);font:900 100px var(--head);color:#fff;text-shadow:var(--ol)}.onlvs img{max-width:92%;max-height:94%;object-fit:contain}.nocat .onlvs img{visibility:hidden}
+#scr-online #onlbtn{background:var(--gold);color:#fff;text-shadow:var(--ol);font-size:22px;padding:12px;border-radius:18px;box-shadow:inset 0 -5px 0 var(--gold2),0 4px 0 var(--ink)}
+
+/* ===== trận đấu ===== */
+#scr-arena{padding-bottom:20px;gap:8px}#scr-arena .vsbar{display:none}#scr-arena .topbar{order:0}#scr-arena .duo{order:1}#scr-arena .say{order:2}#scr-arena .courtwrap{order:3;margin:0 -8px}#scr-arena>*{order:5}#scr-arena>#ody-arena-bar{order:1}
+#mute,#speed{border-radius:999px}.duo{gap:12px;position:relative}.duo::after{content:'VS';position:absolute;left:50%;top:27px;transform:translateX(-50%);font:900 22px var(--head);color:var(--gold);text-shadow:var(--ol)}
+.fcard,.fcard.b{display:grid;grid-template-columns:54px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 7px;padding:0;background:none;border:0;box-shadow:none;align-items:center}.fcard .who{display:contents}.fcard .who>div{grid-column:2;grid-row:1;padding-right:12px}
+.fcard canvas{grid-row:1/3;grid-column:1;width:54px;height:54px;background:#4f9fdb;border:3px solid var(--ink);border-radius:14px}.fcard.b canvas{background:var(--coral);grid-column:2}.fcard.b{grid-template-columns:minmax(0,1fr) 54px}.fcard.b .who>div{grid-column:1;text-align:right;padding:0 0 0 12px}
+.fcard .who b{font-size:14px;color:#fff;text-shadow:var(--ol);padding:2px 3px 4px}.fcard .hpn{display:none}.fcard .kit{display:none}
+.fcard .bar{grid-row:2;grid-column:2;height:20px;border:3px solid var(--ink);border-radius:7px;background:var(--wood2)}.fcard .bar i{background:#63cf58;box-shadow:inset 0 -5px 0 #43a03b}.fcard.b .bar{grid-column:1}.fcard.b .bar i{background:#f2654d;box-shadow:inset 0 -5px 0 #c24431;margin-left:auto}
+.courtwrap{border-width:4px;border-radius:22px;box-shadow:0 5px 0 var(--ink)}#scr-arena>h3{margin:8px 2px 0;font:900 15px var(--head);color:#fff;text-shadow:var(--ol);text-transform:none;letter-spacing:0}
+#opps{display:flex;overflow-x:auto;gap:9px;margin:0 -14px;padding:6px 14px 12px;scrollbar-width:none}#opps .pcard{flex:0 0 92px;border-radius:16px;background:#4f9fdb;box-shadow:inset 0 -6px 0 #3273a8,0 3px 0 var(--ink);padding:6px 2px 20px}#opps .pcard img{filter:none;height:66px}#opps .pcard b{position:absolute;left:0;right:0;bottom:3px;background:none;border:0;color:#fff;text-shadow:var(--ol1);font-size:11px;line-height:1.05}
+#scr-arena #result.on{position:fixed;z-index:20;left:50%;top:50%;width:min(86vw,calc(var(--w)*.86));margin-left:calc(min(86vw,calc(var(--w)*.86))/-2);translate:0 -50%;padding:58px 18px 20px;box-shadow:inset 0 -6px 0 var(--cream2),0 6px 0 var(--ink),0 0 0 200vmax rgba(30,16,12,.62)}
+#result .title{position:absolute;left:-12px;right:-12px;top:-30px;padding:12px 6px 14px;background:var(--gold);border:4px solid var(--ink);border-radius:12px;font-size:32px;color:#fff!important;text-shadow:var(--ol);box-shadow:inset 0 -6px 0 var(--gold2),0 5px 0 var(--ink)}#result.lose .title{background:#8b93a8;box-shadow:inset 0 -6px 0 #666d82,0 5px 0 var(--ink)}#result p:not(.title){font-size:14.5px;margin:0 0 14px}
+
+/* ===== Hành trình, Kèo tự do, Quà (module của phiên song song) ===== */
+#scr-odyssey.on,#scr-sandbox.on{display:flex!important;flex-direction:column}
+.ody-strip,.d-lim,#ody-arena-bar{background:var(--wood)}.ody-node{background:#8a6a55;color:#fff}.ody-mode{border-radius:20px;box-shadow:inset 0 -7px 0 var(--cream2),0 4px 0 var(--ink)}.ody-mode.main{background:var(--gold);box-shadow:inset 0 -7px 0 var(--gold2),0 4px 0 var(--ink)}.ody-mode img{width:76px;height:76px}.ody-mode b{font-size:18px}
+.ody-mode.purg{background:#9a5fc9;box-shadow:inset 0 -7px 0 #6e3f9a,0 4px 0 var(--ink)}.ody-mode.purg b{text-shadow:var(--ol)}.ody-badge.lock{background:#e5cfa4;color:#9a8167;border-color:#b79d78}
+.sb-slot{background:#4f9fdb;box-shadow:inset 0 -7px 0 #3273a8,0 4px 0 var(--ink);color:#fff}.sb-slot~.sb-vs~.sb-slot{background:var(--coral);box-shadow:inset 0 -7px 0 #b93a2a,0 4px 0 var(--ink)}.sb-slot.on{outline:4px solid #fff;transform:none}.sb-slot b{text-shadow:var(--ol);padding:3px}.sb-slot small{color:#fff}.sb-vs{font-size:34px;-webkit-text-stroke:0;text-shadow:var(--ol)}.sb-slot img{width:112px;height:112px;filter:none}.sb-pick img{filter:none}
+.sb-pick{padding:6px 2px 20px}.sb-pick .locktag{top:4px;font-size:10px}.sb-tools .btn{font-size:12px}
+#daily-modal,#acct{background:rgba(30,16,12,.66)}#daily-modal>.panel{border-width:4px;border-radius:22px}.x{background:var(--coral)!important;color:#fff!important}
+
+/* tinh chỉnh */
+.side.r{right:16px}.playrow .playbtn span{white-space:nowrap}.playrow .playbtn{overflow:hidden}body.nocat .playrow .playbtn{font-size:22px!important}body.nocat .playrow .playbtn img{width:48px;height:48px}
+.minehero p{font-size:12px;max-height:132px;overflow:auto}
+#scr-shop{gap:10px}.coinbar .grow>b,.coinbar .grow>span:not(.capline){display:none}.coinbar .capline{font:800 13px/1.35 system-ui}.coinbar>img{width:46px;height:46px}#scr-shop #giftbox{order:9}#scr-shop #shopnote{order:10}
+.sb-slot.on{background:#4f9fdb}.sb-slot~.sb-slot.on{background:var(--coral)}.sb-slot~.sb-slot{background:var(--coral);box-shadow:inset 0 -7px 0 #b93a2a,0 4px 0 var(--ink)}.sb-pick{--c:#4f9fdb;--d:#3273a8}
+#scr-online>.hint:first-of-type{display:none}
+#scr-arena.on{min-height:100svh}#scr-arena .courtwrap{margin-top:auto}#scr-arena>h3{margin-top:auto}#scr-arena .topbar .btn:not(.round){font-size:12px}
+body.nocat .playrow .playbtn img{display:none}body.nocat .playrow .playbtn{font-size:27px!important}
+#minecode .btn{min-width:0;flex:1 1 0}.mineact{overflow:hidden;padding-bottom:5px}
+/* bước cắt và vẽ: bỏ thanh dưới, nút chính luôn nằm trong tầm ngón cái */
+body[data-scr=cut] #bar,body[data-scr=draw] #bar{display:none}#scr-cut,#scr-draw{padding-bottom:16px}
+#cutnext,#drawdone{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4}#tofight{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:4}
+#scr-cut>.row .btn{flex:1;padding-inline:4px}#cutnext{margin-top:auto}
+/* xưởng: món và kiểu là ô to thay cho chip nhỏ */
+#traits,#rims,#auras,#accs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#traits .chip,#rims .chip,#auras .chip,#accs .chip{flex-direction:column;justify-content:flex-end;gap:3px;min-height:78px;padding:7px 3px 8px;border:3px solid var(--ink);border-radius:15px;background:#fff8e6;box-shadow:inset 0 -5px 0 #ecd7aa;font:900 11.5px/1.1 var(--head);text-align:center;position:relative}
+#traits .chip .ic{width:40px;height:40px}#auras .chip .accpic,#accs .chip .accpic{width:46px;height:40px;margin:0}#rims .chip i{width:36px;height:36px;border-width:3px}
+#traits .chip.on,#rims .chip.on,#auras .chip.on,#accs .chip.on{background:var(--gold);box-shadow:inset 0 -5px 0 var(--gold2)}
+.chip.lock{color:var(--ink)}.chip.lock .pr{display:block;background:var(--mint);color:#fff;text-shadow:var(--ol1);border:2px solid var(--ink);border-radius:8px;padding:1px 6px;font-size:11px}#auras .chip.lock .accpic,#accs .chip.lock .accpic{filter:none}
+#tab-power #moves .moves{grid-template-columns:repeat(4,minmax(0,1fr))}.move{padding:6px 3px 8px;background:#fff8e6;box-shadow:inset 0 -5px 0 #ecd7aa;position:relative}.move.on{background:var(--gold);box-shadow:inset 0 -5px 0 var(--gold2)}.move .ic,.move.on .ic{border:0;background:none;width:46px!important;height:46px!important}.move b{font-size:11.5px}
+input[type=range]{appearance:none;-webkit-appearance:none;height:16px;border:3px solid var(--ink);border-radius:9px;background:var(--wood2);margin:9px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);box-shadow:inset 0 -4px 0 var(--gold2)}
+#sliders .stat:nth-child(1) input{background:#63cf58}#sliders .stat:nth-child(2) input{background:#f2654d}#sliders .stat:nth-child(3) input{background:#4f9fdb}.stat{font:900 13px var(--head)}
+#scr-card{padding-top:calc(10px + env(safe-area-inset-top))}.tabs{position:sticky;top:0;z-index:3}
+.app{overflow:clip}body::before{content:'';position:fixed;inset:-30px;background:url(../assets/bg/lobby.webp) center 62%/cover;filter:blur(14px) brightness(.62);z-index:-1}
+@media (max-width:640px){body::before{display:none}}
+html{scroll-padding:70px 0 185px}
+@media (max-height:700px){.heroplate span{display:none}.heroplate{top:63%}}
+/* thanh cuộn ngang thừa của hàng nút */
+.mineact{overflow:visible;padding-bottom:0}
+#mineonline{display:none}
+
+/* ===== TƯƠNG PHẢN (2026-12-03, đo bằng tools/contrast_test.py + Gemini neon xhigh) =====
+   Chữ có viền chỉ dùng từ 18px. Nhỏ hơn: nâu đậm trên kem / vàng, hoặc kem trên nâu, không viền. Chữ nhỏ nhất 11px. Vàng đậm chỉ dành cho nút chính. */
+:root{--mut:#5f4636;--coral:#c93c2a}
+.btn.primary{color:var(--ink);text-shadow:none}.btn.primary.xl,.playrow .playbtn,#scr-online #onlbtn{color:#fff;text-shadow:var(--ol)}
+/* tiêu đề: nâu đậm, không tranh với nút chính */
+.screen>h2,.ribbon{background:var(--wood2);color:#fff0cf;text-shadow:none;box-shadow:0 4px 0 var(--ink)}
+.topbar h2,.topbar .title{background:var(--wood2);color:#fff0cf;text-shadow:none;border:3px solid var(--ink);border-radius:10px;padding:5px 12px;font-size:15px!important;margin:0 auto}
+.screen>.hint,.screen>.note,#shopnote,#status:not(:empty),#cuthint,.say:not(:empty){align-self:center;background:var(--cream);color:var(--ink)!important;text-shadow:none;border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font:700 13px/1.35 system-ui;margin:0}
+.screen>.hint:empty,#shopnote:empty,.say:empty{display:none}#scr-arena>h3{background:var(--wood2);align-self:flex-start;color:#fff0cf;text-shadow:none;border:2px solid var(--ink);border-radius:9px;padding:3px 10px;font-size:13px}
+.steps{background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:5px 7px}.steps i{background:#8c725a}
+/* thanh dưới */
+#bar button{font-size:12px;color:#ffe9c6}#bar button.on{color:var(--ink);text-shadow:none;font-size:12.5px;background:#ffb63c}#bar button.on img.art{transform:translateY(-12px) scale(1.36)}
+/* nhãn icon nằm trong dải riêng */
+.sbtn em,.playrow #lobbysandbox span,.playrow #lobbyodyssey span,.mv i{text-shadow:none}
+.sbtn em{bottom:-13px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:3px 7px;font-size:12px}.side{gap:24px}
+.playrow #lobbysandbox,.playrow #lobbyodyssey{text-shadow:none!important;padding-bottom:4px;justify-content:space-between;overflow:hidden;padding-top:2px}.playrow #lobbyodyssey,.playrow #lobbysandbox{color:#fff!important;font-size:12px}
+.playrow #lobbyodyssey{background:#2f7a35!important;box-shadow:inset 0 -5px 0 #205a27,0 4px 0 var(--ink)}.playrow #lobbysandbox{background:#6d43a6;box-shadow:inset 0 -5px 0 #4f2d7e,0 4px 0 var(--ink)}.playrow #lobbysandbox img,.playrow #lobbyodyssey img{margin:0}
+.heroplate span{font-size:15px;background:#b83227}.lc{background:#b83227}.lc small{font-size:11px;letter-spacing:0}
+.mv i{left:-3px;right:-3px;bottom:-3px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:0 0 15px 15px;padding:2px 0 3px;text-align:center;font-size:11.5px}.mv img{width:44px;margin-top:-17px}
+/* thẻ mèo: bảng tên kem, mèo có viền trắng, mèo khoá vẫn nhìn rõ */
+.rcard,.sb-pick,#opps .pcard{padding:8px 4px 38px!important;box-shadow:0 3px 0 var(--ink);overflow:hidden}.rcard.on{overflow:visible}
+.rcard b,.sb-pick b,#opps .pcard b{left:0!important;right:0!important;bottom:0!important;width:auto;min-height:32px;display:grid;place-items:center;background:var(--cream)!important;color:var(--ink)!important;text-shadow:none!important;border:0!important;border-top:3px solid var(--ink)!important;border-radius:0 0 12px 12px!important;font:900 11.5px/1.1 var(--head)!important;padding:2px 3px!important;white-space:normal!important}
+.rcard img,.sb-pick img,#opps .pcard img,.rcard.locked img,.sb-pick.locked img{filter:drop-shadow(1.5px 0 0 #fff8eb) drop-shadow(-1.5px 0 0 #fff8eb) drop-shadow(0 1.5px 0 #fff8eb) drop-shadow(0 -1.5px 0 #fff8eb)}.rcard img{height:74px}.rcard.new img,.rcard .locktag img,.sb-pick .locktag img{filter:none!important}.rcard.new img{height:66px}
+.rcard.locked,.sb-pick.locked{--c:#b9a88c}.rcard.locked b,.sb-pick.locked b{background:#e6d5b1!important}
+.rcard .locktag,.sb-pick .locktag{top:4px;right:4px;left:auto;bottom:auto;transform:none;font-size:12px;color:#ffd54f;padding:0 7px 0 2px}.locktag img{width:17px!important;height:17px!important}.rcard.locked img:not(.locktag img),.sb-pick.locked img:not(.locktag img){margin-top:14px;height:62px}.sb-pick.locked .locktag img,.rcard.locked .locktag img{margin:0;height:17px!important}
+/* xưởng */
+h4{color:var(--ink);font-size:13px}.tab{color:#fff0cf}.chip.on,#traits .chip.on,#rims .chip.on,#auras .chip.on,#accs .chip.on,.move.on,.tool.on{background:#a9dbf5;box-shadow:inset 0 -5px 0 #7dbbdd}
+.move.locked{opacity:1;background:#e5d7bc;box-shadow:inset 0 -5px 0 #cdbb98}.move.locked .mprice{position:static;order:9;font-size:11.5px;color:#ffd54f}.move.locked .mprice img{width:14px!important;height:14px!important}
+.chip.lock .pr,.price{background:#256b2c!important;color:#fff!important;text-shadow:none!important}.chip.lock .pr{font-size:11.5px;padding:2px 7px}.scard.own .price{background:var(--cream2)!important;color:var(--ink)!important}.price{font-size:14px}
+.field::placeholder{color:#6a5646}.tool{font-size:11px;min-width:64px}.tool img{width:31px;height:31px}
+body[data-scr=card] #tofight{box-shadow:inset 0 -6px 0 var(--gold2),0 5px 0 var(--ink),0 16px 0 14px var(--wood2)}
+.makecard span,.aslot small{color:var(--ink);font-size:12.5px}.note,.coinbar span{color:var(--ink)}
+/* trận đấu: bảng máu có nền */
+#scr-arena .duo{background:var(--wood2);border:3px solid var(--ink);border-radius:18px;padding:7px 8px}.duo::after{top:36px}.fcard .who b{text-shadow:none;color:#fff8eb;font-size:14px}.fcard .bar{background:#6b4a3a}
+/* module của phiên song song */
+.sb-slot small{background:var(--wood2);color:#fff8eb;border-radius:999px;padding:2px 10px;font-size:12px}.sb-slot b{font-size:15px;text-shadow:none;color:#fff8eb;background:var(--wood2);border-radius:8px;padding:3px 8px}
+.sb-mchip{font-size:11.5px}.sb-mchip small{font-size:11px;color:var(--ink)}.sb-mchip img{width:34px;height:34px}.sb-mchip.on{background:#a9dbf5}.sb-mchip.curse.on{background:#f3b5a8;color:var(--ink)}.sb-mchip.curse.on small{color:var(--ink)}
+.d-lim small{font-size:11px;color:#fff8eb}.d-lim b{color:#ffd54f;font-size:17px}.d-day{font-size:12px}.d-day small{font-size:11px;color:var(--ink)}.d-q small,.ody-card small{font-size:12px;color:var(--ink)}
+.ody-strip .pill.hearts{background:#b83227}.ody-badge.lock{background:#d9ccb4;color:var(--ink);border-color:var(--ink);opacity:1}.ody-badge.lock img{filter:grayscale(1)}.ody-mode.purg{background:#61359e;box-shadow:inset 0 -7px 0 #462474,0 4px 0 var(--ink)}.ody-mode.purg b{text-shadow:none}.ody-mode.purg span{color:#fff}
+.x{font-size:16px!important}
+.sb-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;margin-bottom:8px}.sb-slot{min-width:0}.sb-slot b{font-size:13px;max-width:100%}.sb-vs{font-size:28px}.sb-tools{margin-bottom:8px}
+.fcard .who b{font-size:12.5px;letter-spacing:-.2px}.fcard .who>div{padding-right:0!important;padding-left:0!important}
+.ody-strip{margin-bottom:4px}
+/* lượt soát thứ hai của Gemini */
+::placeholder{color:#63574e!important;opacity:1!important}
+.ody-mode:not(.purg) span{background:var(--wood2);color:#ffd54f;border-radius:999px;padding:2px 10px;font-size:13px}
+.sb-pick.sel-a{box-shadow:0 0 0 3px #1d4ed8,0 4px 0 var(--ink)}.sb-pick.sel-b{box-shadow:0 0 0 3px #b83227,0 4px 0 var(--ink)}
+.chip.lock{background:#e5d7bc;box-shadow:inset 0 -5px 0 #cdbb98}.chip.lock .pr{background:var(--wood2)!important;color:#ffd54f!important}
+.aslot .btn.primary{background:var(--cream);box-shadow:inset 0 -5px 0 var(--cream2),0 3px 0 var(--ink)}
+.tool{background:#fffaf0}.tool.on{background:#a9dbf5}.tool[data-tog=guide] img{filter:brightness(.72) saturate(1.3)}
+#bar button img.art{opacity:1!important;filter:none}
+#bar button.on{background:#f3e0b5;box-shadow:inset 0 -5px 0 #d8bd85}
+#rims .chip.lock,#auras .chip.lock,#accs .chip.lock{background:#e5d7bc;box-shadow:inset 0 -5px 0 #cdbb98}
+body[data-scr=card] #tofight{margin-top:auto}
+
+/* ===== GARA + LEO GIẢI (src/league.js) ===== */
+[hidden].lgbar,[hidden].gslots,[hidden].gsheet{display:none!important}
+.lgbar{position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--wood2);border:3px solid var(--ink);border-radius:16px;padding:7px 14px 9px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.lgbar b{font:900 14px/1.1 var(--head);color:#fff0cf;white-space:nowrap}.lgbar span{display:flex;gap:4px}.lgbar i{width:15px;height:9px;border-radius:4px;background:#7a5846}.lgbar i.on{background:#63cf58}.lgbar i.now{background:var(--gold)}
+.gslots{position:absolute;top:33%;display:flex;flex-direction:column;gap:26px}.gslots.l{left:12px}.gslots.r{right:12px}
+.gslot{position:relative;width:62px;height:62px;padding:0 0 6px;display:grid;place-items:center;background:#a9dbf5;border:3px solid var(--ink);border-radius:17px;box-shadow:0 4px 0 var(--ink);cursor:pointer}.gslot.empty{background:#f1d9a6;border-style:dashed}
+.gslot img{width:42px;height:42px;object-fit:contain}.gslot u{font:900 30px/1 var(--head);color:var(--ink);text-decoration:none}.gslot:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.gslot em{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:2px 6px;font:900 11.5px/1.15 var(--head);white-space:nowrap}
+.gsheet{position:fixed;inset:0;z-index:60;background:rgba(30,16,10,.55);display:flex;align-items:flex-end;justify-content:center}
+.gbox{width:min(100vw,var(--w));max-height:78vh;overflow:auto;background:var(--cream);border:3px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.gbox header{display:flex;justify-content:space-between;align-items:center}.gbox header b{font:900 20px/1.1 var(--head);color:var(--ink)}.gbox p{margin:0;font:700 13.5px/1.4 system-ui;color:var(--ink)}
+.ggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.gopt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 9px;background:#fffaf0;border:3px solid var(--ink);border-radius:15px;box-shadow:0 3px 0 var(--ink);font:900 12px/1.1 var(--head);color:var(--ink);cursor:pointer}
+.gopt>img{width:46px;height:46px;object-fit:contain}.gopt.on{background:#a9dbf5}.gopt.lock{background:#e5d7bc}.gopt small{display:flex;align-items:center;gap:3px;background:var(--wood2);color:#ffd54f;border-radius:999px;padding:2px 8px;font:900 11.5px/1.1 var(--head)}.gopt small img{width:14px;height:14px}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.ladder li{display:grid;grid-template-columns:26px 44px 1fr auto;gap:8px;align-items:center;background:#fffaf0;border:3px solid var(--ink);border-radius:14px;padding:3px 10px}
+.ladder li>img{width:44px;height:44px;object-fit:contain}.ladder b{font:900 15px/1.1 var(--head);color:var(--ink)}.ladder u{font:900 16px/1 var(--head);color:var(--ink);text-decoration:none;text-align:center}.ladder span{display:flex;gap:4px}.ladder span img{width:30px;height:30px}
+.ladder li.now{background:var(--gold)}.ladder li.won{background:#bfe5b4}
+body[data-mode=league] #scr-arena>h3,body[data-mode=league] #opps{display:none}
+body[data-mode=league] #scr-arena .courtwrap{margin-bottom:auto}.gslot u{font-size:44px;line-height:.8}
+
+/* Bản giới thiệu (?demo=1 hoặc deploy --demo): chỉ còn Kèo tự do, ẩn mọi lối sang màn khác */
+body.demo #bar,body.demo #hudcoins,body.demo #sb-back,body.demo #sb-share,body.demo #sb-modsbox,body.demo #sb-code,body.demo #sb-codebtn,body.demo #scr-arena>h3,body.demo #opps,body.demo #oppmod{display:none!important}

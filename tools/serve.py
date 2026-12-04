@@ -43,11 +43,12 @@ MAX_BODY = 700_000          # bytes of JSON
 MAX_IMAGE = 450_000         # bytes of PNG
 MAX_PENDING = 500
 PER_HOUR = 6                # submissions per address per hour
-RIMS = {"white", "gold", "ink", "neon", "rainbow"}          # keep in step with RIMS / AURAS / ACCS in index.html
+RIMS = {"white", "gold", "ink", "neon", "rainbow"}          # keep in step with RIMS / AURAS / ACCS in index.html and PAWS in src/paws.js
 AURAS = {"none", "spark", "fire", "toxic", "bolt", "ghost"}
 ACCS = {"glasses", "bow", "band", "horns", "halo", "crown"}
+PAWS = {"none", "white", "orange", "black", "grey", "mitten", "box", "dino", "lucky"}          # src/paws.js
 REASONS = ["Không phải ảnh mèo", "Có người trong ảnh", "Nội dung không phù hợp", "Tên hoặc câu gáy không phù hợp", "Nhân vật có bản quyền", "Ảnh cắt chưa rõ"]
-CODE = re.compile(r"^CAT-[0-9A-Z]{3}-[0-9A-Z]{4}$")
+CODE = re.compile(r"^CAT-[0-9A-Z]{3}-[0-9A-Z]{4,5}$")            # 5: mã có nội tại dài thêm một ký tự
 ID = re.compile(r"^[0-9a-f]{10}$")
 recent = {}                 # address -> [timestamps]
 
@@ -67,7 +68,8 @@ def clean_look(look) -> dict:
         if isinstance(a, dict) and a.get("id") in ACCS:
             num = lambda k, lo, hi, d: max(lo, min(hi, float(a.get(k, d)))) if isinstance(a.get(k, d), (int, float)) else d
             acc.append({"id": a["id"], "dx": num("dx", -.7, .7, 0), "dy": num("dy", -.6, 1, 0), "s": num("s", .3, 3, 1), "r": num("r", -3.1416, 3.1416, 0), "f": a.get("f") is True})
-    return {"rim": look.get("rim") if look.get("rim") in RIMS else "white", "aura": look.get("aura") if look.get("aura") in AURAS else "none", "acc": acc}
+    return {"rim": look.get("rim") if look.get("rim") in RIMS else "white", "aura": look.get("aura") if look.get("aura") in AURAS else "none",
+            "paw": look.get("paw") if look.get("paw") in PAWS else "white", "acc": acc}
 
 
 def load(sid: str):

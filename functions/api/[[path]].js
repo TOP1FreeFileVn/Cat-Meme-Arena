@@ -9,8 +9,9 @@ const MAX_BODY = 700_000, MAX_IMAGE = 450_000, MAX_PENDING = 500, PER_HOUR = 6;
 const RIMS = new Set(['white', 'gold', 'ink', 'neon', 'rainbow']);          // keep in step with RIMS / AURAS / ACCS in index.html and tools/serve.py
 const AURAS = new Set(['none', 'spark', 'fire', 'toxic', 'bolt', 'ghost']);
 const ACCS = new Set(['glasses', 'bow', 'band', 'horns', 'halo', 'crown']);
+const PAWS = new Set(['none', 'white', 'orange', 'black', 'grey', 'mitten', 'box', 'dino', 'lucky']);            // src/paws.js
 const REASONS = ['Không phải ảnh mèo', 'Có người trong ảnh', 'Nội dung không phù hợp', 'Tên hoặc câu gáy không phù hợp', 'Nhân vật có bản quyền', 'Ảnh cắt chưa rõ'];
-const CODE = /^CAT-[0-9A-Z]{3}-[0-9A-Z]{4}$/, ID = /^[0-9a-f]{10}$/;
+const CODE = /^CAT-[0-9A-Z]{3}-[0-9A-Z]{4,5}$/, ID = /^[0-9a-f]{10}$/;
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -24,7 +25,7 @@ function cleanLook(look) {
   look = look && typeof look === 'object' ? look : {};
   const num = (v, lo, hi, d) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
   const acc = (Array.isArray(look.acc) ? look.acc : []).slice(0, 2).filter(a => a && ACCS.has(a.id)).map(a => ({ id: a.id, dx: num(a.dx, -.7, .7, 0), dy: num(a.dy, -.6, 1, 0), s: num(a.s, .3, 3, 1), r: num(a.r, -3.1416, 3.1416, 0), f: a.f === true }));
-  return { rim: RIMS.has(look.rim) ? look.rim : 'white', aura: AURAS.has(look.aura) ? look.aura : 'none', acc };
+  return { rim: RIMS.has(look.rim) ? look.rim : 'white', aura: AURAS.has(look.aura) ? look.aura : 'none', paw: PAWS.has(look.paw) ? look.paw : 'white', acc };
 }
 const row = r => r && { ...r, look: JSON.parse(r.look || '{}'), drawn: !!r.drawn };
 const pub = r => ({ id: r.id, name: r.name, say: r.say, code: r.code, look: r.look });

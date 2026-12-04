@@ -577,8 +577,51 @@ Danh sách để xong bản đăng store:
 - [x] Cài được như ứng dụng, chạy toàn màn hình, mở lại và đấu được khi mất mạng (`manifest.webmanifest`, `sw.js`, `assets/app/`). Máy thử: thêm `?sw=1`.
 - [x] Báo cáo và chặn mèo của người khác (Google Play đòi với nội dung người dùng gửi): 3 người báo thì mèo rời online, quay lại hàng chờ duyệt kèm lý do.
       `tools/report_test.py`. Bảng mới `reports`: chạy `schema.sql --remote` TRƯỚC khi deploy, không thì trang duyệt lỗi.
-- [ ] Đóng gói Android và thử trên điện thoại thật (máy chưa có JDK / Android SDK; chờ chủ dự án đồng ý cài và nhận giấy phép SDK).
+- [x] Đóng gói app Android thử (`android/`, `python tools/build_android.py [--install] [--url ...]` → `out/catarena-debug.apk`), chạy trên BlueStacks (Android 9, WebView 129).
+- [ ] Thử trên điện thoại thật; bản `.aab` ký khoá thật để nộp store.
 - [ ] Bản store tắt mèo rủi ro cao (`HIDE_RISK`), đủ chơi với mèo còn lại và mèo tự làm.
 - [ ] Mua xu bằng Google Play Billing; xu do máy chủ giữ (hiện sửa được trong trình duyệt).
 - [ ] Điền tên người vận hành và email vào `privacy.html`; trang điều khoản.
 - [ ] Các chế độ chơi của phiên song song: chốt chế độ nào vào bản đầu.
+
+### App Android thử và giao diện mới, 2026-12-03 (chưa commit, chưa deploy)
+
+**App** (Java thuần, WebView mở trang Cloudflare, không Gradle; đồ nghề ở `%LOCALAPPDATA%/catarena-android`). Đã thử trên BlueStacks: vào game, đấu, nút Back, chọn ảnh từ máy
+→ cắt nền, bảng chia sẻ, chép mã, lưu thẻ mèo, màn báo lỗi khi không vào được trang. Chưa thử: điện thoại thật, camera, mở lại khi mất mạng (BlueStacks không tắt mạng được),
+đăng nhập, đấu online trong app. `tools/app_eval.mjs` chạy JS bên trong app để kiểm tra.
+- WebView 129 vẽ sai `source-in` khi tô kín canvas (mèo thành ô trắng): dùng `source-atop` thay thế.
+- Samurai / Giga Cheems từ 20 lên 51-55 khung/giây: máy chậm thì `src/rigs.js` vẽ lại thưa hơn. Cắt nền: lần đầu 17,5 s (gồm tải mô hình), sau đó 6,9 s.
+- Phiên song song định nghĩa `window.CatBridge` (quảng cáo, gói nạp, Firebase); app chưa có phần này. Cầu nối hiện có là `window.AndroidApp` (share, copy, save).
+
+**Giao diện** (chủ dự án: "thiết kế lại full UI... đang tệ lắm... nhìn ref các game khác"). Học bố trí từ Capybara Go, Survivor.io, Archero 2, Brawl Stars (ảnh Google Play, chỉ xem):
+cảnh vẽ phủ kín, nhân vật đứng trong cảnh, một nút chính to, icon hai cạnh, thanh dưới tối có ô nổi, thẻ mèo màu theo giá, thanh máu kèm mặt ở đỉnh màn đấu.
+`src/ui.css` + `src/ui.js`, cảnh ở `assets/bg/`, sân khấu 3D nhận cảnh qua `setShow(..., {scene})`.
+- Thanh dưới còn 5 mục (bỏ Đấu: nút ĐẤU ở Sảnh); khi đấu, cắt ảnh, vẽ thì ẩn. Máy tính hiện khung dọc như điện thoại thay cho bố cục ngang cũ.
+- Smoke test máy tính và `--mobile`, anim, live_stats, acc_online PASS. `rig_test.py` qua phần Samurai rồi trình duyệt thử sập ở con sau.
+- Tương phản (chủ dự án: "bảo gemini và bạn cùng check"): `tools/contrast_test.py` đo chữ trên ảnh thật, từ 31 chỗ yếu còn 5, cả 5 là chữ bị che hoặc màn đang tối.
+  Gemini neon xhigh soát hai lượt (22 điểm, rồi 8 điểm, 7,5/10). Quy tắc ghi ở cuối `src/ui.css`: vàng đậm chỉ cho nút chính, ô đang chọn xanh nhạt, chữ nhỏ nhất 11px.
+- Gara + leo giải (chủ dự án xem 7 game cùng kiểu rồi chọn: "cats đi"): `src/league.js`. Sảnh có 4 ô lắp quanh mèo (5 ô từ 2026-12-04, thêm Tay mèo); ĐẤU vào thẳng trận với đối thủ kế tiếp; 5 giải x 7 bậc,
+  thua không tụt, qua giải được thưởng xu một lần (tổng 260). Chỉ mèo tự làm; mèo có sẵn đấu như cũ. Chỉ số đối thủ do `tools/fit_league.py` cân; thử bằng `tools/league_test.py`.
+  Chưa làm: hình riêng cho đối thủ (đang dùng hình icon chiêu, hết hạn mức vẽ), bậc giải chưa lưu lên tài khoản.
+- Tường ép (chủ dự án: "1 thêm đi xem"): từ giây 20 hai tường gai tiến vào, chạm mất 5% máu tối đa mỗi 0,5 giây (`K.sq*` trong khối SIM). Không còn trận hết giờ; 10% trận dài nhất từ 30 xuống 25 giây.
+  Áp dụng cho mọi trận, kể cả mèo có sẵn: đây là điểm khác bản gốc `../catmeme` (mèo có sẵn thường xong trước giây 20 nên gần như không đổi). Đã khớp lại PW, PSET, đối thủ leo giải; mã thách đấu cũ vượt trần nhẹ thì tự hạ chỉ số.
+- Không chuyển sang engine (2026-12-04): cắt nền, xưởng mèo, online đều là JS; chỉ tính lại nếu điện thoại thật bị giật.
+- Hướng mới (chủ dự án 2026-12-04): 70% công sức cho hệ thống chiêu và nội tại; giữ chân bằng Kèo tự do và Hành trình (đã có). Bản thiết kế ô Nội tại (8 cái, đã qua Gemini phản biện): `docs/SKILL_SYSTEM.md`, chờ duyệt.
+- App thử trên BlueStacks nhớ địa chỉ máy chủ lần trước (mở bằng icon vẫn vào bản trên máy). Đo 2026-12-04 lúc máy đang 94% CPU: trận 20-45 khung/giây; mỗi khung game chỉ tốn 1-3 ms, tường ép không làm nặng thêm.
+- Tay mèo (chủ dự án 2026-12-04: "sẽ có skin tay mèo và 2 cái tay đó lâu lâu sẽ được dùng để tương tác skill"): `src/paws.js`. Mèo tự làm có hai tay rời; mèo có sẵn không có (giữ hình gốc).
+  Tay diễn theo sự kiện của trận: va chạm / Cào / Liên hoàn thì quét tay, Phi tiêu / Cuộn len / Búi lông thì ném, Bẫy cá thì đặt xuống, Húc chĩa hai tay, Vồ giơ tay rồi đập đất, Gầm chụm miệng,
+  Tàng hình che mắt, Khiên / Gai bắt chéo đỡ, Nhanh nhẹn né được thì vẫy trêu, Liều mạng nắm tay rung, Ngủ hồi máu khoanh tay, trúng đòn thì giật tay, thắng thì giơ tay. Chỉ là hình, không đổi kết quả trận.
+  Skin: món Dáng vẻ thứ tư (`look.paw`, lệnh `set_look {paw}`): 4 kiểu lông miễn phí, 4 kiểu mua bằng xu (Găng len 40, Găng đấm bốc 60, Vuốt khủng long 90, Tay thần tài 120). Chọn ở tab Dáng vẻ, Cửa hàng và ô thứ năm của gara.
+  Vẽ ở cả three.js (`pawM`, `showPaw` trong `src/stage3d.js`) và lớp 2D. Hình: `assets/paw/` (Gemini qua 9router, `tools/pack_paws.py` tách nền và tô lại vệt bóng trên găng). Hai máy chủ giữ khoá `paw` khi lưu dáng vẻ của mèo online.
+  Chưa làm: tay chưa có trên thẻ mèo / ảnh nhỏ, chưa nằm trong mã chia sẻ; mèo online duyệt trước ngày này hiện tay trắng; đối thủ Hành trình và Kèo tự do dùng tay trắng.
+- Nội tại đợt 1 (chủ dự án 2026-12-04: "làm đợt 1 nội tại đi nhớ chỉnh chu mọi thứ hiệu ứng sfx thì eleven lab có rồi"): ô thứ ba "Nội tại" với Mài vuốt, Bật tường, Ép góc, Lột xác.
+  Luật, số đo và chỗ khác bản thiết kế: `docs/SKILL_SYSTEM.md` mục 7. Hình: `src/passive_fx.js` (vạch đếm, đường ngắm, vết nứt tường, vỏ lột; có ở cả three.js và lớp 2D), tay mèo có dáng riêng cho từng nội tại.
+  Tiếng: 13 file `assets/sfx/pas_*.ogg` tạo bằng ElevenLabs (`tools/gen_sfx.py`, hồ sơ ở `assets/sfx/SOURCES_ELEVENLABS.md`). Icon: 4 hình phong cách C (`tools/pack_sheet.py`).
+  Mã chia sẻ của mèo có nội tại dài thêm một ký tự (`CAT-XXX-XXXXX`); mã cũ đọc như trước; hai máy chủ nhận cả hai độ dài. Gara ở Sảnh có 6 ô. Đối thủ leo giải từ giải 2 có nội tại (`tools/fit_league.py` cân lại).
+  Lực chiến: chỉ khớp thêm 4 hệ số mới (`tools/fit_passive_power.py`), các hệ số cũ giữ nguyên; `tools/fit_pset.py --new` tính mức bù cho các bộ chiêu mới. Thử: `tools/passive_test.py`, `tools/sim_digest.py` (luật cũ không đổi: 204 trận giống hệt).
+  Chủ dự án xác nhận 2026-12-04: gói ElevenLabs của tài khoản có quyền dùng thương mại.
+- 2026-12-04 (tối): nội tại đợt 1 qua hết bộ thử: `passive_test`, `league_test`, `sim_digest`, smoke test máy tính và `--mobile` đều PASS (smoke test giờ đếm cả 13 tiếng nội tại).
+  Còn một cặp lệch hẳn trong mẫu thử: `combo+shield+whet` thắng `claw+thorns+molt` 24/24 dù cả hai cùng khoảng lực chiến. Chưa làm: ảnh chụp nội tại ở bản không WebGL, đo chói cho trận có nội tại, thử trên BlueStacks.
+- 2026-12-04 (tối): slide một trang cho P-Innovation 2027 ở `docs/pinnovation/` (`slide.html` → PDF). Chủ dự án: link chơi thử trong slide "khóa mọi tính năng trừ đánh giả lập giới hạn 3-4 con mèo".
+  Đã làm bản giới thiệu: `?demo=1` hoặc `python tools/cf.py deploy --demo`; chỉ còn Kèo tự do với Giga Cat, Samurai Cheems, Black Cat Clapping, Pop Cat; thử bằng `tools/demo_test.py` (PASS).
+  Đã đưa lên mạng 2026-12-04 20:46 (chủ dự án cho phép): `catarena.pages.dev` là bản giới thiệu; `python tools/demo_test.py <thư mục ảnh> https://catarena.pages.dev/ --live` PASS.

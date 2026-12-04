@@ -20,7 +20,7 @@ const around = (c, a) => mul(mul(T(0, 1, 1, c[0], c[1]), T(a)), T(0, 1, 1, -c[0]
 // ---------------------------------------------------------------- lớp hình + bóng viền (viền trắng, mép mực như sticker của game)
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function halo(im, r, color) {
-  const p = Math.ceil(r) + 1, t = canvas(im.width, im.height), tg = t.getContext('2d'); tg.drawImage(im, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
+  const p = Math.ceil(r) + 1, t = canvas(im.width, im.height), tg = t.getContext('2d'); tg.drawImage(im, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
   const c = canvas(im.width + p * 2, im.height + p * 2), g = c.getContext('2d'); for (let a = 0; a < 20; a++) g.drawImage(t, p + Math.cos(a / 20 * TAU) * r, p + Math.sin(a / 20 * TAU) * r); return { c, p };
 }
 function box(im) {            // phần có hình của lớp (các lớp gốc phần lớn là trong suốt): chỉ giữ phần đó, vẽ nhẹ hơn nhiều
@@ -43,7 +43,10 @@ function paint(S, M0, parts) {
     if (pass === 'im') g.drawImage(L.im, L.x - ox, L.y - oy, L.w, L.h); else { const h = L[pass]; g.drawImage(h.c, L.x - ox - h.p / L.k, L.y - oy - h.p / L.k, h.c.width / L.k, h.c.height / L.k); } }
   g.globalAlpha = 1; S.dirty = true; return S;
 }
-const due = (S, t, rest) => { if (S.tp != null && t >= S.tp && t - S.tp < (rest ? .04 : .0155)) return false; S.tp = t; return true; };
+let slow = 0, ema = 16, lastT = 0;            // máy chậm (khung hình trung bình trên 24 ms): vẽ lại mèo có khớp thưa hơn và giữ vậy tới hết phiên
+const due = (S, t, rest) => {
+  const n = performance.now(), d = n - lastT; if (d > 4) { if (d < 200) ema += (d - ema) * .03; lastT = n; if (ema > 24 && slow < 2) { slow++; ema = 16; } }
+  if (S.tp != null && t >= S.tp && t - S.tp < (rest ? .04 : .0155) * (1 + slow * 1.2)) return false; S.tp = t; return true; };
 const live = (px, units) => { const c = canvas(px, px); return { c, white: c, w: px, h: px, g: c.getContext('2d'), live: true, dirty: true, wh: units }; };
 
 // ================================================================ SAMURAI CHEEMS

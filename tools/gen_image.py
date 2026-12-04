@@ -8,6 +8,7 @@ The style block is read from docs/ART_STYLE.md so every picture uses the same wo
 import argparse
 import base64
 import hashlib
+import io
 import json
 import os
 import re
@@ -15,6 +16,8 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 URL = "http://127.0.0.1:20128/v1/images/generations"
@@ -63,7 +66,9 @@ def main():
         item = res["data"][0]
         raw = base64.b64decode(item["b64_json"] if item.get("b64_json") else item["url"].split(",", 1)[1])
         if not raw.startswith(b"\x89PNG"):
-            raise ValueError("not a PNG")
+            buf = io.BytesIO()            # Gemini answers with JPEG: keep one file type
+            Image.open(io.BytesIO(raw)).save(buf, "PNG")
+            raw = buf.getvalue()
         (out / "source.png").write_bytes(raw)
         log.update(status="generated", sha256=hashlib.sha256(raw).hexdigest())
         print("saved", out / "source.png")

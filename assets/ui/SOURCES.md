@@ -93,3 +93,7 @@ Xử lý sau: `tools/pack_art.py` (cắt quầng mờ, cắt sát, đưa về h�
 | `ui_mut_roar.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `skill_icons_2x2_sheet_v2_1796237274768.jpg` | a7f09323df20afdb… |
 | `ui_mut_thorns.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `icon_sheet_2x2_1796237262028.jpg` | 3950a1a50956c2b7… |
 | `ui_mut_yarn.png` | Gemini Image Generator (Style C `design/styles/capy_like.txt`), 2026-12-03 | 2x2 sheet `catarena_skill_icons_2x2_v3_1796237295830.jpg` | 8a2c1d8aff6f8125… |
+| `sk_whet.png` | Gemini image via 9router `ag/gemini-3.1-flash-image` (tờ 2 x 2, ô 1; cắt bằng `tools/pack_sheet.py`), 2026-12-04 | `design/gen/pas_a1/prompt.txt` | 18ec5e55310a871d… |
+| `sk_rico.png` | Gemini image via 9router `ag/gemini-3.1-flash-image` (tờ 2 x 2, ô 2; cắt bằng `tools/pack_sheet.py`), 2026-12-04 | `design/gen/pas_a1/prompt.txt` | 18ec5e55310a871d… |
+| `sk_corner.png` | Gemini image via 9router `ag/gemini-3.1-flash-image` (tờ 2 x 2, ô 3; cắt bằng `tools/pack_sheet.py`), 2026-12-04 | `design/gen/pas_a1/prompt.txt` | 18ec5e55310a871d… |
+| `sk_molt.png` | Gemini image via 9router `ag/gemini-3.1-flash-image` (tờ 2 x 2, ô 4; cắt bằng `tools/pack_sheet.py`), 2026-12-04 | `design/gen/pas_a1/prompt.txt` | 18ec5e55310a871d… |

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- http thường chỉ được phép tới chính máy này (server thử qua adb reverse); mọi nơi khác phải là https -->
+<network-security-config><domain-config cleartextTrafficPermitted="true"><domain>127.0.0.1</domain></domain-config></network-security-config>
