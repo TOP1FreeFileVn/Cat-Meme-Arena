@@ -1,0 +1,5 @@
+.godot/
+export_credentials.cfg
+*.tmp
+/android/
+google-services.json
